@@ -1,0 +1,973 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TCF 프랑스어 코치</title>
+<meta name="claude:search" content="A0에서 C2를 향하는 24개월 프랑스어 학습서. TCF Canada·DELF·DALF 시험 중심으로 728개 레슨 일정, 월별 선생님 설명, 이어지는 이야기와 다음 회 예고, TCF 스타일 듣기·읽기·말하기·쓰기 문제와 풀이를 담았다. 예문마다 프랑스어 음성을 듣고 mp3로 받으며, 단어를 누르면 뜻이 뜨고 Claude가 문장을 설명한다. 단어장 검색, 즐겨찾기, 내 학습 위치로 돌아가기, 내용별 링크를 제공하는 오픽 오디오형 학습기.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap">
+<style>
+/* VOICE: 차분한 개인 코치 — 공책처럼 정돈, 소리는 버튼 하나로, 다음 회가 궁금한 연재
+   IDEA: 프랑스 학교의 줄 공책(cahier) + 메트로 노선표처럼 이어지는 레슨 정거장
+   PICTURE: 지금 듣는 문장이 큰 세리프로 뜨는 하단 플레이어, 오늘 할 레슨 카드
+   COLOUR: 흰 종이 · 잉크 #14203f · 공책 파랑 #2343c9 · 여백선 빨강 #c8233a(재생 중·학습 위치)
+   TYPE: 한국어 IBM Plex Sans KR, 프랑스어 Source Serif 4 / LAYOUT: 상단 탭 한 줄, 본문 1열 760px, 하단 고정 플레이어 */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#0f1424);--paper:light-dark(#f5f7fd,#161c30);--ink:light-dark(#14203f,#e6eaf6);--muted:light-dark(#56607e,#9aa4c2);
+ --line:light-dark(#dde2f0,#2a3250);--blue:light-dark(#2343c9,#8ea2ff);--blue-s:light-dark(#e8ecfd,#202a52);--red:light-dark(#c8233a,#ff7b8a);
+ --red-s:light-dark(#fdebee,#3a1c26);--gold:light-dark(#8a5a00,#f3c25a);--green:light-dark(#196c33,#8fe0a8);--green-s:light-dark(#e5f6ea,#183524);
+ --ko:"IBM Plex Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif;--fr:"Source Serif 4",Georgia,serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--ko);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+a{color:var(--blue)}
+.gut{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px))}
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.hd{display:flex;align-items:baseline;gap:10px;padding-block:10px 4px}
+.logo{font:700 19px var(--ko);white-space:nowrap;text-decoration:none;color:var(--ink)}.logo i{font:italic 600 19px var(--fr);color:var(--blue)}
+.sum{margin-left:auto;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hprog{height:4px;background:var(--line);border-radius:2px;overflow:hidden}.hprog i{display:block;height:100%;width:0;background:var(--blue)}
+.tabs{display:flex;gap:4px;overflow-x:auto;padding-block:6px 8px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tabs a{flex:none;text-decoration:none;color:var(--ink);font:600 14px var(--ko);padding:8px 12px;border-radius:999px;border:1px solid var(--line);min-height:40px;display:flex;align-items:center}
+.tabs a.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+main{padding-block:14px 240px}
+h1{font:700 clamp(25px,5vw,34px)/1.18 var(--ko);margin:6px 0 8px;text-wrap:balance}
+h2{font:700 21px/1.3 var(--ko);margin:28px 0 8px}h3{font:700 17px/1.4 var(--ko);margin:18px 0 6px}
+p{margin:6px 0}.mut{color:var(--muted);font-size:14px}.lede{font-size:17px}
+.box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
+.warn{border-color:var(--red);background:var(--red-s)}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 13px;font:600 14px var(--ko);min-height:44px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:#fff}.btn.sm{min-height:36px;padding:5px 10px;font-size:13px}
+.btn.on{background:var(--blue-s);border-color:var(--blue);color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--paper)}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;background:var(--blue-s)}
+ul,ol{padding-inline-start:22px;margin:6px 0}li{margin:3px 0}
+.lnk{border:0;background:none;color:var(--muted);font-size:13px;padding:4px 6px;min-height:32px;border-radius:8px}.lnk:hover{background:var(--blue-s);color:var(--blue)}
+/* 오늘 카드 */
+.hero{border:2px solid var(--ink);border-radius:16px;padding:16px;margin:10px 0;background:var(--bg)}
+.hero .k{font:700 13px var(--ko);color:var(--red)}.hero .t{font:700 22px/1.3 var(--ko);margin:4px 0}
+.tease{font-style:italic;color:var(--muted)}
+.pace{display:inline-block;font:600 13px var(--ko);padding:3px 10px;border-radius:999px;background:var(--blue-s);color:var(--blue)}
+.pace.late{background:var(--red-s);color:var(--red)}.pace.ok{background:var(--green-s);color:var(--green)}
+/* 레슨 */
+.lhd{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.badge{font:700 12px var(--ko);padding:2px 8px;border-radius:999px;background:var(--blue-s);color:var(--blue)}
+.badge.done{background:var(--green-s);color:var(--green)}.badge.wait{background:var(--paper);color:var(--muted);border:1px solid var(--line)}
+.story{border-left:4px solid var(--red);background:var(--red-s);border-radius:0 12px 12px 0;padding:12px 14px;margin:12px 0}
+.story b{display:block;font-size:13px;color:var(--red)}
+.blkh{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:30px 0 8px;border-top:2px solid var(--ink);padding-top:10px}
+.blkh h2{margin:0;font-size:20px}.blkh .tm{font:600 13px var(--ko);color:var(--muted)}
+.toc{display:flex;flex-direction:column;gap:2px}.toc a{display:flex;gap:8px;align-items:center;text-decoration:none;color:var(--ink);padding:6px 4px;border-radius:8px;min-height:40px}
+.toc a:hover{background:var(--blue-s)}.toc .ck{width:1.4em;color:var(--blue);font-weight:700}.toc .dt{margin-left:auto;font-size:12px;color:var(--muted)}
+.teach{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.teach h3{margin:0 0 4px;color:var(--blue);font-size:16px}
+.chipl{display:flex;flex-wrap:wrap;gap:6px}.chipl a{font:600 13px var(--ko);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink)}
+/* 항목 */
+.item{border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden;background:var(--bg);scroll-margin-top:120px}
+.ihd{display:flex;gap:6px;align-items:flex-start;padding:14px 12px 12px 16px;background:var(--paper);border-bottom:1px solid var(--line)}
+.ihd .t{flex:1}.iid{font:700 12px var(--ko);color:var(--blue)}
+.head{font:600 25px/1.2 var(--fr);margin:2px 0}.pos{font-size:14px;color:var(--muted)}
+.star{border:0;background:none;font-size:22px;line-height:1;padding:8px;min-width:44px;min-height:44px;color:var(--muted)}.star.on{color:var(--gold)}
+.ibody{padding:4px 16px 14px}
+.meta{display:grid;grid-template-columns:7.5em 1fr;gap:2px 10px;font-size:14px;margin:8px 0}.meta dt{color:var(--muted)}.meta dd{margin:0}
+.lbl{font:700 13px var(--ko);color:var(--blue);margin:14px 0 4px}
+.syn li b,.fr-in{font-family:var(--fr);font-size:17px}
+.status{display:inline-block;font:600 12px var(--ko);padding:2px 8px;border-radius:999px;background:var(--blue-s);color:var(--blue);margin:2px 4px 2px 0}
+.status.rv{background:var(--green-s);color:var(--green)}.status.ind{background:var(--red-s);color:var(--gold)}
+.ex{border-top:1px dashed var(--line);padding:10px 0 8px;scroll-margin-top:130px}
+.ex.playing,.q.playing{background:var(--red-s);border-radius:10px;padding-inline:10px;margin-inline:-10px;border-top-color:transparent}
+.fr{font:500 20px/1.45 var(--fr);margin:0}
+.w{cursor:pointer;border-radius:3px;text-decoration:underline dotted color-mix(in srgb,var(--muted) 60%,transparent);text-underline-offset:4px}.w:hover,.w.sel{background:var(--blue-s)}
+.kp{color:var(--blue);font-size:15px;margin:2px 0}.en{font-size:15px;margin:2px 0}.ko{font-size:15px;margin:2px 0;font-weight:600}.note{font-size:14px;color:var(--muted);margin:2px 0}
+.pv{display:inline-block;font:600 11px var(--ko);color:var(--gold);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:4px}
+.exb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
+.ib{border:1px solid var(--line);background:var(--bg);border-radius:9px;min-height:38px;min-width:44px;padding:4px 10px;font:600 13px var(--ko)}.ib.on{color:var(--gold);border-color:var(--gold)}
+.conj td:nth-child(2){font:600 17px var(--fr)}
+/* 문제 */
+.q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;scroll-margin-top:130px}
+.qt{font:700 12px var(--ko);color:var(--red)}.qq{font:600 18px/1.4 var(--fr);margin:6px 0 2px}
+.supp{font:500 18px/1.5 var(--fr);background:var(--paper);border-radius:8px;padding:10px 12px;margin:6px 0;white-space:pre-line}
+.opt{display:block;width:100%;text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;margin:6px 0;font:500 17px var(--fr);min-height:44px}
+.opt.ok{border-color:var(--green);background:var(--green-s)}.opt.no{border-color:var(--red);background:var(--red-s)}
+.fb{border-left:3px solid var(--blue);padding:4px 10px;margin:6px 0;font-size:15px}.fb[hidden]{display:none}
+textarea{width:100%;font:16px/1.5 var(--fr);padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:110px}
+.ai{white-space:pre-wrap;font-size:15px;background:var(--paper);border-left:3px solid var(--blue);border-radius:8px;padding:10px 12px;margin:6px 0}.ai:empty{display:none}
+/* 목록 */
+.find{display:flex;gap:8px;margin:8px 0}.find input,.inp{flex:1;font:16px var(--ko);padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font:600 13px var(--ko);min-height:38px}.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.vl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.vr{display:grid;grid-template-columns:5.6em minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:var(--bg);padding:10px 12px;text-decoration:none;color:var(--ink)}
+.vl>.vr:first-child{border-top:0}.vr .i{font:700 12px var(--ko);color:var(--blue)}.vr .h{font:600 17px/1.3 var(--fr)}.vr .g{grid-column:2;font-size:13px;color:var(--muted)}
+.vr .s{grid-row:1/span 2;grid-column:3;color:var(--gold);font-size:14px;font-weight:700}.vr.cur{background:var(--red-s)}.vr.dn .s{color:var(--green)}
+.vr .h.ko{font:600 15px/1.4 var(--ko)}
+details.mo{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow:hidden}details.mo>summary{padding:12px 14px;font-weight:700;cursor:pointer;background:var(--paper)}
+.empty{padding:16px;color:var(--muted)}
+.step{display:grid;grid-template-columns:5.2em minmax(0,1fr);gap:4px 12px;border-top:1px solid var(--line);padding:9px 0}.step b{font-variant-numeric:tabular-nums}
+.tl{display:flex;gap:3px;margin:8px 0 4px}.tl a{flex:1;height:14px;border-radius:2px;background:var(--blue-s)}.tl a.b2{background:var(--blue)}.tl a.c{background:var(--ink);opacity:.7}.tl a.cur{outline:2px solid var(--red);outline-offset:1px}
+/* 시트·팝업·학습 위치 */
+.sheet{position:fixed;inset:0;z-index:40;background:rgba(10,14,30,.45);display:flex;align-items:flex-end;justify-content:center}.sheet[hidden]{display:none}
+.sheet .pane{background:var(--bg);width:min(760px,100%);max-height:88vh;overflow:auto;border-radius:16px 16px 0 0;padding:6px 16px calc(18px + env(safe-area-inset-bottom,0px))}
+.sheet .bar0{position:sticky;top:0;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;z-index:1}
+.pop{position:fixed;z-index:45;left:50%;transform:translateX(-50%);bottom:calc(var(--pb,200px) + 10px);width:min(420px,calc(100% - 24px));background:var(--ink);color:var(--bg);border-radius:12px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+.pop[hidden]{display:none}.pop b{font:600 19px var(--fr)}.pop .row{margin-top:6px}
+.pop .btn{background:transparent;color:var(--bg);border-color:color-mix(in srgb,var(--bg) 40%,transparent);min-height:36px;padding:4px 10px;font-size:13px}
+.pop .ai{background:transparent;color:var(--bg)}
+.home{position:fixed;left:max(14px,env(safe-area-inset-left,0px));bottom:calc(var(--pb,200px) + 12px);z-index:35;border:2px solid var(--red);background:var(--bg);color:var(--red);font:700 14px var(--ko);border-radius:999px;padding:9px 14px;box-shadow:0 4px 14px rgba(0,0,0,.15)}
+.home[hidden]{display:none}
+.toast{position:fixed;left:50%;transform:translateX(-50%);top:90px;z-index:60;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:999px;font:600 13px var(--ko)}.toast[hidden]{display:none}
+/* 플레이어 */
+.pl{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--bg);border-top:2px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -6px 18px rgba(10,14,30,.08)}
+.pl .in{padding-block:8px 10px;display:flex;flex-direction:column;gap:5px}
+.nowfr{font:500 19px/1.35 var(--fr);margin:0;min-height:1.35em}.nowko{font-size:14px;margin:0;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nowid{font:700 12px var(--ko);color:var(--red)}
+.ctl{display:flex;gap:6px;align-items:center}
+.ctl button{border:1px solid var(--line);background:var(--bg);border-radius:10px;min-height:44px;min-width:46px;padding:0 9px;font:600 13px var(--ko)}
+.ctl .pp{background:var(--red);border-color:var(--red);color:#fff;flex:1;max-width:150px;font-size:15px}.ctl button.on{background:var(--blue-s);border-color:var(--blue);color:var(--blue)}
+.prog{height:3px;background:var(--line);border-radius:2px;overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--red)}
+.more{border-top:1px solid var(--line);padding-top:6px;max-height:34vh;overflow:auto}.more[hidden]{display:none}
+.msg{font-size:13px;color:var(--red);margin:0}.msg:empty{display:none}
+@media(max-width:600px){h2{font-size:19px}.meta{grid-template-columns:6.4em 1fr}.fr{font-size:19px}.head{font-size:22px}.hero .t{font-size:20px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header><div class="gut">
+ <div class="hd"><a class="logo" href="#today"><i>Français</i> · TCF 코치</a><div class="sum" id="sum">불러오는 중</div></div>
+ <div class="hprog" title="전체 레슨 진도"><i id="hpg"></i></div>
+ <nav class="tabs" id="tabs" aria-label="보기">
+  <a href="#today" data-v="today">오늘</a><a href="#lessons" data-v="lessons">전체 일정</a><a href="#words" data-v="words">단어장</a>
+  <a href="#exam" data-v="exam">시험 가이드</a><a href="#plan" data-v="plan">로드맵·검산</a><a href="#log" data-v="log">진도 기록</a>
+ </nav>
+</div></header>
+
+<main class="gut">
+<section class="view" id="v-today">
+ <h1>프랑스어 0에서 C2를 향한 24개월</h1>
+ <div id="nowcard"></div>
+ <div id="resume"></div>
+ <h2>오늘 복습할 항목</h2><div id="due"></div>
+ <h2>즐겨찾기</h2><div id="favs"></div>
+ <h2>이렇게 쓰세요</h2>
+ <ol>
+  <li><b>레슨 1개 = 약 2시간</b>. 평일 하루 1개, 주말 이틀에 1개씩(주 7개)이 기본 속도입니다. 날짜에 묶이지 않습니다. 시간이 더 있으면 바로 다음 레슨으로 넘어가세요.</li>
+  <li>레슨은 ① 복습 → ② 선생님 설명 → ③ 새 항목 → ④ TCF 스타일 문제 → ⑤ 말하기·쓰기 → ⑥ 정리·다음 회 예고 순서입니다.</li>
+  <li>▶ 로 문장을 듣고, 단어를 누르면 뜻이 뜹니다. 플레이어의 <b>뜻</b> → <b>Claude 설명</b>으로 문장을 풀어 들을 수 있습니다.</li>
+  <li>다른 곳을 찾아본 뒤에는 왼쪽 아래 <b>📍 학습 위치로</b>를 누르면 공부하던 레슨·문장으로 돌아옵니다. 오른쪽 아래 <b>찾기</b>도 ‘보던 곳으로’를 지원합니다.</li>
+  <li>모든 레슨·항목·예문·문제에 <b>🔗 링크</b>가 있습니다. 누르면 그 내용으로 바로 열리는 주소가 복사됩니다.</li>
+ </ol>
+</section>
+
+<section class="view" id="v-lesson" hidden><div id="lesson"></div></section>
+<section class="view" id="v-month" hidden><div id="month"></div></section>
+
+<section class="view" id="v-lessons" hidden>
+ <h1>전체 일정 — 레슨 <span id="lcount"></span>개</h1>
+ <p class="mut">달을 펼치면 레슨이 보입니다. ✓ 완료 · ● 자료 있음 · ○ 자료 준비 중(그 달 차례가 오면 추가). 예정일은 <a href="#plan">로드맵</a>의 공부 시간 설정으로 계산합니다.</p>
+ <div class="find"><input id="lq" type="search" placeholder="주제로 찾기 (예: 복합과거, 이메일, 모의)" aria-label="레슨 찾기" autocomplete="off"></div>
+ <div id="llist"></div>
+</section>
+
+<section class="view" id="v-words" hidden>
+ <h1>단어장</h1>
+ <p class="mut">프랑스어(악센트 없이도) · 한국어 · 영어 · ID 로 찾습니다. 행을 누르면 전체 설명과 음성이 열립니다. 지금은 자료가 준비된 레슨의 항목만 들어 있습니다.</p>
+ <div class="find"><input id="q" type="search" placeholder="예: bonjour, 나이, thank, V00007" aria-label="단어장 검색" autocomplete="off"></div>
+ <div class="chips" id="vchips"></div>
+ <div id="vlist"></div>
+</section>
+
+<section class="view" id="v-exam" hidden>
+ <h1>시험 가이드 — 선생님이 알려 주는 TCF Canada</h1>
+ <p class="lede">이 과정의 시험 축은 <b>TCF Canada</b>입니다. DELF A1~B2와 DALF C1~C2는 수준별로 따로 치르는 시험이라, 해당 단계에서 형식 연습을 덧붙입니다.</p>
+ <div class="box"><p><b>한눈에 보기</b> (France Éducation international 공식 페이지, 2026-12-09 확인)</p>
+  <ul><li>네 시험 모두 필수, 전체 약 <b>2시간 47분</b>.</li>
+  <li>듣기 CO: 객관식 <b>39문항, 35분</b> (보기 4개, 정답 1개)</li><li>읽기 CE: 객관식 <b>39문항, 60분</b></li>
+  <li>쓰기 EE: <b>3과제, 60분</b> — 과제1 메시지 60~120단어 · 과제2 기사·편지·경험담 120~150단어 · 과제3 두 문서의 관점 비교 + 내 의견 120~180단어</li>
+  <li>말하기 EO: <b>12분</b>, 시험관과 1:1 — 과제1 면접형 대화 2분(준비 없음) · 과제2 정보 얻기 상호작용 5분 30초(준비 2분 포함) · 과제3 의견 말하기 4분 30초(준비 없음)</li>
+  <li>성적표 유효 기간 2년, 재응시는 20일 간격. 쓰기 과제 하나라도 빠지거나 주제 이탈·단어 수 미달이면 ‘A1 미도달’로 처리될 수 있습니다.</li></ul>
+  <p class="mut">점수 척도·CEFR 환산·응시료·일정·IRCC의 NCLC 환산표는 이 페이지에서 확인하지 못했습니다. 응시 전 <a href="https://www.france-education-international.fr/test/tcf-canada">France Éducation international</a>, <a href="https://www.canada.ca/en/immigration-refugees-citizenship.html">IRCC</a>에서 최신 표를 확인하세요. CEFR 수준 · TCF 점수 · NCLC 수준은 서로 다른 척도입니다.</p></div>
+ <div id="eguide"></div>
+ <h2>문제 은행 — TCF 스타일 연습 문제</h2>
+ <p class="mut">모두 이 과정에서 만든 문제입니다(기출·공식 문제 아님). 누르면 그 레슨의 문제로 이동합니다.</p>
+ <div class="chips" id="qchips"></div><div id="qbank"></div>
+</section>
+
+<section class="view" id="v-plan" hidden>
+ <h1>24개월 로드맵 · 공부 시간 · 수량 검산</h1>
+ <h2>공부 시간 (임시 가정 — 바꿀 수 있음)</h2>
+ <div class="box">
+  <p>평일 하루 <b>2시간</b>, 주말 합계 <b>4시간</b>(토·일 2시간씩)으로 가정합니다. 레슨 1개 = 2시간이라 <b>주 7레슨</b>, 24개월 = 96주 + 보충 8주 = <b>레슨 728개</b>입니다.</p>
+  <div class="row"><label>평일 하루 <input class="inp" id="wdh" type="number" min="0" max="12" step="0.5" style="max-width:5.5em"> 시간</label><label>주말 합계 <input class="inp" id="weh" type="number" min="0" max="24" step="0.5" style="max-width:5.5em"> 시간</label><button class="btn sm" id="paceok">예정일 다시 계산</button></div>
+  <p class="mut" id="pacemsg"></p>
+  <p>시간이 더 나는 날은 다음 레슨을 이어서 하면 되고, 바쁜 날은 30분 최소 루틴만 합니다. 예정일보다 앞서거나 밀린 정도는 ‘오늘’ 탭에 표시됩니다.</p>
+ </div>
+ <div class="box warn">
+  <p><b>먼저 알려 드릴 부담</b> — 주 14시간이면 원래 가정(주 20시간)보다 30% 적습니다. 수량 목표는 그대로 두되 다음처럼 조정합니다.</p>
+  <ul><li>새 항목은 평일 레슨(월 20개)에만 넣고, 주말 레슨 2개는 복습·실제 음원·모의 문제에 씁니다.</li>
+  <li>M14 이후 단어는 한 레슨에 약 45개(M15~M24 월 900개)라 2시간 안에 모두 익히기 어렵습니다. C 단계 단어 대부분을 <b>이해 중심</b>으로 표시하고 복습을 3회(1·7·30일)로 줄입니다.</li>
+  <li>B2 자료는 M14 말에 모두 제공되지만, 실제 응시 시점은 모의 수행 결과로 판단합니다(대략 M16~M18 검토). 자료를 받은 것과 실력이 오른 것은 따로 기록합니다.</li>
+  <li>24개월 안에 C2에 도달하는 것은 매우 도전적인 목표이며 이 계획은 어떤 시험 점수도 보장하지 않습니다.</li></ul>
+ </div>
+ <h2>주간 구조 (레슨 7개)</h2>
+ <div id="weekly"></div>
+ <h2>레슨 하나(2시간)의 흐름</h2>
+ <div id="daily"></div>
+ <h2>바쁜 날 30분 최소 루틴</h2>
+ <div class="box"><ol><li>10분: 오늘 복습 목록 회상</li><li>10분: 지난 레슨 예문 쉐도잉(0.8x)</li><li>5분: 패턴 하나로 내 문장 2개 말하기</li><li>5분: 한 문장 쓰기</li></ol>
+  <p><b>미루는 것</b>: 새 항목, TCF 문제, 실제 음원, 긴 쓰기. 다음 레슨이나 보충 주간에 채웁니다. 최소 루틴만으로는 일정을 지킬 수 없습니다.</p></div>
+ <h2>수량 계산 원칙</h2>
+ <ul>
+  <li>단어는 기본 표제어로 한 번만 셉니다. 다의어·품사 차이는 그 항목 안에서 다룹니다. 활용형·복수형·규칙적 남녀형·철자 변이·반복 예문은 새 단어가 아닙니다(예: V00005 coréen, coréenne 은 한 항목).</li>
+  <li>이디엄(뜻이 낱말 합과 다른 고정 표현) · 콜로케이션(자연스러운 낱말 짝) · 문장 패턴(재사용 문법 틀)을 따로 셉니다. 한 표현에 주 분류 하나, 다른 곳은 교차 참조만.</li>
+  <li>패턴에 낱말만 바꾼 예문은 새 패턴이 아닙니다. 유의어 비교에만 나온 단어는 보조 자료이며, 고유 ID와 전체 설명이 있을 때만 셉니다. 숫자 0~20처럼 보조 표로 먼저 보여 준 것도 정식 항목이 될 때 셉니다.</li>
+  <li>이 수량은 <b>자료 구축 목표</b>입니다. 공식 시험 필수 암기량·CEFR 공식 어휘량이 아니며 숙달을 보장하지 않습니다. 개별 항목의 CEFR 수준·시험 관련성은 교육적 추정입니다.</li>
+ </ul>
+ <h2>전체 흐름</h2>
+ <div class="tl" id="tl"></div>
+ <p class="mut">칸을 누르면 그 달로 갑니다. 옅은 파랑 B2 구간(M1~M14) · 진한 파랑 B2 완료 달 · 검정 C1~C2 확장 · 빨간 테두리 지금 위치</p>
+ <h2>월별 신규 수량과 검산</h2>
+ <p class="mut">신규 항목 수입니다(복습 횟수와 별개, 항목당 복습 최대 5회). 레슨 배분 = 월 합계 ÷ 평일 레슨 20개, 나머지는 앞쪽 레슨부터 하나씩(이디엄은 가운데·뒤쪽). M1은 주별 30·35·40·45 단어로 천천히 늘립니다.</p>
+ <div class="scroll"><table id="mt"></table></div>
+ <div id="check" class="box"></div>
+</section>
+
+<section class="view" id="v-log" hidden>
+ <h1>진도 기록</h1>
+ <div id="logbox"></div>
+ <h2>상태 뜻</h2>
+ <ul><li><span class="status">제공 완료</span> 필수 설명과 예문 5개 이상이 제시됨.</li>
+ <li><span class="status rv">복습 실시</span> 내가 실제로 <b>복습했어요</b>를 누른 기록. 제안만으로는 붙지 않음.</li>
+ <li><span class="status ind">독립 사용 (자기 보고)</span> 도움 없이 써 봤다고 직접 표시. 유지 여부는 다음 복습에서 다시 확인.</li>
+ <li>그 밖은 미완료·평가 전.</li></ul>
+ <p class="mut">기록은 이 브라우저에만 저장됩니다. 새 대화에서 이어 가려면 ‘진도 기록 복사’로 붙여 주세요.</p>
+ <div class="row"><button class="btn" id="copylog">진도 기록 복사</button><button class="btn" id="wipe">이 브라우저 기록 지우기</button><span class="mut" id="copied"></span></div>
+</section>
+</main>
+
+<div class="sheet" id="sheet" hidden><div class="pane" role="dialog" aria-modal="true" aria-label="항목 상세">
+ <div class="bar0"><b id="sh-t"></b><span class="row"><button class="btn sm" id="sh-go">레슨에서 보기</button><button class="btn sm" id="sh-x">닫기</button></span></div><div id="sh-b"></div></div></div>
+<div class="pop" id="pop" hidden role="status"></div>
+<button class="home" id="home" hidden>📍 학습 위치로</button>
+<div class="toast" id="toast" hidden></div>
+
+<div class="pl" id="pl"><div class="gut in">
+ <div class="prog"><i id="pg"></i></div>
+ <div><span class="nowid" id="nid">플레이어</span> <span class="mut" id="ncount"></span></div>
+ <p class="nowfr" id="nfr">레슨에서 ▶ 를 누르면 문장이 여기 뜹니다</p>
+ <p class="nowko" id="nko"></p><p class="msg" id="msg"></p>
+ <div class="more" id="more" hidden>
+  <p class="kp" id="nkp"></p><p class="en" id="nen"></p><p class="note" id="nnote"></p>
+  <div class="row"><button class="btn sm" id="ask" hidden>Claude 설명</button><label class="mut"><input type="checkbox" id="auto"> 들을 때마다 자동 설명</label></div>
+  <div class="ai" id="nai" aria-live="polite"></div>
+  <div class="row" id="askrow" hidden><input class="inp" id="askq" placeholder="이 문장에 대해 질문 (예: 왜 n’est 예요?)"><button class="btn sm" id="asksend">묻기</button></div>
+ </div>
+ <div class="ctl"><button id="rate" aria-label="속도">1.0x</button><button id="prev" aria-label="이전 문장">◀</button><button id="pp" class="pp">▶ 재생</button><button id="next" aria-label="다음 문장">▶▶</button><button id="rep" aria-pressed="false" title="한 문장 반복">⟳1</button><button id="mo" aria-expanded="false">뜻</button></div>
+</div></div>
+<audio id="au" preload="auto"></audio>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const BASE=/claude\.ai|claudeusercontent|\.claude\./.test(location.hostname)||!/^https?:/.test(location.protocol)?'https://claude.ai/artifact/TExf8A7LeA9mNZ2LhHzoJZ':location.origin+location.pathname;
+const KEY='tcf-fr-coach-v2';
+let S={};try{S=JSON.parse(localStorage.getItem(KEY)||'null')||{};const o=JSON.parse(localStorage.getItem('tcf-fr-coach-v1')||'null');if(o&&!S.migrated){S.fav=o.fav;S.rev=o.rev;S.ind=o.ind;S.ai=o.ai;S.draft={'d001-o1':o.draft||''};S.migrated=1}}catch(e){}
+for(const k of['fav','rev','ind','ai','draft','done','blk','ans','scroll'])S[k]=S[k]||{};
+S.pace=S.pace||{wd:2,we:4};
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fold=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[’']/g,"'");
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const day=t=>ymd(new Date(t));
+const clock=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const p3=n=>String(n).padStart(3,'0');
+const KIND={word:'단어',idiom:'이디엄',colloc:'콜로케이션',pattern:'문장 패턴'};
+const KN=['word','idiom','colloc','pattern'],KL=['단어','이디엄','콜로','패턴'];
+const QT={CO:'듣기 CO',CE:'읽기 CE',EO:'말하기 EO',EE:'쓰기 EE'};
+const IV=[1,3,7,14,30];
+const WD=['월','화','수','목','금','토','일'];
+let P=null,A={},DAYS={},view='today',cur=-1,CL=[],live=false,rep=false,rate=1,seq=0,vf='all',qf='all',curLesson=0;
+const RATES=[0.7,0.8,0.9,1,1.1];
+
+/* ---------- 일정 계산 ---------- */
+function planDates(){const out=[],st=new Date(2026,11,9),need=2;let acc=0,d=new Date(st),n=0;const L=P.lessons.length;
+ const wd=+S.pace.wd||0,we=+S.pace.we||0;if(wd+we<=0)return null;
+ while(n<L){const w=d.getDay(),h=(w===0||w===6)?we/2:wd;acc+=h;while(acc>=need-1e-9&&n<L){out.push(ymd(d));acc-=need;n++}d.setDate(d.getDate()+1)}return out}
+let DATES=[];
+function lessonOfDay(d){return P.lessons.find(l=>l.kind==='day'&&l.d===d)}
+function firstOpen(){return P.lessons.find(l=>!S.done[l.n])||P.lessons[P.lessons.length-1]}
+function paceInfo(){const f=firstOpen(),today=ymd(new Date()),due=DATES.filter(x=>x<=today).length;const diff=(f.n-1)-due;return{f,diff,due}}
+function monthOf(m){return P.months[m-1]}
+function weekOf(l){const mo=monthOf(l.m);return mo.weeks[(l.w-1)%4]}
+function rangeTxt(r){return r?r[0]===r[1]?r[0]:r[0]+'–'+r[1]:'없음'}
+function dayForId(id){const j='VICP'.indexOf(id[0]);if(j<0)return null;const num=+id.slice(1);
+ for(const l of P.lessons){if(l.kind!=='day'||!l.r[j])continue;const a=+l.r[j][0].slice(1),b=+l.r[j][1].slice(1);if(num>=a&&num<=b)return l}return null}
+async function loadDay(d){if(DAYS[d])return DAYS[d];if(!P.ready.includes(d))return null;const r=await fetch('days/d'+p3(d)+'.json');if(!r.ok)throw 0;DAYS[d]=await r.json();return DAYS[d]}
+async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)))}
+function allItems(){const o=[];P.ready.forEach(d=>{if(DAYS[d])DAYS[d].items.forEach(it=>o.push(Object.assign(it,{_d:d})))});return o}
+function lexAll(){const o={};P.ready.forEach(d=>{if(DAYS[d])Object.assign(o,DAYS[d].lex)});return o}
+function itemById(id){for(const d of P.ready){const it=DAYS[d]&&DAYS[d].items.find(i=>i.id===id);if(it)return it}return null}
+
+/* ---------- 렌더 조각 ---------- */
+const link=(h,t)=>'<button class="lnk" data-copy="'+h+'" title="이 내용으로 바로 가는 주소 복사">🔗'+(t?' '+t:'')+'</button>';
+function words(fr){return esc(fr).split(/([0-9A-Za-zÀ-ÿœŒ]+)/).map((p,i)=>i%2?'<span class="w" data-w="'+p.toLowerCase()+'">'+p+'</span>':p).join('')}
+function statusOf(id){let h='<span class="status">제공 완료</span>';const r=S.rev[id]||[];
+ if(r.length)h+='<span class="status rv">복습 실시 '+r.length+'회 · '+day(r[r.length-1])+'</span>';if(S.ind[id])h+='<span class="status ind">독립 사용 (자기 보고 '+day(S.ind[id])+')</span>';return h}
+function exHTML(e,n){return '<div class="ex" id="'+e.cid+'" data-cid="'+e.cid+'"><p class="fr">'+words(e.fr)+(e.pv?' <span class="pv">확장·미리보기</span>':'')+'</p><p class="kp">'+esc(e.kp)+'</p><p class="en">'+esc(e.en)+(e.ez?' <span class="mut">— '+esc(e.ez)+'</span>':'')+'</p><p class="ko">'+esc(e.ko)+'</p>'+
+ (e.note||e.pv?'<p class="note">'+esc(e.note)+(e.pv?' (미리보기: '+esc(e.pv)+')':'')+'</p>':'')+
+ '<div class="exb"><button class="ib" data-play="'+e.cid+'">▶ 듣기</button><button class="ib dl" data-dl="'+e.cid+'" hidden>⬇ mp3</button><button class="ib'+(S.fav[e.cid]?' on':'')+'" data-fav="'+e.cid+'" aria-label="문장 즐겨찾기">'+(S.fav[e.cid]?'★':'☆')+'</button>'+link(e.cid)+'<span class="mut">'+(n+1)+' · '+clock(A[e.cid])+'</span></div></div>'}
+function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'';
+ let h='<article class="item" id="'+it.id+'" data-item="'+it.id+'"><div class="ihd"><div class="t"><div class="iid">'+it.id+' · '+KIND[it.kind]+'</div><div class="head">'+esc(it.head)+'</div><div class="pos">'+esc(it.pos)+'</div></div>'+link(it.id)+'<button class="star'+(S.fav[it.id]?' on':'')+'" data-fav="'+it.id+'" aria-label="즐겨찾기">'+(S.fav[it.id]?'★':'☆')+'</button></div><div class="ibody">';
+ h+='<div class="st">'+statusOf(it.id)+'</div><div class="row" style="margin:8px 0">'+(A[it.id+'-h']?'<button class="ib" data-play="'+it.id+'-h">▶ 표제어</button>':'')+'<button class="ib" data-playitem="'+it.id+'">▶ 이 항목 전부</button><button class="ib dl" data-zipitem="'+it.id+'" hidden>⬇ 이 항목 mp3 묶음</button></div>';
+ h+='<dl class="meta"><dt>발음</dt><dd><span class="fr-in">'+esc(it.ipa)+'</span> · '+esc(it.kp)+'</dd><dt>수준</dt><dd>'+esc(it.level||'A1 (교육적 추정)')+'</dd><dt>시험</dt><dd>'+esc(it.exams||'TCF Canada · DELF A1')+'</dd><dt>영역</dt><dd>'+esc(it.skills||'듣기 · 말하기 · 읽기 · 쓰기')+'</dd><dt>주제</dt><dd>'+esc(it.topic||'')+'</dd><dt>사용</dt><dd>'+esc(it.usage)+'</dd><dt>지역</dt><dd>'+esc(it.region||'널리 통용')+'</dd><dt>용도</dt><dd>'+esc(it.use)+'</dd>'+(it.link?'<dt>교차 참조</dt><dd>'+esc(it.link)+'</dd>':'')+'</dl>';
+ h+=L('뜻 (English)','<p>'+esc(it.en)+'</p>')+L('뜻 (한국어)','<p>'+esc(it.ko)+'</p>')+L('발음 포인트',ul(it.pron));
+ if(it.syn&&it.syn.length)h+=L('유의어 · 비교','<ul class="syn">'+it.syn.map(s=>'<li><b>'+esc(s[0])+'</b> — '+esc(s[1])+'<br>'+esc(s[2])+'</li>').join('')+'</ul>');
+ h+=L('반의어 · 짝',ul(it.ant))+L(it.kind==='word'?'문법과 사용법':'구조',ul(it.gram||it.struct));
+ if(it.conj){const c=it.conj;h+=L('활용 · '+esc(c.title),'<div class="scroll"><table class="conj"><thead><tr><th>인칭</th><th>형태</th><th>IPA</th><th>근사 발음</th><th></th></tr></thead><tbody>'+
+  c.rows.map((r,k)=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><button class="ib" data-play="'+it.id+'-c'+(k+1)+'" aria-label="듣기">▶</button></td></tr>').join('')+'</tbody></table></div>'+ul(c.notes)+
+  (c.preview&&c.preview.length?'<p class="lbl">더 배울 시제 (미리보기, 이해만)</p><ul>'+c.preview.map(p=>'<li>'+esc(p[0])+': <span class="fr-in">'+esc(p[1])+'</span> — '+esc(p[2])+'</li>').join('')+'</ul>':''))}
+ h+=L('자주 하는 실수',ul(it.err))+L('예문 '+it.ex.length+'개',it.ex.map(exHTML).join(''));
+ h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-rev="'+it.id+'">복습했어요</button><button class="btn sm" data-ind="'+it.id+'">도움 없이 써 봤어요</button></div>';
+ return h+'</div></article>'}
+function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-cid="'+(q.audio?q.id:'')+'"><div class="row" style="justify-content:space-between"><span class="qt">TCF 스타일 연습 문제 · '+QT[q.type]+' · '+esc(q.level||'')+'</span>'+link(q.id)+'</div>';
+ if(q.type==='CO'||q.type==='CE'){
+  if(q.audio)h+='<div class="row"><button class="btn sm" data-play="'+q.id+'">▶ 듣기 ('+clock(A[q.id])+')</button><span class="mut">시험처럼 한 번만 듣고 고른 뒤, 풀이에서 스크립트를 확인하세요.</span></div>';
+  if(q.text)h+='<div class="supp">'+words(q.text)+'</div>';
+  h+='<p class="qq">'+words(q.q)+'</p><p class="mut">'+esc(q.qko||'')+'</p>'+q.opts.map((o,k)=>'<button class="opt'+(a!==undefined?(k===q.ans?' ok':k===a?' no':''):'')+'" data-q="'+q.id+'" data-k="'+k+'">'+'ABCD'[k]+'. '+esc(o)+'</button>').join('');
+  h+='<div class="fb" '+(a===undefined?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+esc(q.why)+'</p>'+(q.tip?'<p class="mut">전략: '+esc(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
+ else{const key=q.id;h+='<p>'+esc(q.prompt)+'</p><textarea data-draft="'+key+'" placeholder="먼저 직접 '+(q.type==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[key]||'')+'</textarea>'+
+  '<div class="row"><button class="btn sm ai-b" data-hint="'+key+'" hidden>힌트 먼저 받기</button><button class="btn sm ai-b" data-fix="'+key+'" hidden>설명과 교정 보기</button><span class="mut noai">Claude 피드백이 꺼져 있으면 쓴 글을 대화창에 붙여 보내 주세요.</span></div><div class="ai" id="ai-'+key+'"></div>'+
+  '<details class="box"><summary>쓴 뒤에 보기: 모범 답안과 점검표</summary><p class="fr-in">'+words(q.model||'')+'</p>'+(q.rubric?'<ul>'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+(q.type==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 녹음해서 모범 답안 음성과 비교하세요.</p>':'')+'</details>'}
+ return h+'</div>'}
+
+/* ---------- 레슨 화면 ---------- */
+const BLOCKS=[['b-rev','① 복습',15],['b-teach','② 선생님 설명',20],['b-new','③ 새 항목',40],['b-exam','④ TCF 스타일 문제',25],['b-out','⑤ 말하기·쓰기',15],['b-end','⑥ 정리·다음 회 예고',5]];
+function lessonHead(l){const mo=monthOf(l.m),wk=weekOf(l);const dt=DATES[l.n-1];
+ return '<div class="lhd"><span class="badge">레슨 '+l.n+' / '+P.lessons.length+'</span><a class="badge" href="#month-'+l.m+'">Month '+l.m+' · '+esc(mo.cefr)+'</a><span class="badge wait">Week '+l.w+' · '+(l.kind==='buffer'?'보충':l.wd+'번째')+'</span>'+(S.done[l.n]?'<span class="badge done">✓ 완료 '+day(S.done[l.n])+'</span>':'')+(dt?'<span class="mut">예정 '+dt+'</span>':'')+link('l'+p3(l.n))+'</div>'}
+function navRow(l){const pv=P.lessons[l.n-2],nx=P.lessons[l.n];return '<div class="row" style="justify-content:space-between;margin:18px 0">'+(pv?'<a class="btn sm" href="#l'+p3(pv.n)+'">◀ 레슨 '+pv.n+'</a>':'<span></span>')+'<button class="btn '+(S.done[l.n]?'on':'pri')+'" data-done="'+l.n+'">'+(S.done[l.n]?'✓ 완료됨 (누르면 해제)':'이 레슨 완료')+'</button>'+(nx?'<a class="btn sm" href="#l'+p3(nx.n)+'">레슨 '+nx.n+' ▶</a>':'<span></span>')+'</div>'}
+function blk(l,id,title,min){const k=l.n+'-'+id;return '<div class="blkh" id="'+id+'"><h2>'+title+'</h2><span class="tm">'+min+'분</span><button class="btn sm'+(S.blk[k]?' on':'')+'" data-blk="'+k+'">'+(S.blk[k]?'✓ '+day(S.blk[k]):'다 했어요')+'</button></div>'}
+function dueItemsFor(l){const out=[];[1,3,5,10,20].forEach(off=>{const L=lessonOfDay(l.d-off);if(L&&DAYS[L.d])DAYS[L.d].items.forEach(it=>out.push([it,off]))});return out}
+function chipLinks(list){return list.length?'<div class="chipl">'+list.map(([it,off])=>'<a href="#'+it.id+'" title="'+off+'레슨 전">'+it.id+' '+esc(it.head.split(/[,/]/)[0])+'</a>').join('')+'</div>':'<p class="mut">아직 복습할 앞 레슨이 없습니다.</p>'}
+async function renderLesson(n){const l=P.lessons[n-1];if(!l)return;curLesson=n;const mo=monthOf(l.m),wk=weekOf(l);let h=lessonHead(l);
+ h+='<h1>'+esc(l.topic)+'</h1>';
+ if(l.kind==='day'&&l.wd===1)h+='<div class="story"><b>이번 주 이야기 · '+esc(wk.story.title)+'</b>'+esc(P.story_title)+' — 이번 주 장면이 이 레슨들 속 예문과 문제로 이어집니다. 금요일 정리 레슨과 주말 B에서 결말을 확인하세요.</div>';
+ if(l.kind==='day'){h+='<p class="mut">신규: 단어 '+l.c[0]+' · 이디엄 '+l.c[1]+' · 콜로케이션 '+l.c[2]+' · 패턴 '+l.c[3]+' &nbsp;|&nbsp; ID '+KN.map((k,j)=>l.r[j]?rangeTxt(l.r[j]):null).filter(Boolean).join(', ')+'</p>';
+  const D=await loadDay(l.d).catch(()=>null);
+  if(!D){h+='<div class="box"><p><b>이 레슨의 자료는 아직 준비 중입니다.</b> 자료는 한 달 묶음씩 추가됩니다. 그동안 이번 달 선생님 설명과 일정을 보세요.</p><p><a href="#month-'+l.m+'">Month '+l.m+' 선생님 설명 →</a></p></div>'+teacherBox(mo)+navRow(l);$('lesson').innerHTML=h;afterRender();return}
+  await Promise.all([1,3,5,10,20].map(o=>{const L=lessonOfDay(l.d-o);return L?loadDay(L.d).catch(()=>null):null}));
+  CL=[];D.items.forEach(it=>{if(A[it.id+'-h'])CL.push(it.id+'-h');(it.conj?it.conj.rows:[]).forEach((r,k)=>CL.push(it.id+'-c'+(k+1)));it.ex.forEach(e=>CL.push(e.cid))});(D.exam||[]).forEach(q=>{if(q.audio)CL.push(q.id)});
+  h+='<div class="row"><button class="btn pri" data-playall="1">▶ 레슨 전체 듣기 ('+clock(A['all-d'+p3(l.d)])+')</button><button class="btn dl" id="dl-all" hidden>⬇ 전체 mp3</button><button class="btn dl" id="dl-zip" hidden>⬇ 문장별 mp3 zip</button></div><p class="mut" id="dlmsg">음성은 프랑스어 합성 음성(TTS)입니다. 실제 원어민 음원 듣기는 주말 A 레슨에서 따로 합니다.</p>';
+  h+='<div class="box"><div class="row" style="justify-content:space-between"><b>레슨 목차 · 약 2시간</b><button class="btn sm" data-unread="'+l.n+'">안 한 블록으로</button></div><nav class="toc">'+BLOCKS.map(b=>{const k=l.n+'-'+b[0];return '<a href="#'+b[0]+'" data-jump="'+b[0]+'"><span class="ck">'+(S.blk[k]?'✓':'○')+'</span><span>'+b[1]+' · '+b[2]+'분</span><span class="dt">'+(S.blk[k]?day(S.blk[k]):'')+'</span></a>'}).join('')+'</nav></div>';
+  h+=blk(l,...BLOCKS[0].slice(0,1),BLOCKS[0][1],15)+'<p>앞 레슨 항목을 한국어 뜻만 보고 프랑스어로 말해 봅니다(1·3·5·10·20레슨 전). 막히면 눌러서 예문을 다시 듣고, 기억났으면 <b>복습했어요</b>를 누르세요.</p>'+chipLinks(dueItemsFor(l));
+  h+=blk(l,'b-teach','② 선생님 설명',20)+(D.teach||[]).map(t=>'<div class="teach"><h3>'+esc(t[0])+'</h3><p>'+esc(t[1])+'</p></div>').join('');
+  h+=blk(l,'b-new','③ 새 항목',40)+'<p class="mut">항목마다: 표제어 ▶ → 예문 듣고 따라 말하기 → 한국어만 보고 프랑스어 떠올리기.</p>'+D.items.map(itemHTML).join('');
+  const ex=D.exam||[];
+  h+=blk(l,'b-exam','④ TCF 스타일 문제',25)+'<p class="mut">듣기는 한 번만 듣고 고르기 → 풀이 확인 → 틀린 문항만 다시 듣기.</p>'+ex.filter(q=>q.type==='CO'||q.type==='CE').map(qHTML).join('');
+  h+=blk(l,'b-out','⑤ 말하기·쓰기',15)+'<p class="mut">모범 답안을 보기 전에 먼저 직접 합니다. 피드백은 힌트 먼저, 그다음 설명입니다.</p>'+ex.filter(q=>q.type==='EO'||q.type==='EE').map(qHTML).join('');
+  const nx=P.lessons[l.n];h+=blk(l,'b-end','⑥ 정리·다음 회 예고',5)+'<ul><li>오늘 항목 중 가장 헷갈린 것 하나를 ☆ 즐겨찾기.</li><li>복습했어요를 누른 항목은 1·3·7·14·30일 뒤 ‘오늘’ 탭에 다시 뜹니다.</li></ul>'+
+   '<div class="story"><b>다음 회 예고</b>'+esc(l.teaser)+(nx?' <a href="#l'+p3(nx.n)+'">→ 레슨 '+nx.n+': '+esc(nx.topic)+'</a>':'')+'</div>'+
+   '<details class="box"><summary>시간이 더 있으면 (보너스 30~60분)</summary><ul><li><a href="https://apprendre.tv5monde.com/fr">TV5MONDE Apprendre</a>에서 수준에 맞는 영상 하나, 두 번 듣기(요지 → 세부).</li><li>오늘 예문 10개를 받아쓰기(플레이어 0.8x).</li><li>바로 다음 레슨을 이어서 시작하기 — 진도는 날짜가 아니라 레슨 순서로 기록됩니다.</li></ul></details>';
+ }else if(l.kind==='review'){h+=weekend(l,'A');CL=[]}
+ else if(l.kind==='mock'){h+=await mock(l)}
+ else h+='<div class="box"><p><b>보충 주간</b>입니다. 밀린 레슨, 즐겨찾기 항목, 틀린 문제를 다시 봅니다. 밀린 것이 없으면 다음 달 레슨을 먼저 시작해도 됩니다.</p><p>아직 완료하지 않은 레슨:</p>'+openList(l)+'</div>';
+ h+=navRow(l);$('lesson').innerHTML=h;afterRender();paintNow();mark()}
+function openList(l){const o=P.lessons.filter(x=>x.n<l.n&&!S.done[x.n]).slice(0,30);return o.length?'<div class="chipl">'+o.map(x=>'<a href="#l'+p3(x.n)+'">레슨 '+x.n+'</a>').join('')+'</div>':'<p class="mut">밀린 레슨이 없습니다.</p>'}
+function teacherBox(mo){return '<h2>선생님이 알려 주는 Month '+mo.m+'</h2>'+Object.entries(mo.teacher||{}).map(([k,v])=>'<div class="teach"><h3>'+esc(k)+'</h3><p>'+esc(v)+'</p></div>').join('')}
+function weekDays(l){return P.lessons.filter(x=>x.w===l.w&&x.kind==='day')}
+function weekend(l){const mo=monthOf(l.m),wk=weekOf(l),ds=weekDays(l);
+ return '<div class="box"><p><b>주말 A · 약 2시간</b> — 새 항목 없이 이번 주를 단단하게 만듭니다.</p></div>'+
+ '<h2>1. 이번 주 항목 복습 (40분)</h2><div class="chipl">'+ds.map(x=>'<a href="#l'+p3(x.n)+'">레슨 '+x.n+' · '+esc(x.topic.split('(')[0])+'</a>').join('')+'</div><p class="mut">각 레슨의 ‘③ 새 항목’을 한국어만 보고 말하기 → 틀린 항목만 예문 다시 듣기.</p>'+
+ '<h2>2. 실제 음원 듣기 (30분)</h2><p>합성음이 아닌 실제 음원으로 듣습니다. <a href="https://apprendre.tv5monde.com/fr">TV5MONDE Apprendre le français</a>에서 이번 주 주제(<b>'+esc(wk.theme)+'</b>)와 가까운 '+esc(mo.cefr.split('→')[0])+' 수준 영상 하나: ① 요지 한 줄 ② 들린 단어 10개 ③ 3문장 받아쓰기. 확인된 공식 시험 샘플이 필요하면 <a href="https://www.france-education-international.fr/test/tcf-canada">France Éducation international</a> 페이지를 봅니다.</p>'+
+ '<h2>3. 쉐도잉 (20분)</h2><p>이번 주 레슨의 ‘▶ 레슨 전체 듣기’를 0.8x로 틀고 문장마다 따라 말하기. 녹음해서 첫날과 비교.</p>'+
+ '<h2>4. 쓰기 (30분)</h2><p>이번 달 시험 연결: '+esc(mo.exam||'')+'</p><p class="mut">이번 주 패턴으로 쓰고, 레슨의 쓰기 문항 점검표로 스스로 확인합니다.</p>'}
+async function mock(l){const ds=weekDays(l),wk=weekOf(l);await Promise.all(ds.map(x=>loadDay(x.d).catch(()=>null)));
+ const qs=[];ds.forEach(x=>{const D=DAYS[x.d];if(D)(D.exam||[]).forEach(q=>{if(q.type==='CO'||q.type==='CE')qs.push(q)})});
+ CL=qs.filter(q=>q.audio).map(q=>q.id);const done=qs.filter(q=>S.ans[q.id]!==undefined),ok=done.filter(q=>S.ans[q.id]===q.ans);
+ return '<div class="box"><p><b>주말 B · 약 2시간</b> — 이번 주 TCF 스타일 모의('+esc(wk.exam_focus)+')와 이야기의 결말.</p><p>점수: '+ok.length+' / '+done.length+' 풀이 (전체 '+qs.length+'문항). 결과는 잠정 연습 기록이며 실제 시험 점수가 아닙니다.</p></div>'+
+ (qs.length?'<h2>모의 문제 (60분)</h2><p class="mut">이미 레슨에서 푼 문제는 답이 남아 있습니다. 처음 보는 마음으로 다시 풀고 싶으면 <button class="btn sm" data-reset="'+l.w+'">이번 주 답 지우기</button></p>'+qs.map(qHTML).join(''):'<p class="mut">이번 주 레슨 자료가 준비되면 모의 문제가 여기에 모입니다.</p>')+
+ '<h2>이야기 (10분)</h2><div class="story"><b>'+esc(wk.story.title)+'</b>'+esc(wk.story.cliffhanger)+'</div>'+
+ '<h2>오답 정리 (30분)</h2><p>틀린 문항의 풀이를 다시 읽고, 같은 함정(부정문·남녀형·비슷한 소리)을 노트에 한 줄씩.</p>'}
+
+/* ---------- 달 화면 ---------- */
+function renderMonth(m){const mo=monthOf(m);if(!mo)return;const ls=P.lessons.filter(l=>l.m===m);
+ let h='<div class="lhd"><span class="badge">Month '+m+' · '+esc(mo.cefr)+'</span>'+link('month-'+m)+'</div><h1>'+esc(mo.title)+'</h1><p class="lede">'+esc(mo.goal)+'</p>';
+ h+='<div class="box"><p><b>문법 순서</b></p><ol>'+mo.grammar.map(g=>'<li>'+esc(g)+'</li>').join('')+'</ol><p><b>시험 연결</b> '+esc(mo.exam)+'</p><p><b>월말 평가와 넘어가는 기준</b> '+esc(mo.check)+'</p><p class="mut">신규: 단어 '+P.quota[m-1][0]+' · 이디엄 '+P.quota[m-1][1]+' · 콜로케이션 '+P.quota[m-1][2]+' · 패턴 '+P.quota[m-1][3]+'</p></div>';
+ h+=teacherBox(mo);
+ mo.weeks.forEach((w,i)=>{const gw=(m-1)*4+i+1;h+='<h2>Week '+gw+' · '+esc(w.theme)+'</h2><p class="mut">금·주말 모의: '+esc(w.exam_focus)+' · 이야기: '+esc(w.story.title)+'</p>'+lessonRows(ls.filter(l=>l.w===gw))});
+ h+='<div class="row" style="margin:18px 0">'+(m>1?'<a class="btn sm" href="#month-'+(m-1)+'">◀ Month '+(m-1)+'</a>':'')+(m<24?'<a class="btn sm" href="#month-'+(m+1)+'">Month '+(m+1)+' ▶</a>':'')+'</div>';
+ $('month').innerHTML=h;afterRender()}
+function lessonRows(ls){const f=firstOpen().n;return '<div class="vl">'+ls.map(l=>'<a class="vr'+(l.n===f?' cur':'')+(S.done[l.n]?' dn':'')+'" href="#l'+p3(l.n)+'"><span class="i">레슨 '+l.n+'</span><span class="h ko">'+esc(l.topic)+'</span><span class="g">'+(DATES[l.n-1]?'예정 '+DATES[l.n-1]:'')+(l.kind==='day'?' · 단어 '+l.c[0]+' 이디엄 '+l.c[1]+' 콜로 '+l.c[2]+' 패턴 '+l.c[3]:'')+'</span><span class="s">'+(S.done[l.n]?'✓':l.kind!=='day'||P.ready.includes(l.d)?'●':'○')+'</span></a>').join('')+'</div>'}
+function renderLessons(){const q=fold($('lq').value.trim());const f=firstOpen();
+ $('llist').innerHTML=P.months.map(mo=>{const ls=P.lessons.filter(l=>l.m===mo.m&&(!q||fold(l.topic+' '+l.teaser).includes(q)));if(q&&!ls.length)return'';
+  const dn=P.lessons.filter(l=>l.m===mo.m&&S.done[l.n]).length,all=P.lessons.filter(l=>l.m===mo.m).length;
+  return '<details class="mo" '+(q||f.m===mo.m?'open':'')+'><summary>Month '+mo.m+' · '+esc(mo.cefr)+' · '+esc(mo.title)+' <span class="mut">('+dn+'/'+all+')</span></summary><div style="padding:8px"><p><a href="#month-'+mo.m+'">이 달 선생님 설명·목표 →</a></p>'+lessonRows(ls)+'</div></details>'}).join('')}
+
+/* ---------- 오늘 ---------- */
+function nextDue(id){const r=S.rev[id]||[];if(!r.length)return null;return r[r.length-1]+IV[Math.min(r.length-1,IV.length-1)]*864e5}
+function isDue(id){const t=nextDue(id);return t!==null&&day(t)<=day(Date.now())&&(S.rev[id]||[]).length<=IV.length}
+function renderToday(){const {f,diff}=paceInfo(),mo=monthOf(f.m),pv=P.lessons[f.n-2];
+ $('nowcard').innerHTML='<div class="hero"><div class="k">지금 할 레슨 · '+f.n+' / '+P.lessons.length+' · Month '+f.m+' '+esc(mo.cefr)+'</div><div class="t">'+esc(f.topic)+'</div>'+
+  (pv&&pv.teaser?'<p class="tease">지난 회 예고: '+esc(pv.teaser)+'</p>':'<p class="tease">'+esc(P.story_premise)+'</p>')+
+  '<p><span class="pace '+(diff>=0?'ok':'late')+'">'+(diff>0?diff+'레슨 앞섬':diff===0?'예정대로':(-diff)+'레슨 밀림')+'</span> <span class="mut">예정일 '+(DATES[f.n-1]||'—')+'</span></p><div class="row"><a class="btn pri" href="#l'+p3(f.n)+'">레슨 '+f.n+' 시작</a><a class="btn sm" href="#month-'+f.m+'">이번 달 설명</a></div></div>';
+ const st=S.study;$('resume').innerHTML=st&&st.n?'<div class="box"><div class="row" style="justify-content:space-between"><span>📍 마지막 학습 위치: <b>레슨 '+st.n+'</b>'+(st.cid?' · '+esc(st.cid):'')+' <span class="mut">('+day(st.t)+')</span></span><button class="btn sm pri" data-home="1">이어서 공부</button></div></div>':'';
+ const its=allItems(),due=its.filter(i=>isDue(i.id)),wait=its.filter(i=>(S.rev[i.id]||[]).length&&!isDue(i.id));
+ $('due').innerHTML=due.length?'<div class="vl">'+due.map(it=>'<a class="vr" href="#'+it.id+'"><span class="i">'+it.id+'</span><span class="h">'+esc(it.head)+'</span><span class="g">복습 '+((S.rev[it.id]||[]).length+1)+'회차</span><span class="s"></span></a>').join('')+'</div>':'<p class="mut">오늘 복습할 항목이 없습니다.'+(wait.length?' 다음: '+wait.slice(0,4).map(i=>i.id+' '+day(nextDue(i.id))).join(', '):' 레슨의 ‘복습했어요’를 누르면 일정이 잡힙니다.')+'</p>';
+ const fi=its.filter(i=>S.fav[i.id]),fe=[];its.forEach(it=>it.ex.forEach(e=>{if(S.fav[e.cid])fe.push(e)}));
+ $('favs').innerHTML=fi.length||fe.length?'<div class="vl">'+fi.map(it=>'<a class="vr" href="#'+it.id+'"><span class="i">'+it.id+'</span><span class="h">'+esc(it.head)+'</span><span class="g">'+esc(it.ko.split('.')[0])+'</span><span class="s">★</span></a>').join('')+fe.map(e=>'<a class="vr" href="#'+e.cid+'"><span class="i">'+e.cid+'</span><span class="h">'+esc(e.fr)+'</span><span class="g">'+esc(e.ko)+'</span><span class="s">★</span></a>').join('')+'</div>':'<p class="mut">항목·문장의 ☆ 를 누르면 여기에 모입니다.</p>'}
+
+/* ---------- 단어장 ---------- */
+function vRows(){const q=fold($('q').value.trim()),lex=lexAll();
+ if(vf==='lex'){const ks=Object.keys(lex).sort((a,b)=>fold(a).localeCompare(fold(b))).filter(k=>!q||fold(k+' '+lex[k].join(' ')).includes(q));
+  return ks.length?'<div class="vl">'+ks.map(k=>'<button class="vr" data-lex="'+esc(k)+'"><span class="i">'+(lex[k][2]||'낱말')+'</span><span class="h">'+esc(k)+'</span><span class="g">'+esc(lex[k][0])+' · '+esc(lex[k][1])+'</span><span class="s"></span></button>').join('')+'</div>':'<p class="empty">찾는 낱말이 없습니다.</p>'}
+ let list=allItems().filter(it=>vf==='all'||vf===it.kind||(vf==='fav'&&(S.fav[it.id]||it.ex.some(e=>S.fav[e.cid])))||(vf==='due'&&isDue(it.id)));
+ if(q)list=list.filter(it=>fold([it.id,it.head,it.ko,it.en,it.pos,it.topic].concat((it.syn||[]).flat(),it.gram||it.struct||[],it.ex.map(e=>e.fr+' '+e.ko+' '+e.en)).join(' ')).includes(q));
+ return list.length?'<div class="vl">'+list.map(it=>'<a class="vr" href="#'+it.id+'"><span class="i">'+it.id+'</span><span class="h">'+esc(it.head)+'</span><span class="g">'+esc(it.ko.split('.')[0])+' · 레슨 '+lessonOfDay(it._d).n+'</span><span class="s">'+(S.fav[it.id]?'★':'')+'</span></a>').join('')+'</div>':'<p class="empty">'+(vf==='fav'?'아직 즐겨찾기가 없습니다.':'찾는 항목이 없습니다. ‘낱말 사전’ 칩에서도 찾아보세요.')+'</p>'}
+function renderWords(){const its=allItems(),n=k=>its.filter(i=>i.kind===k).length;
+ const C=[['all','전체',its.length],['word','단어',n('word')],['idiom','이디엄',n('idiom')],['colloc','콜로케이션',n('colloc')],['pattern','패턴',n('pattern')],['fav','★ 즐겨찾기',its.filter(i=>S.fav[i.id]||i.ex.some(e=>S.fav[e.cid])).length],['due','오늘 복습',its.filter(i=>isDue(i.id)).length],['lex','낱말 사전 A–Z',Object.keys(lexAll()).length]];
+ $('vchips').innerHTML=C.map(c=>'<button class="chip'+(vf===c[0]?' on':'')+'" data-vf="'+c[0]+'">'+c[1]+' '+c[2]+'</button>').join('');$('vlist').innerHTML=vRows()}
+
+/* ---------- 시험 가이드 ---------- */
+const EG=[['듣기 CO — 39문항 35분','쉬운 문항(A1)에서 어려운 문항(C2)으로 갑니다. 녹음은 한 번만 나옵니다. 그래서 ① 듣기 전에 질문과 보기를 먼저 읽어 무엇을 잡을지 정하고 ② 숫자·이름·부정어(ne…pas)·남녀형처럼 답을 바꾸는 소리에 집중하며 ③ 모르는 문항은 오래 붙잡지 말고 넘어갑니다. 이 과정은 매 레슨 ④ 블록과 주말 B 모의에서 연습합니다.','CO'],
+ ['읽기 CE — 39문항 60분','표지판·메시지 같은 짧은 글에서 시작해 기사·논설로 길어집니다. 질문을 먼저 읽고 본문에서 근거 문장을 찾아 표시하는 습관이 핵심입니다. 보기 속 낱말이 본문과 똑같이 보이면 오히려 함정일 때가 많습니다(예: merci 가 보인다고 ‘감사’가 정답이 아님).','CE'],
+ ['쓰기 EE — 3과제 60분','과제1 메시지(60~120단어): 받는 사람·목적·필요한 정보 세 가지를 빠짐없이. 과제2 기사·편지·경험담(120~150단어): 시간 순서와 연결어. 과제3 두 문서의 관점 비교 + 내 의견(120~180단어): 요약 → 비교 → 의견의 세 문단. 단어 수 미달·과제 누락은 큰 감점 사유이니 레슨마다 단어 수를 세는 연습을 합니다.','EE'],
+ ['말하기 EO — 12분','과제1 면접형 대화(2분): 자기소개·생활을 묻습니다 — Day 1부터 매주 쌓는 부분. 과제2 상호작용(5분 30초, 준비 2분): 역할극에서 정보를 묻습니다 — 질문 3형태와 공손 표현이 무기. 과제3 의견 말하기(4분 30초): 주장 → 이유 2개 → 예 → 결론. 글만으로 발음을 평가할 수 없으니 녹음해 비교합니다.','EO'],
+ ['DELF A1~B2 · DALF C1~C2','수준별로 따로 치르는 학위 시험입니다. 이 과정에서는 M3·M6·M10·M14 무렵 해당 DELF 형식, M17·M23 무렵 DALF C1·C2 형식 과제를 연습합니다. 실제 응시 여부·시기는 모의 수행 결과로 판단합니다.','']];
+function renderExam(){$('eguide').innerHTML=EG.map(e=>'<div class="teach"><h3>'+esc(e[0])+'</h3><p>'+esc(e[1])+'</p>'+(e[2]?'<button class="btn sm" data-qf="'+e[2]+'">'+QT[e[2]]+' 연습 문제 보기</button>':'')+'</div>').join('');
+ const qs=[];P.ready.forEach(d=>{const D=DAYS[d];if(D)(D.exam||[]).forEach(q=>qs.push([q,d]))});
+ $('qchips').innerHTML=[['all','전체'],['CO','듣기'],['CE','읽기'],['EE','쓰기'],['EO','말하기']].map(c=>'<button class="chip'+(qf===c[0]?' on':'')+'" data-qf="'+c[0]+'">'+c[1]+' '+qs.filter(x=>c[0]==='all'||x[0].type===c[0]).length+'</button>').join('');
+ const L=qs.filter(x=>qf==='all'||x[0].type===qf);
+ $('qbank').innerHTML=L.length?'<div class="vl">'+L.map(([q,d])=>'<a class="vr" href="#'+q.id+'"><span class="i">'+QT[q.type]+'</span><span class="h ko">'+esc(q.q||q.prompt||'').slice(0,80)+'</span><span class="g">레슨 '+lessonOfDay(d).n+' · '+esc(q.level||'')+(S.ans[q.id]!==undefined?(S.ans[q.id]===q.ans?' · 맞음':' · 틀림'):'')+'</span><span class="s"></span></a>').join('')+'</div>':'<p class="empty">문제가 없습니다.</p>'}
+
+/* ---------- 로드맵 ---------- */
+function renderPlan(){$('wdh').value=S.pace.wd;$('weh').value=S.pace.we;
+ const wpl=(5*S.pace.wd+ +S.pace.we)/2;$('pacemsg').textContent='현재 설정: 주 '+(5*S.pace.wd+ +S.pace.we)+'시간 = 주 약 '+wpl.toFixed(1)+'레슨 · 마지막 레슨 예정 '+(DATES[DATES.length-1]||'—');
+ $('weekly').innerHTML=[['레슨 1~5','평일(하루 2시간): 새 내용 레슨. 신규 항목·선생님 설명·TCF 스타일 문제. 5번째 레슨은 주간 정리 포함.'],['레슨 6','주말 A(2시간): 이번 주 복습 40분 · 실제 음원 30분 · 쉐도잉 20분 · 쓰기 30분.'],['레슨 7','주말 B(2시간): TCF 스타일 모의 60분 · 이야기 결말과 다음 주 예고 · 오답 정리.'],['보충 주간','3개월마다 1주(레슨 7개): 밀린 레슨·약점·모의 재시험. 밀린 것이 없으면 다음 달을 먼저 시작.'],['주간 목표','그 주 레슨 7개 완료, 복습 예정분 90% 이상 실제 실시, 말하기 녹음 1개, 쓰기 1편.']].map(d=>'<div class="step"><b>'+d[0]+'</b><span>'+d[1]+'</span></div>').join('');
+ $('daily').innerHTML=BLOCKS.map(b=>'<div class="step"><b>'+b[2]+'분</b><span>'+b[1]+'</span></div>').join('')+'<p class="mut">듣기·말하기·읽기·쓰기·문법·발음을 매 레슨에 모두 넣되, ②·④·⑤ 블록의 비중이 단계에 따라 바뀝니다(초반 발음·듣기, 중반 쓰기·말하기, 후반 논증·종합).</p>';
+ let h='<thead><tr><th>월</th><th>단계</th><th>주제</th><th class="n">단어</th><th class="n">이디엄</th><th class="n">콜로</th><th class="n">패턴</th><th class="n">단어 누적</th></tr></thead><tbody>',acc=0;const tot=[0,0,0,0],b2=[0,0,0,0];
+ P.months.forEach((mo,i)=>{const q=P.quota[i];acc+=q[0];for(let k=0;k<4;k++){tot[k]+=q[k];if(i<14)b2[k]+=q[k]}
+  h+='<tr><td class="n"><a href="#month-'+mo.m+'">M'+mo.m+'</a></td><td>'+esc(mo.cefr)+'</td><td>'+esc(mo.title)+'</td><td class="n">'+q[0].toLocaleString()+'</td><td class="n">'+q[1]+'</td><td class="n">'+q[2]+'</td><td class="n">'+q[3]+'</td><td class="n">'+acc.toLocaleString()+'</td></tr>'+(i===13?'<tr><td colspan="8"><b>— B2 목표 수량 완료 (M14 말) —</b></td></tr>':'')});
+ h+='</tbody><tfoot><tr><td colspan="3">M1~M14 합계 (B2)</td><td class="n">'+b2[0].toLocaleString()+'</td><td class="n">'+b2[1]+'</td><td class="n">'+b2[2].toLocaleString()+'</td><td class="n">'+b2[3].toLocaleString()+'</td><td></td></tr><tr><td colspan="3">M1~M24 합계</td><td class="n">'+tot[0].toLocaleString()+'</td><td class="n">'+tot[1].toLocaleString()+'</td><td class="n">'+tot[2].toLocaleString()+'</td><td class="n">'+tot[3].toLocaleString()+'</td><td></td></tr></tfoot>';$('mt').innerHTML=h;
+ const lt=[0,0,0,0];P.lessons.forEach(l=>{if(l.kind==='day')for(let k=0;k<4;k++)lt[k]+=l.c[k]});
+ const ok=(a,b)=>a===b?'✓':'✗('+a+')';
+ $('check').innerHTML='<p><b>검산 (페이지가 직접 계산)</b></p><ul><li>B2까지: 단어 6,000 '+ok(b2[0],6000)+' · 이디엄 400 '+ok(b2[1],400)+' · 콜로케이션 2,000 '+ok(b2[2],2000)+' · 패턴 2,000 '+ok(b2[3],2000)+'</li><li>전체: 단어 15,000 '+ok(tot[0],15000)+' · 이디엄 1,000 '+ok(tot[1],1000)+' · 콜로케이션 5,000 '+ok(tot[2],5000)+' (B2 수량 포함, 따로 더하지 않음)</li><li>레슨별 배분 합계: 단어 '+lt[0].toLocaleString()+' · 이디엄 '+lt[1]+' · 콜로 '+lt[2].toLocaleString()+' · 패턴 '+lt[3].toLocaleString()+' — 월별 합계와 '+(lt[0]===15000&&lt[1]===1000&&lt[2]===5000&&lt[3]===2000?'일치 ✓':'불일치 ✗')+'</li><li>패턴은 B2 목표 2,000개뿐입니다. M15 이후 신규 패턴 목표는 만들지 않았습니다(기존 패턴의 고급 활용만).</li></ul>';
+ const f=firstOpen();$('tl').innerHTML=P.months.map(mo=>'<a href="#month-'+mo.m+'" class="'+(mo.m===14?'b2':mo.m>14?'c':'')+(f.m===mo.m?' cur':'')+'" title="M'+mo.m+' '+esc(mo.title)+'" aria-label="Month '+mo.m+'"></a>').join('')}
+
+/* ---------- 진도 기록 ---------- */
+function logText(){const its=allItems(),cnt=k=>its.filter(i=>i.kind===k).length,f=firstOpen(),dn=Object.keys(S.done).length;
+ const rg=k=>{const a=its.filter(i=>i.kind===k).map(i=>i.id).sort();return a.length?a[0]+'–'+a[a.length-1]:'없음'};
+ const rv=its.filter(i=>(S.rev[i.id]||[]).length),ind=its.filter(i=>S.ind[i.id]);const wk=weekOf(f);
+ return ['진도 기록 ('+day(Date.now())+')','현재: Month '+f.m+' · Week '+f.w+' · 레슨 '+f.n+' ('+f.topic+')','완료한 레슨: '+dn+' / '+P.lessons.length,
+ '제공 완료 ID: 단어 '+rg('word')+' · 이디엄 '+rg('idiom')+' · 콜로케이션 '+rg('colloc')+' · 패턴 '+rg('pattern'),'설명 미완료 ID: 없음 (자료 준비된 레슨 '+P.ready.length+'개 기준)',
+ '누적 제공 완료: 단어 '+cnt('word')+' · 이디엄 '+cnt('idiom')+' · 콜로케이션 '+cnt('colloc')+' · 패턴 '+cnt('pattern'),
+ '복습 실시(기록): '+(rv.length?rv.map(i=>i.id+'×'+S.rev[i.id].length).join(', '):'없음'),'독립 사용(자기 보고): '+(ind.length?ind.map(i=>i.id).join(', '):'없음 — 평가 전'),
+ 'TCF 스타일 문제: '+Object.keys(S.ans).length+'문항 풀이','다음 자료 요청: Month '+(Math.max(...P.ready)<20?1:Math.ceil((Math.max(...P.ready)+1)/20))+' 나머지 레슨 ("next")'].join('\n')}
+function renderLog(){$('logbox').innerHTML='<div class="box"><p>'+esc(logText()).replace(/\n/g,'<br>')+'</p></div>'}
+
+/* ---------- 라우팅 · 학습 위치 ---------- */
+const VIEWS=['today','lessons','words','exam','plan','log'];
+let routing=false;
+async function route(){routing=true;try{await route0()}finally{setTimeout(()=>routing=false,400)}}
+async function route0(){const h=decodeURIComponent(location.hash.slice(1))||'today';if(!/^[VICP]\d{4,5}$/.test(h))$('sheet').hidden=true;
+ if(view)S.scroll[view]=window.pageYOffset;
+ let m,v,target=null;
+ if(VIEWS.includes(h))v=h;
+ else if(m=h.match(/^l(\d{3})$/)){v='lesson';await renderLesson(+m[1])}
+ else if(m=h.match(/^month-(\d+)$/)){v='month';renderMonth(+m[1])}
+ else if(m=h.match(/^d(\d{3})-[a-z]\d+$/)){const L=lessonOfDay(+m[1]);if(L){v='lesson';if(curLesson!==L.n||view!=='lesson')await renderLesson(L.n);target=h}}
+ else if(m=h.match(/^([VICP]\d{4,5})(-(\d+|h|c\d))?$/)){const L=dayForId(m[1]);
+  if(m[2]&&L){v='lesson';if(curLesson!==L.n||view!=='lesson')await renderLesson(L.n);target=h}
+  else{await (L?loadDay(L.d).catch(()=>null):null);openItem(m[1],L);return}}
+ if(!v){v='today'}
+ view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
+ if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
+ const key=v==='lesson'?'l'+curLesson:v==='month'?h:v;
+ if(target){const el=document.getElementById(target);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1800);const i=CL.indexOf(target);if(i>=0){cur=i;paintNow()}}}
+ else if(v==='lesson'&&S.study&&S.study.n===curLesson&&!S.jumped)window.scrollTo(0,S.study.y||0);
+ else window.scrollTo(0,S.scroll[key]||0);
+ S.jumped=0;homeBtn()}
+window.addEventListener('hashchange',route);
+let stT=null;window.addEventListener('scroll',()=>{clearTimeout(stT);stT=setTimeout(()=>{const key=view==='lesson'?'l'+curLesson:view==='month'?location.hash.slice(1):view;S.scroll[key]=window.pageYOffset;
+ if(view==='lesson'&&!routing&&(!S.study||S.study.n===curLesson||curLesson===firstOpen().n))studyHere();save();homeBtn()},300)},{passive:true});
+function studyHere(cid){S.study=Object.assign(S.study&&S.study.n===curLesson?S.study:{},{n:curLesson,y:window.pageYOffset,t:Date.now()},cid?{cid}:{});save();homeBtn()}
+function homeBtn(){const st=S.study;$('home').hidden=!(st&&st.n&&!(view==='lesson'&&curLesson===st.n))}
+$('home').addEventListener('click',goHome);
+function goHome(){const st=S.study;if(!st||!st.n)return;closeSheet();const h='l'+p3(st.n);if(location.hash.slice(1)===h&&view==='lesson'){window.scrollTo(0,st.y||0)}else{location.hash=h}
+ setTimeout(()=>{window.scrollTo(0,st.y||0);if(st.cid){const i=CL.indexOf(st.cid);if(i>=0){cur=i;paintNow();mark()}}},250)}
+
+/* ---------- 시트 · 팝업 ---------- */
+let sheetItem=null;
+function openItem(id,L){const it=itemById(id);$('sh-t').textContent=id+(it?' · '+it.head:'');sheetItem=L;
+ $('sh-b').innerHTML=it?itemHTML(it):'<p class="mut">이 항목은 '+(L?'레슨 '+L.n+'('+esc(L.topic)+')에서 배웁니다. 자료가 아직 준비되지 않았습니다.':'일정에 없는 ID입니다.')+'</p>';
+ $('sh-go').hidden=!L;$('sheet').hidden=false;dlVis();aiVis();$('sh-x').focus()}
+function closeSheet(){$('sheet').hidden=true}
+$('sh-x').addEventListener('click',()=>{$('sheet').hidden=true;history.back()});
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){$('sheet').hidden=true;history.back()}});
+$('sh-go').addEventListener('click',()=>{const id=$('sh-t').textContent.split(' ')[0];$('sheet').hidden=true;S.jumped=1;location.hash=id+'-1'});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden){$('sheet').hidden=true;history.back()}$('pop').hidden=true}});
+let popT=null;
+function lexPop(w,el){const v=lexAll()[w];document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));if(el)el.classList.add('sel');
+ document.documentElement.style.setProperty('--pb',$('pl').offsetHeight+'px');
+ $('pop').innerHTML='<b>'+esc(w)+'</b> '+(v?esc(v[0])+' · <i>'+esc(v[1])+'</i>':'사전에 아직 없음')+'<div class="row">'+(v&&v[2]?'<a class="btn" href="#'+esc(v[2])+'">'+esc(v[2])+' 항목 보기</a>':'')+(SAMPLE?'<button class="btn" data-askw="'+esc(w)+'">Claude에게 묻기</button>':'')+'<button class="btn" data-x="1">닫기</button></div><div class="ai" id="popai"></div>';
+ $('pop').hidden=false;clearTimeout(popT);popT=setTimeout(()=>{if(!$('popai').textContent)$('pop').hidden=true},9000)}
+function toast(t){$('toast').textContent=t;$('toast').hidden=false;setTimeout(()=>$('toast').hidden=true,1800)}
+
+/* ---------- 오디오 ---------- */
+const audio=$('au'),cache=new Map();
+function silence(){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+ w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+const SIL=silence();
+function blob(id){if(cache.has(id))return cache.get(id);const p=fetch('a/'+id+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});p.catch(()=>cache.delete(id));cache.set(id,p);if(cache.size>60){const k=cache.keys().next().value;cache.delete(k)}return p}
+function findEx(cid){for(const d of P.ready){const D=DAYS[d];if(!D)continue;for(const it of D.items){const e=it.ex.find(x=>x.cid===cid);if(e)return{it,e}}const q=(D.exam||[]).find(x=>x.id===cid);if(q)return{q}}return null}
+function textOf(cid){const x=findEx(cid);if(x&&x.e)return{fr:x.e.fr,ko:x.e.ko,kp:x.e.kp,en:x.e.en,note:x.e.note};
+ if(x&&x.q)return{fr:x.q.audio.map(a=>a[1]).join(' / '),ko:'TCF 스타일 듣기 문제 — 먼저 풀고 스크립트를 보세요',kp:'',en:'',note:''};
+ const m=cid.match(/^(.+)-(h|c(\d))$/),it=m&&itemById(m[1]);if(!it)return{fr:cid};
+ if(m[2]==='h')return{fr:it.head,ko:it.ko.split('.')[0],kp:it.ipa+' · '+it.kp,en:it.en};
+ const r=it.conj.rows[+m[3]-1];return{fr:r[4]||r[0]+' '+r[1],ko:it.head+' 현재형 · '+r[0],kp:r[2]+' · '+r[3],en:''}}
+function paintNow(){const c=CL[cur];if(!c)return;const t=textOf(c);$('nid').textContent=c;$('ncount').textContent=(cur+1)+' / '+CL.length+' · 레슨 '+curLesson;
+ $('nfr').innerHTML=words(t.fr);$('nko').textContent=t.ko||'';$('nkp').textContent=t.kp||'';$('nen').textContent=t.en||'';$('nnote').textContent=t.note||'';$('nai').textContent=S.ai[c]||''}
+function mark(){document.querySelectorAll('.playing').forEach(e=>e.classList.remove('playing'));const c=CL[cur],el=c&&document.getElementById(c);
+ if(el&&!el.classList.contains('item')){el.classList.add('playing');if(live&&!audio.paused&&document.visibilityState==='visible')el.scrollIntoView({block:'center',behavior:'smooth'})}}
+let stopAt=null;
+async function go(i,gesture){if(i<0||i>=CL.length)return;cur=i;const c=CL[i],my=++seq;paintNow();mark();$('msg').textContent='';
+ if(view==='lesson')studyHere(c);
+ if(gesture){audio.src=SIL;audio.play().catch(()=>{})}
+ let u;try{u=URL.createObjectURL(await blob(c))}catch(e){if(my===seq)$('msg').textContent='음성을 불러오지 못했습니다. 다시 눌러 주세요.';return}
+ if(my!==seq)return;live=true;if(audio.dataset.u)URL.revokeObjectURL(audio.dataset.u);audio.dataset.u=u;audio.src=u;audio.playbackRate=rate;audio.defaultPlaybackRate=rate;
+ try{await audio.play()}catch(e){$('msg').textContent='아래 ▶ 재생을 눌러 주세요.'}
+ if(CL[i+1])blob(CL[i+1]).catch(()=>{});mark();if($('auto').checked&&SAMPLE&&!S.ai[c])explain(c);
+ if('mediaSession' in navigator)try{navigator.mediaSession.metadata=new MediaMetadata({title:textOf(c).fr,artist:'TCF 프랑스어 레슨 '+curLesson,album:c})}catch(e){}}
+audio.addEventListener('ended',()=>{if(!live)return;if(rep){audio.currentTime=0;audio.play().catch(()=>{});return}
+ if(stopAt!==null&&cur>=stopAt){stopAt=null;return}if(cur+1<CL.length)setTimeout(()=>go(cur+1),500);else $('msg').textContent='이 레슨 음성을 끝까지 들었습니다.'});
+audio.addEventListener('play',()=>{if(live)$('pp').textContent='❚❚ 멈춤'});audio.addEventListener('pause',()=>$('pp').textContent='▶ 재생');
+audio.addEventListener('timeupdate',()=>{const d=audio.duration||0;$('pg').style.width=d&&live?(audio.currentTime/d*100)+'%':'0'});
+function playOne(cid){let i=CL.indexOf(cid);if(i<0){CL=[cid];i=0}stopAt=i;go(i,true)}
+function playItem(id){const a=CL.findIndex(c=>c.startsWith(id+'-'));if(a<0)return;let b=a;while(CL[b+1]&&CL[b+1].startsWith(id+'-'))b++;stopAt=b;go(a,true)}
+$('pp').addEventListener('click',()=>{if(!CL.length){$('msg').textContent='레슨을 열고 ▶ 를 눌러 주세요.';return}if(cur<0||!live){go(Math.max(cur,0),true);return}audio.paused?audio.play().catch(()=>{}):audio.pause()});
+$('prev').addEventListener('click',()=>{stopAt=null;go(Math.max(0,cur-1),true)});$('next').addEventListener('click',()=>{stopAt=null;go(Math.min(CL.length-1,cur+1),true)});
+$('rep').addEventListener('click',()=>{rep=!rep;$('rep').classList.toggle('on',rep);$('rep').setAttribute('aria-pressed',rep)});
+$('rate').addEventListener('click',()=>{rate=RATES[(RATES.indexOf(rate)+1)%RATES.length];audio.playbackRate=rate;audio.defaultPlaybackRate=rate;$('rate').textContent=rate.toFixed(1)+'x';S.rate=rate;save()});
+$('mo').addEventListener('click',()=>{const h=!$('more').hidden;$('more').hidden=h;$('mo').setAttribute('aria-expanded',!h);$('mo').classList.toggle('on',!h)});
+
+/* ---------- 다운로드 ---------- */
+let DL=null;
+function dlVis(){document.querySelectorAll('.dl').forEach(b=>b.hidden=!DL)}
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+function crc32(u){let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ files.forEach(f=>{const nm=enc.encode(f.name),crc=crc32(f.data),sz=f.data.length,h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);parts.push(h.buffer,nm,f.data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);cen.push(c.buffer,nm);off+=30+nm.length+sz});
+ const cs=cen.reduce((s,b)=>s+(b.byteLength||b.length),0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob(parts.concat(cen,[e.buffer]),{type:'application/zip'})}
+const fname=c=>(c+' '+textOf(c).fr).replace(/[\\/:*?"<>|—]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.mp3';
+function dmsg(t){if($('dlmsg'))$('dlmsg').textContent=t;$('msg').textContent=t}
+async function saveFile(name,data){try{await DL.save({filename:name,data});dmsg('저장했습니다: '+name)}catch(e){const c=e&&e.code;
+ dmsg(c==='declined'?'저장을 취소했습니다.':c==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장할 수 없습니다. 브라우저나 컴퓨터에서 열어 주세요.':c==='extension_not_enabled'?'이 화면에서는 mp3 저장이 꺼져 있습니다. zip 받기를 써 주세요.':'저장하지 못했습니다 ('+(c||'오류')+').')}}
+let busy=false;
+async function zipOf(list,name){if(busy)return;busy=true;const files=[];try{for(let i=0;i<list.length;i++){dmsg('모으는 중 '+(i+1)+' / '+list.length);files.push({name:fname(list[i]),data:new Uint8Array(await (await blob(list[i])).arrayBuffer())})}
+ dmsg('묶는 중…');await saveFile(name,zip(files))}catch(e){dmsg('파일을 받지 못했습니다. 다시 눌러 주세요.')}busy=false}
+
+/* ---------- Claude ---------- */
+let SAMPLE=null;
+function aiVis(){document.querySelectorAll('.ai-b,#ask').forEach(b=>b.hidden=!SAMPLE);document.querySelectorAll('.noai').forEach(b=>b.hidden=!!SAMPLE);$('askrow').hidden=!SAMPLE}
+const SYS='당신은 한국인 프랑스어 학습자의 친절한 선생님입니다. 한국어로 답하고 핵심 용어는 영어를 괄호로 덧붙입니다. 사실이 불확실하면 그렇다고 말하고, 시험 공식 정보·기출이라고 주장하지 않습니다. 260~450자, 제목 없이 짧은 줄로.';
+async function ask(prompt,out,key){if(!SAMPLE||!out)return;out.textContent='생각 중…';
+ try{const r=await SAMPLE(SYS+'\n\n'+prompt,{modelTier:'quick',onText:({text})=>{out.textContent=text}});out.textContent=r.text;if(key){S.ai[key]=r.text;save()}}
+ catch(e){out.textContent=e&&e.code==='rate_limited'?'요청이 많습니다. 잠시 뒤 다시 눌러 주세요.':e&&e.code==='not_granted'?'Claude 설명이 허용되지 않았습니다.':'설명을 받지 못했습니다.';if(e&&e.code==='rate_limited')$('auto').checked=false}}
+function explain(c,q){const t=textOf(c);ask('프랑스어: "'+t.fr+'"\n번역: '+(t.ko||'')+' / '+(t.en||'')+'\n'+(q?'학습자 질문: '+q+'\n질문에 먼저 답하고 짧게 덧붙이세요.':'순서: 1) 낱말별 뜻 2) 문법 포인트 하나 3) 발음(연음·묵음) 하나 4) 같은 틀의 새 예문 2개와 한국어 뜻.'),$('nai'),q?null:c)}
+$('ask').addEventListener('click',()=>{if(cur>=0){$('more').hidden=false;explain(CL[cur])}});
+$('asksend').addEventListener('click',()=>{const q=$('askq').value.trim();if(q&&cur>=0)explain(CL[cur],q)});
+function findQ(id){for(const d of P.ready){const q=DAYS[d]&&(DAYS[d].exam||[]).find(x=>x.id===id);if(q)return q}return null}
+
+/* ---------- 클릭 위임 ---------- */
+document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data-jump]');if(!t)return;const d=t.dataset;
+ if(t.classList.contains('w')){lexPop(d.w,t);return}
+ if(d.jump){e.preventDefault();const el=document.getElementById(d.jump);if(el)el.scrollIntoView({block:'start'});return}
+ if(d.copy){const u=BASE+'#'+d.copy;navigator.clipboard.writeText(u).then(()=>toast('링크 복사: #'+d.copy),()=>toast(u));return}
+ if(d.play){playOne(d.play);return}if(d.playitem){playItem(d.playitem);return}
+ if(d.playall){stopAt=null;go(0,true);return}
+ if(d.dl){blob(d.dl).then(b=>saveFile(fname(d.dl),b)).catch(()=>dmsg('받지 못했습니다.'));return}
+ if(d.zipitem){zipOf(CL.filter(c=>c.startsWith(d.zipitem+'-')),d.zipitem+'.zip');return}
+ if(t.id==='dl-all'){const L=P.lessons[curLesson-1];fetch('a/all-d'+p3(L.d)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>saveFile('TCF 프랑스어 레슨 '+L.n+' 전체.mp3',b)).catch(()=>dmsg('전체 파일을 받지 못했습니다.'));return}
+ if(t.id==='dl-zip'){zipOf(CL.slice(),'TCF 프랑스어 레슨 '+curLesson+' 문장별 mp3.zip');return}
+ if(d.fav){S.fav[d.fav]=!S.fav[d.fav];if(!S.fav[d.fav])delete S.fav[d.fav];save();document.querySelectorAll('[data-fav="'+d.fav+'"]').forEach(b=>{b.classList.toggle('on',!!S.fav[d.fav]);b.textContent=S.fav[d.fav]?'★':'☆'});if(view==='words')renderWords();return}
+ if(d.lex){lexPop(d.lex,null);return}
+ if(d.vf){vf=d.vf;renderWords();return}
+ if(d.qf){qf=d.qf;if(view!=='exam')location.hash='exam';renderExam();document.getElementById('qbank').scrollIntoView({block:'start'});return}
+ if(d.rev){(S.rev[d.rev]=S.rev[d.rev]||[]).push(Date.now());save();document.querySelectorAll('[data-item="'+d.rev+'"] .st').forEach(x=>x.innerHTML=statusOf(d.rev));t.textContent='기록됨 ✓';return}
+ if(d.ind){S.ind[d.ind]=Date.now();save();document.querySelectorAll('[data-item="'+d.ind+'"] .st').forEach(x=>x.innerHTML=statusOf(d.ind));t.textContent='표시됨 ✓';return}
+ if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;if(view==='lesson')studyHere();save();const box=document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);return}
+ if(d.reset){P.lessons.filter(l=>l.w===+d.reset&&l.kind==='day').forEach(l=>{const D=DAYS[l.d];if(D)(D.exam||[]).forEach(q=>delete S.ans[q.id])});save();renderLesson(curLesson);return}
+ if(d.blk){if(S.blk[d.blk])delete S.blk[d.blk];else S.blk[d.blk]=Date.now();studyHere();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
+ if(d.unread){const b=BLOCKS.find(x=>!S.blk[d.unread+'-'+x[0]]);if(b)document.getElementById(b[0]).scrollIntoView({block:'start'});else toast('이 레슨 블록을 모두 했습니다');return}
+ if(d.done){const n=+d.done;if(S.done[n])delete S.done[n];else S.done[n]=Date.now();save();paintTop();const y=window.pageYOffset;renderLesson(n).then(()=>window.scrollTo(0,y));if(S.done[n])toast('레슨 '+n+' 완료! 다음: '+(P.lessons[n]?P.lessons[n].topic:'끝'));return}
+ if(d.hint||d.fix){const k=d.hint||d.fix,q=findQ(k),txt=(S.draft[k]||'').trim(),out=document.getElementById('ai-'+k);if(!txt){out.textContent='먼저 직접 써 주세요.';return}
+  ask('TCF 스타일 '+QT[q.type]+' 과제: '+q.prompt+'\n학습자 답:\n"""'+txt+'"""\n'+(d.hint?'정답 문장을 주지 말고, 가장 영향이 큰 오류 패턴 2~3개에 대한 힌트만 주세요. 잘한 점 한 줄.':'1) 영향이 큰 오류 2~3개를 규칙과 함께 설명 2) 고친 글 3) 문장마다 한국어 뜻. '+(q.type==='EO'?'글만으로 발음은 평가할 수 없다고 한 줄. ':'')+'수준·점수를 단정하지 마세요.'),out);return}
+ if(d.askw){ask('프랑스어 낱말 "'+d.askw+'" 설명: 뜻, 품사·성별, 짧은 예문 2개(한국어 뜻), 헷갈리는 비슷한 낱말 하나.',$('popai'));clearTimeout(popT);return}
+ if(d.home){goHome();return}
+ if(d.x){$('pop').hidden=true;return}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.draft;if(k){S.draft[k]=e.target.value;save()}});
+$('q').addEventListener('input',()=>{$('vlist').innerHTML=vRows()});$('lq').addEventListener('input',renderLessons);
+$('paceok').addEventListener('click',()=>{S.pace={wd:Math.max(0,+$('wdh').value||0),we:Math.max(0,+$('weh').value||0)};save();DATES=planDates()||[];renderPlan();paintTop();toast('예정일을 다시 계산했습니다')});
+$('copylog').addEventListener('click',()=>{navigator.clipboard.writeText(logText()).then(()=>$('copied').textContent='복사했습니다',()=>$('copied').textContent='복사하지 못했습니다. 위 글을 길게 눌러 복사하세요.')});
+$('wipe').addEventListener('click',function(){if(this.dataset.arm!=='1'){this.dataset.arm='1';this.textContent='한 번 더 누르면 지웁니다 (완료·복습·즐겨찾기·답 포함)';setTimeout(()=>{this.dataset.arm='';this.textContent='이 브라우저 기록 지우기'},5000);return}
+ try{localStorage.removeItem(KEY)}catch(e){}S={fav:{},rev:{},ind:{},ai:{},draft:{},done:{},blk:{},ans:{},scroll:{},pace:{wd:2,we:4},migrated:1};save();this.dataset.arm='';this.textContent='지웠습니다';paintTop();renderLog()});
+function afterRender(){dlVis();aiVis()}
+function paintTop(){const dn=Object.keys(S.done).length;$('hpg').style.width=(dn/P.lessons.length*100)+'%';const f=firstOpen();
+ $('sum').textContent='레슨 '+f.n+'/'+P.lessons.length+' · M'+f.m}
+
+/* ---------- 시작 ---------- */
+Promise.all([fetch('plan.json').then(r=>r.json()),fetch('audio.json').then(r=>r.json())]).then(async([p,a])=>{P=p;A=a;DATES=planDates()||[];$('lcount').textContent=P.lessons.length;
+ if(RATES.includes(S.rate)){rate=S.rate;$('rate').textContent=rate.toFixed(1)+'x'}
+ paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await route();window.dispatchEvent(new Event('tcf-ready'))})
+ .catch(()=>{$('nfr').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
+if(window.claude&&claude.use){claude.use('downloads').then(ns=>{DL=ns;dlVis()});claude.use('sample').then(ns=>{SAMPLE=ns;aiVis()})}
+else{DL={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};dlVis()}
+window.TCF={get view(){return view},get lesson(){return curLesson},get P(){return P},DAYS,loadAll,route,setCur:i=>{cur=i;paintNow();mark()},CL:()=>CL};
+}
+</script>
+
+<!--findkit-->
+<script>
+/* FindKit — 페이지 안 키워드 찾기 · 바로가기 · 보던 곳으로 돌아가기 (모든 아티팩트 공용)
+   사용: FindKit.init({ bottom:0, items:fn, snapshot:fn, restore:fn, extra:[...] })
+   - items(): [{label, text, go()}] — go 는 화면을 바꾸고 보여 줄 요소를 돌려준다. 없으면 본문 DOM 을 읽는다.
+   - snapshot()/restore(s): 탭·필터 같은 화면 상태 저장/복원. 스크롤 위치는 자동 처리.
+   - extra: 늘 검색되는 바로가기 [{label, text, href}] (다른 아티팩트 링크 등).
+   - 즐겨찾기(★): 보던 곳·찾은 곳을 여러 개 저장(localStorage). 빈 검색창 아래 목록에서 다시 간다. */
+(function(){
+  if (window.FindKit) return;
+  var CSS = '' +
+  '.fk-fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:calc(14px + var(--fk-b,0px) + env(safe-area-inset-bottom,0px));z-index:60;border:1px solid var(--line,#ccd);background:var(--surface,Canvas);color:var(--ink,CanvasText);font:600 14px var(--f-body,system-ui,sans-serif);border-radius:999px;padding:10px 16px;box-shadow:0 4px 14px rgba(0,0,0,.18);cursor:pointer}' +
+  '.fk-panel{position:fixed;inset:0;z-index:70;background:var(--bg,Canvas);color:var(--ink,CanvasText);display:flex;flex-direction:column;font-family:var(--f-body,system-ui,sans-serif);padding-top:env(safe-area-inset-top,0px)}' +
+  '.fk-top{display:flex;gap:8px;align-items:center;padding:10px max(14px,env(safe-area-inset-left,0px)) 10px;border-bottom:1px solid var(--line,#ccd);background:var(--surface,Canvas)}' +
+  '.fk-top input{flex:1;min-width:0;font-size:16px;font-family:inherit;padding:10px 12px;border:1px solid var(--line,#ccd);border-radius:10px;background:var(--bg,Canvas);color:inherit}' +
+  '.fk-btn{border:1px solid var(--line,#ccd);background:var(--surface,Canvas);color:var(--ink,CanvasText);font:600 13px var(--f-body,system-ui,sans-serif);border-radius:8px;padding:8px 11px;cursor:pointer;white-space:nowrap}' +
+  '.fk-btn.pri{background:var(--accent,var(--a1,#2C4FE0));border-color:var(--accent,var(--a1,#2C4FE0));color:#fff}' +
+  '.fk-btn:disabled{opacity:.45;cursor:default}' +
+  '.fk-info{margin:0;padding:8px 16px;font-size:13px;color:var(--muted,GrayText)}' +
+  '.fk-list{flex:1;overflow:auto;padding:0 max(14px,env(safe-area-inset-left,0px)) calc(20px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:6px}' +
+  '.fk-r{display:block;width:100%;text-align:left;border:1px solid var(--line,#ccd);background:var(--surface,Canvas);color:var(--ink,CanvasText);border-radius:10px;padding:9px 12px;font:15px/1.5 var(--f-body,system-ui,sans-serif);cursor:pointer}' +
+  '.fk-r small{display:block;font-size:12px;font-weight:600;color:var(--accent,var(--a1,#2C4FE0));margin-bottom:2px}' +
+  '.fk-r mark,.fk-hit{background:#ffe066;color:#111;border-radius:2px;padding:0 1px}' +
+  '.fk-cur{outline:3px solid var(--accent,var(--a1,#2C4FE0));outline-offset:3px;border-radius:4px}' +
+  '.fk-bar{position:fixed;left:0;right:0;bottom:calc(var(--fk-b,0px));z-index:65;background:var(--surface,Canvas);color:var(--ink,CanvasText);border-top:2px solid var(--accent,var(--a1,#2C4FE0));box-shadow:0 -4px 16px rgba(0,0,0,.15);padding:8px max(12px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-body,system-ui,sans-serif)}' +
+  '.fk-bar .fk-n{font:600 13px var(--f-mono,ui-monospace,monospace);min-width:52px;text-align:center}' +
+  '.fk-bar .fk-q{flex:1 1 100%;font-size:12px;color:var(--muted,GrayText);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+  '.fk-fab:focus-visible,.fk-btn:focus-visible,.fk-r:focus-visible{outline:3px solid var(--accent,var(--a1,#2C4FE0));outline-offset:2px}' +
+  '.fk-fab[hidden],.fk-panel[hidden],.fk-bar[hidden]{display:none!important}' +
+  '.fk-favh{margin:6px 0 2px;font:700 14px var(--f-body,system-ui,sans-serif)}' +
+  '.fk-fr{display:flex;gap:6px;align-items:stretch}.fk-fr .fk-r{flex:1;min-width:0}' +
+  '.fk-fr .fk-del{flex:none;border:1px solid var(--line,#ccd);background:var(--surface,Canvas);color:var(--muted,GrayText);border-radius:10px;padding:0 12px;font-size:16px;cursor:pointer}' +
+  '.fk-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(120px + var(--fk-b,0px));z-index:80;background:var(--ink,#222);color:var(--bg,#fff);padding:8px 14px;border-radius:999px;font:600 13px var(--f-body,system-ui,sans-serif);pointer-events:none}' +
+  '@media print{.fk-fab,.fk-bar,.fk-panel{display:none!important}}';
+
+  var BLOCK = 'h1,h2,h3,h4,h5,p,li,dt,dd,td,th,pre,summary,figcaption,blockquote,.script,.qen,.uses,.switch,.room';
+  var SKIP = 'script,style,noscript,#toc,nav,.fk-panel,.fk-bar,.fk-fab,.resume,.rec-tools,[aria-hidden="true"]';
+
+  function norm(s){ return (s || '').replace(/\s+/g, ' ').trim(); }
+  function low(s){ return norm(s).toLowerCase(); }
+  function esc(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+  /* 본문에서 검색 단위 블록 모으기: 안쪽(가장 작은) 블록만 */
+  function blocks(root){
+    root = root || document.querySelector('main') || document.body;
+    var all = Array.prototype.slice.call(root.querySelectorAll(BLOCK));
+    return all.filter(function(el){
+      if (el.closest(SKIP)) return false;
+      var h = el.closest('[hidden]'); if (h && h !== root) return false;
+      if (!norm(el.textContent)) return false;
+      /* 안에 다른 블록이 있으면 그 블록이 대신 잡히므로 제외 (단, 자기 글자가 따로 있으면 유지) */
+      var inner = el.querySelector(BLOCK);
+      if (inner && !el.matches('summary,h1,h2,h3,h4,h5')){
+        var own = ''; el.childNodes.forEach(function(n){ if (n.nodeType === 3) own += n.textContent; });
+        if (!norm(own)) return false;
+      }
+      return true;
+    });
+  }
+  /* 블록이 속한 곳 이름 (섹션 제목 · 접힌 주제 이름) */
+  function labelOf(el){
+    var parts = [], d = el.closest('details');
+    var sec = el.closest('section,article,.card,.sec');
+    if (sec){
+      var h = sec.querySelector('h2,h3,h4');
+      var n = sec.querySelector('.lnum');
+      if (h && h !== el) parts.push((n ? norm(n.textContent) + ' · ' : '') + norm(h.textContent));
+    }
+    if (d){ var s = d.querySelector('summary'); if (s && s !== el && !s.contains(el)){ var tn = s.querySelector('.tname'); parts.push(norm((tn || s).textContent).slice(0, 40)); } }
+    if (!parts.length){
+      var prev = el, hh = null;
+      while (prev && !hh){
+        var p = prev.previousElementSibling;
+        while (p){ if (/^H[1-4]$/.test(p.tagName)){ hh = p; break; } var q = p.querySelector && p.querySelector('h2,h3'); if (q){ hh = q; break; } p = p.previousElementSibling; }
+        prev = prev.parentElement;
+      }
+      if (hh && hh !== el) parts.push(norm(hh.textContent));
+    }
+    return parts.join(' › ').slice(0, 80) || '본문';
+  }
+
+  function domItems(){
+    return blocks().map(function(el){ return { label: labelOf(el), text: el.textContent, go: function(){ return el; } }; });
+  }
+
+  /* 화면에 하이라이트 */
+  function unmark(){
+    Array.prototype.forEach.call(document.querySelectorAll('mark.fk-hit'), function(m){
+      var p = m.parentNode; if (!p) return; p.replaceChild(document.createTextNode(m.textContent), m); p.normalize();
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('.fk-cur'), function(e){ e.classList.remove('fk-cur'); });
+  }
+  function mark(el, terms){
+    var w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null), nodes = [], n;
+    while ((n = w.nextNode())) nodes.push(n);
+    nodes.forEach(function(t){
+      var s = t.nodeValue, ls = s.toLowerCase(), hits = [];
+      terms.forEach(function(term){ var i = 0; while ((i = ls.indexOf(term, i)) >= 0){ hits.push([i, i + term.length]); i += term.length; } });
+      if (!hits.length) return;
+      hits.sort(function(a,b){ return a[0]-b[0]; });
+      var frag = document.createDocumentFragment(), pos = 0;
+      hits.forEach(function(h){
+        if (h[0] < pos) return;
+        frag.appendChild(document.createTextNode(s.slice(pos, h[0])));
+        var m = document.createElement('mark'); m.className = 'fk-hit'; m.textContent = s.slice(h[0], h[1]); frag.appendChild(m);
+        pos = h[1];
+      });
+      frag.appendChild(document.createTextNode(s.slice(pos)));
+      t.parentNode.replaceChild(frag, t);
+    });
+  }
+  function snippet(text, terms){
+    var t = norm(text), lt = t.toLowerCase(), i = lt.indexOf(terms[0]); if (i < 0) i = 0;
+    var a = Math.max(0, i - 30), b = Math.min(t.length, i + terms[0].length + 60);
+    var s = (a ? '…' : '') + t.slice(a, b) + (b < t.length ? '…' : '');
+    var h = esc(s);
+    terms.forEach(function(term){
+      var re = new RegExp(esc(term).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'gi');
+      h = h.replace(re, function(x){ return '<mark>' + x + '</mark>'; });
+    });
+    return h;
+  }
+
+  var O = {}, panel, input, list, info, bar, fab, res = [], idx = -1, terms = [], back = null, opened = [], timer = null, lastQ = '';
+  var KEY = 'findkit:' + location.pathname;
+  var FKEY = 'findkit-fav:' + location.pathname + '|' + (document.title || '');
+
+  /* ── 즐겨찾기 ── {t:이름, k:블록 글자 앞부분, y, s:snapshot, d:날짜} */
+  function favs(){ try { return JSON.parse(localStorage.getItem(FKEY) || '[]') || []; } catch(e){ return []; } }
+  function favPut(a){ try { localStorage.setItem(FKEY, JSON.stringify(a)); return true; } catch(e){ return false; } }
+  function keyOf(el){ return norm(el.textContent).slice(0, 100); }
+  function headOff(){ var hd = document.querySelector('header.top, header'); return hd && getComputedStyle(hd).position.match(/sticky|fixed/) ? hd.offsetHeight : 0; }
+  function topBlock(){
+    var off = headOff(), bs = blocks();
+    for (var i = 0; i < bs.length; i++){ var r = bs[i].getBoundingClientRect(); if (r.height && r.bottom > off + 8 && r.top < window.innerHeight) return bs[i]; }
+    return null;
+  }
+  function toast(msg){
+    var t = document.createElement('div'); t.className = 'fk-toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 1800);
+  }
+  function favAdd(el, y, snap){
+    var a = favs(), k = el ? keyOf(el) : '';
+    var t = el ? (labelOf(el) + ' — ' + norm(el.textContent).slice(0, 40)) : ('위치 ' + Math.round(y));
+    if (a.some(function(f){ return k ? f.k === k : Math.abs(f.y - y) < 40; })){ toast('이미 즐겨찾기에 있습니다'); return; }
+    a.unshift({ t: t, k: k, y: Math.round(y), s: snap || null, d: new Date().toISOString().slice(0, 10) });
+    toast(favPut(a.slice(0, 50)) ? '★ 즐겨찾기에 저장했습니다' : '이 화면에서는 저장할 수 없습니다');
+  }
+  function favList(){
+    var a = favs();
+    if (!a.length) return '<p class="fk-info">★ 즐겨찾기가 비어 있습니다. 위 "★ 보던 곳 저장"이나 찾은 곳에서 "★"를 누르면 여기에 모입니다.</p>';
+    return '<p class="fk-favh">★ 즐겨찾기 ' + a.length + '</p>' + a.map(function(f, i){
+      return '<div class="fk-fr"><button type="button" class="fk-r" data-fav="' + i + '"><small>' + esc(f.d || '') + '</small>' + esc(f.t || '') + '</button>' +
+        '<button type="button" class="fk-del" data-favdel="' + i + '" aria-label="즐겨찾기에서 빼기: ' + esc(f.t || '') + '">×</button></div>';
+    }).join('');
+  }
+  function favGo(i){
+    var f = favs()[i]; if (!f) return;
+    var hit = null;
+    if (f.k){
+      if (O.restore && f.s) O.restore(f.s);
+      var src = O.items ? O.items() : domItems();
+      for (var j = 0; j < src.length && !hit; j++){ if (!src[j].href && norm(src[j].text).slice(0, 100) === f.k) hit = src[j]; }
+    }
+    if (hit){ res = [hit]; terms = []; lastQ = '★ ' + (f.t || ''); jump(0); return; }
+    idx = 0; res = []; unmark(); closeOpened();
+    panel.hidden = true; document.documentElement.style.overflow = '';
+    if (O.restore && f.s) O.restore(f.s);
+    window.scrollTo(0, f.y || 0);
+    fab.hidden = true; bar.hidden = false;
+    bar.querySelector('.fk-q').textContent = '★ ' + (f.t || '');
+    bar.querySelector('.fk-n').textContent = '';
+    bar.querySelector('[data-fk="prev"]').disabled = true; bar.querySelector('[data-fk="next"]').disabled = true;
+  }
+
+  function ui(){
+    var st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
+    if (O.bottom) document.documentElement.style.setProperty('--fk-b', O.bottom + 'px');
+    fab = document.createElement('button'); fab.type = 'button'; fab.className = 'fk-fab';
+    fab.textContent = '찾기 ★'; fab.setAttribute('aria-label', '키워드 찾기와 즐겨찾기 (단축키 /)');
+    document.body.appendChild(fab);
+    panel = document.createElement('div'); panel.className = 'fk-panel'; panel.hidden = true;
+    panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', '키워드 찾기');
+    panel.innerHTML = '<div class="fk-top"><input type="search" enterkeyhint="search" autocomplete="off" placeholder="' + esc(O.placeholder || '키워드 입력 (예: 시제, 카페)') + '" aria-label="찾을 키워드">' +
+      '<button type="button" class="fk-btn" data-fk="favhere" title="찾기 창을 열기 전 보던 곳을 즐겨찾기에 저장">★ 보던 곳 저장</button><button type="button" class="fk-btn" data-fk="close">닫기</button></div>' +
+      '<p class="fk-info" role="status"></p><div class="fk-list"></div>';
+    document.body.appendChild(panel);
+    input = panel.querySelector('input'); list = panel.querySelector('.fk-list'); info = panel.querySelector('.fk-info');
+    bar = document.createElement('div'); bar.className = 'fk-bar'; bar.hidden = true; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', '찾기 결과 이동');
+    bar.innerHTML = '<span class="fk-q"></span>' +
+      '<button type="button" class="fk-btn" data-fk="prev" aria-label="이전 결과">‹ 이전</button><span class="fk-n"></span>' +
+      '<button type="button" class="fk-btn" data-fk="next" aria-label="다음 결과">다음 ›</button>' +
+      '<button type="button" class="fk-btn" data-fk="list">목록</button>' +
+      '<button type="button" class="fk-btn" data-fk="favcur" aria-label="이곳을 즐겨찾기에 저장">★</button>' +
+      '<button type="button" class="fk-btn pri" data-fk="back">보던 곳으로</button>' +
+      '<button type="button" class="fk-btn" data-fk="stay" aria-label="여기서 계속 읽기">여기 머물기</button>';
+    document.body.appendChild(bar);
+
+    fab.addEventListener('click', open);
+    input.addEventListener('input', function(){ clearTimeout(timer); timer = setTimeout(search, 160); });
+    input.addEventListener('keydown', function(e){
+      if (e.key === 'Enter'){ e.preventDefault(); search(); if (res.length) jump(0); }
+      if (e.key === 'Escape') closePanel();
+    });
+    document.addEventListener('click', function(e){
+      var b = e.target.closest('[data-fk]'); if (b){ act(b.getAttribute('data-fk')); return; }
+      var fd = e.target.closest('[data-favdel]'); if (fd){ var a = favs(); a.splice(+fd.getAttribute('data-favdel'), 1); favPut(a); search(); return; }
+      var fv = e.target.closest('[data-fav]'); if (fv){ favGo(+fv.getAttribute('data-fav')); return; }
+      var r = e.target.closest('.fk-r'); if (r) jump(+r.getAttribute('data-i'));
+    });
+    document.addEventListener('keydown', function(e){
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (e.key === '/' && tag !== 'input' && tag !== 'textarea' && !e.target.isContentEditable && panel.hidden){ e.preventDefault(); open(); }
+    });
+  }
+
+  function open(){
+    if (!back){ var tb = bar.hidden ? topBlock() : null; back = { y: window.pageYOffset, s: O.snapshot ? O.snapshot() : null, el: tb }; }
+    bar.hidden = true; panel.hidden = false; fab.hidden = true;
+    document.documentElement.style.overflow = 'hidden';
+    if (!input.value){ try { input.value = sessionStorage.getItem(KEY) || ''; } catch(e){} }
+    search(); input.focus(); input.select();
+  }
+  function closePanel(){
+    panel.hidden = true; document.documentElement.style.overflow = '';
+    if (idx >= 0 && back){ bar.hidden = false; } else { fab.hidden = false; if (!res.length || idx < 0) back = null; }
+  }
+
+  function search(){
+    var q = low(input.value); lastQ = input.value;
+    try { sessionStorage.setItem(KEY, input.value); } catch(e){}
+    terms = q ? q.split(' ').filter(Boolean) : [];
+    res = []; idx = -1;
+    if (!terms.length){ list.innerHTML = favList(); info.textContent = '찾을 키워드를 입력하세요. 결과를 누르면 그곳으로 가고, "보던 곳으로"를 누르면 지금 보던 곳으로 돌아옵니다.'; return; }
+    var src = (O.extra || []).map(function(x){ return { label: x.label, text: x.text, href: x.href }; })
+      .concat(O.items ? O.items() : domItems());
+    src.forEach(function(it){
+      var t = low(it.text + ' ' + (it.href ? it.label : ''));
+      if (terms.every(function(term){ return t.indexOf(term) >= 0; })) res.push(it);
+    });
+    var shown = res.slice(0, 80);
+    info.textContent = res.length ? res.length + '곳에서 찾았습니다' + (res.length > 80 ? ' (앞 80곳 표시 — 키워드를 더 넣어 좁혀 보세요)' : '') : '"' + norm(input.value) + '" 이(가) 이 페이지에 없습니다.';
+    list.innerHTML = shown.map(function(it, i){
+      return '<button type="button" class="fk-r" data-i="' + i + '"><small>' + esc(it.label || '') + (it.href ? ' · 새 창' : '') + '</small>' + snippet(it.text, terms) + '</button>';
+    }).join('');
+  }
+
+  function closeOpened(){ opened.forEach(function(d){ d.open = false; }); opened = []; }
+
+  function jump(i){
+    if (i < 0 || i >= res.length) return;
+    var it = res[i];
+    if (it.href){ window.open(it.href, '_blank', 'noopener'); return; }
+    idx = i; unmark(); closeOpened();
+    panel.hidden = true; document.documentElement.style.overflow = '';
+    var el = it.go(); if (!el) return;
+    for (var d = el.parentElement; d; d = d.parentElement){ if (d.tagName === 'DETAILS' && !d.open){ d.open = true; opened.push(d); } }
+    if (el.tagName === 'SUMMARY' && el.parentElement && !el.parentElement.open){ el.parentElement.open = true; opened.push(el.parentElement); }
+    if (el.classList.contains('veil')) el.classList.remove('veil');
+    mark(el, terms); el.classList.add('fk-cur');
+    var hd = document.querySelector('header.top, header'), off = hd && getComputedStyle(hd).position.match(/sticky|fixed/) ? hd.offsetHeight : 0;
+    var y = el.getBoundingClientRect().top + window.pageYOffset - off - Math.max(60, (window.innerHeight - off) * 0.25);
+    window.scrollTo(0, Math.max(0, y));
+    fab.hidden = true; bar.hidden = false;
+    bar.querySelector('.fk-q').textContent = (lastQ.charAt(0) === '★' ? norm(lastQ) : '찾는 말: ' + norm(lastQ) + (it.label ? ' · ' + it.label : ''));
+    bar.querySelector('.fk-n').textContent = (i + 1) + ' / ' + res.length;
+    bar.querySelector('[data-fk="prev"]').disabled = i === 0;
+    bar.querySelector('[data-fk="next"]').disabled = i === res.length - 1;
+  }
+
+  function act(a){
+    if (a === 'close') return closePanel();
+    if (a === 'prev') return jump(idx - 1);
+    if (a === 'next') return jump(idx + 1);
+    if (a === 'list'){ bar.hidden = true; panel.hidden = false; document.documentElement.style.overflow = 'hidden'; input.focus(); return; }
+    if (a === 'back'){
+      unmark(); closeOpened(); bar.hidden = true; fab.hidden = false; idx = -1;
+      var b = back; back = null;
+      if (b){ if (O.restore && b.s) O.restore(b.s); window.scrollTo(0, b.y); }
+      return;
+    }
+    if (a === 'favhere'){ if (back) favAdd(back.el, back.y, back.s); else favAdd(topBlock(), window.pageYOffset, O.snapshot ? O.snapshot() : null); if (!terms.length) search(); return; }
+    if (a === 'favcur'){ var el = document.querySelector('.fk-cur'); favAdd(el, window.pageYOffset, O.snapshot ? O.snapshot() : null); return; }
+    if (a === 'stay'){ unmark(); opened = []; bar.hidden = true; fab.hidden = false; idx = -1; back = null; }
+  }
+
+  window.FindKit = {
+    blocks: blocks, labelOf: labelOf,
+    init: function(o){
+      O = o || {};
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ui); else ui();
+    }
+  };
+})();
+
+</script>
+<script>
+/* TCF 프랑스어 코치: 레슨 일정·항목·예문·문제·낱말·각 화면 글 검색 → 그 링크(#해시)로 이동 → '보던 곳으로' 복귀 */
+(function(){
+  function start(){
+    var T = window.TCF;
+    function go(h){ return function(){ if (location.hash.slice(1) !== h) location.hash = h; return document.querySelector('main'); }; }
+    function items(){
+      var out = [], P = T.P, p3 = function(n){ return String(n).padStart(3, '0'); };
+      P.lessons.forEach(function(l){ out.push({ label: '레슨 ' + l.n + ' · Month ' + l.m, text: l.topic + ' ' + (l.teaser || ''), go: go('l' + p3(l.n)) }); });
+      P.months.forEach(function(m){ out.push({ label: 'Month ' + m.m + ' · ' + m.cefr, text: [m.title, m.goal, (m.grammar || []).join(' '), Object.values(m.teacher || {}).join(' '), m.exam, m.check].join(' '), go: go('month-' + m.m) }); });
+      P.ready.forEach(function(d){ var D = T.DAYS[d]; if (!D) return;
+        D.items.forEach(function(it){
+          out.push({ label: it.id + ' · ' + it.head, text: [it.id, it.head, it.ko, it.en, it.pos].join(' '), go: go(it.id) });
+          it.ex.forEach(function(e){ out.push({ label: e.cid + ' · 예문', text: e.fr + ' / ' + e.ko + ' / ' + e.en, go: go(e.cid) }); });
+        });
+        (D.exam || []).forEach(function(q){ out.push({ label: q.id + ' · TCF 스타일 ' + q.type, text: [q.q, q.qko, q.text, q.prompt, q.why, (q.audio || []).map(function(a){ return a[1]; }).join(' ')].join(' '), go: go(q.id) }); });
+        (D.teach || []).forEach(function(t){ out.push({ label: '선생님 설명 · d' + p3(d), text: t[0] + ' ' + t[1], go: go('l' + p3(P.lessons.find(function(l){ return l.d === d; }).n)) }); });
+      });
+      document.querySelectorAll('#v-exam .teach, #v-plan li, #v-plan .step, #v-plan p').forEach(function(el){
+        var v = el.closest('#v-exam') ? 'exam' : 'plan';
+        out.push({ label: v === 'exam' ? '시험 가이드' : '로드맵', text: el.textContent, go: function(){ if (location.hash.slice(1) !== v) location.hash = v; return el; } });
+      });
+      return out;
+    }
+    T.loadAll().then(function(){
+      FindKit.init({
+        bottom: 200,
+        placeholder: '찾기 (예: 나이, merci, 연음, 쓰기 과제)',
+        items: items,
+        snapshot: function(){ return { h: location.hash.slice(1) }; },
+        restore: function(s){ if (s.h && location.hash.slice(1) !== s.h) location.hash = s.h; }
+      });
+    });
+  }
+  if (window.TCF && window.TCF.P) start(); else window.addEventListener('tcf-ready', start, { once: true });
+})();
+</script>
+<!--/findkit-->
+</body>
+</html>
