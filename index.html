@@ -4,14 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TCF 프랑스어 코치</title>
+<link rel="icon" href="data:,">
 <meta name="claude:search" content="A0에서 C2를 향하는 24개월 프랑스어 학습서. TCF Canada·DELF·DALF 시험 중심으로 728개 레슨 일정, 월별 선생님 설명, 이어지는 이야기와 다음 회 예고, TCF 스타일 듣기·읽기·말하기·쓰기 문제와 풀이를 담았다. 예문마다 프랑스어 음성을 듣고 mp3로 받으며, 단어를 누르면 뜻이 뜨고 Claude가 문장을 설명한다. 단어장 검색, 즐겨찾기, 내 학습 위치로 돌아가기, 내용별 링크를 제공하는 오픽 오디오형 학습기.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,500;0,8..60,600;1,8..60,500&display=swap">
 <style>
 .rb{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;margin:0 .06em;line-height:1.25}
-.rt{display:flex;flex-direction:column;align-items:center;font-size:.55em;font-weight:400;color:var(--mut,#777);letter-spacing:0;font-style:normal;cursor:pointer;white-space:nowrap;margin-bottom:1px}
+.rt{display:flex;flex-direction:column;align-items:center;font-size:max(11px,.6em);font-weight:400;color:var(--mut,#777);letter-spacing:0;font-style:normal;cursor:pointer;white-space:nowrap;margin-bottom:1px}
 .rt i{font-style:normal;font-family:"Segoe UI","Noto Sans",sans-serif;opacity:.85}.rt b{font-weight:500}.rt s{text-decoration:none;font-size:.85em;opacity:.7}.rt:active{color:var(--acc,#2b6cb0)}
 .pr0 .rt{display:none}.pr1 .rt i{display:none}
-.prbtn{border:1px solid currentColor;background:none;color:inherit;border-radius:999px;font-size:12px;padding:2px 9px;margin-left:auto;margin-right:8px;opacity:.7;cursor:pointer}.prbtn.on{opacity:1}
+.prbtn{white-space:nowrap;flex:none;border:1px solid currentColor;background:none;color:inherit;border-radius:999px;font-size:12px;padding:2px 9px;margin-left:auto;margin-right:8px;opacity:.7;cursor:pointer}.prbtn.on{opacity:1}
 .trap{background:color-mix(in srgb,#e8a33d 14%,transparent);border-left:3px solid #e8a33d;padding:6px 10px;border-radius:6px;margin:6px 0}
 [hidden]{display:none!important}
 /* VOICE: 차분한 개인 코치 — 공책처럼 정돈, 소리는 버튼 하나로, 다음 회가 궁금한 연재
@@ -253,8 +254,8 @@ details.mo{border:1px solid var(--line);border-radius:12px;margin:8px 0;overflow
  <li><span class="status rv">복습 실시</span> 내가 실제로 <b>복습했어요</b>를 누른 기록. 제안만으로는 붙지 않음.</li>
  <li><span class="status ind">독립 사용 (자기 보고)</span> 도움 없이 써 봤다고 직접 표시. 유지 여부는 다음 복습에서 다시 확인.</li>
  <li>그 밖은 미완료·평가 전.</li></ul>
- <p class="mut">기록은 이 브라우저에만 저장됩니다. 새 대화에서 이어 가려면 ‘진도 기록 복사’로 붙여 주세요.</p>
- <div class="row"><button class="btn" id="copylog">진도 기록 복사</button><button class="btn" id="wipe">이 브라우저 기록 지우기</button><span class="mut" id="copied"></span></div>
+ <p class="mut">기록은 이 브라우저에만 저장됩니다. 새 대화에서 이어 가려면 ‘진도 기록 복사’로 붙여 주세요. 다른 기기·브라우저로 옮기려면 ‘기록 파일로 내보내기’ 후 그쪽에서 ‘기록 가져오기’를 쓰세요.</p>
+ <div class="row"><button class="btn" id="copylog">진도 기록 복사</button><button class="btn" id="expf">기록 파일로 내보내기</button><button class="btn" id="impb">기록 가져오기</button><input type="file" id="impf" accept=".json,application/json" hidden><button class="btn" id="wipe">이 브라우저 기록 지우기</button><span class="mut" id="copied"></span></div>
 </section>
 </main>
 
@@ -319,6 +320,7 @@ async function loadDay(d){if(DAYS[d])return DAYS[d];if(!P.ready.includes(d))retu
 async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)))}
 function allItems(){const o=[];P.ready.forEach(d=>{if(DAYS[d])DAYS[d].items.forEach(it=>o.push(Object.assign(it,{_d:d})))});return o}
 function lexAll(){const o={};P.ready.forEach(d=>{if(DAYS[d])Object.assign(o,DAYS[d].lex)});return o}
+function itemClips(id){const it=itemById(id);if(!it)return[];const o=[];if(A[id+'-h'])o.push(id+'-h');(it.conj?it.conj.rows:[]).forEach((r,k)=>o.push(id+'-c'+(k+1)));it.ex.forEach(e=>o.push(e.cid));return o}
 function itemById(id){for(const d of P.ready){const it=DAYS[d]&&DAYS[d].items.find(i=>i.id===id);if(it)return it}return null}
 
 /* ---------- 렌더 조각 ---------- */
@@ -328,12 +330,14 @@ function prMode(){return S.pr===undefined?2:S.pr}
 function rb(inner,k){const r=PR[k];return r?'<span class="rb"><span class="rt" data-say="'+esc(k)+'" title="눌러서 듣기"><i>'+r[0]+'</i><b>'+r[1]+' <s>🔈</s></b></span><span class="rw">'+inner+'</span></span>':inner}
 const WA=new Audio(),WB={};
 let WI=null;const WBN={};
-async function sayWord(w){try{let u=WB[w];if(!u){if(!WI)WI=await fetch('a/w/index.json').then(r=>r.json());const x=WI[w];if(!x)throw 0;
- if(!WBN[x[0]])WBN[x[0]]=fetch('a/w/'+x[0]+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()});const bl=await WBN[x[0]];
- u=WB[w]=URL.createObjectURL(bl.slice(x[1],x[1]+x[2],'audio/mpeg'))}WA.pause();WA.src=u;WA.currentTime=0;await WA.play()}catch(e){toast('이 단어 음성은 아직 없습니다')}}
-document.addEventListener('click',e=>{const t=e.target.closest('.rt[data-say],[data-sayw]');if(!t)return;e.preventDefault();e.stopPropagation();sayWord(t.dataset.say||t.dataset.sayw)},true);
-function words(fr,plain){return esc(fr).split(PRX).map((p,i)=>{if(!(i%2))return p;const inner=plain?p:p.split(/(’)/).map(x=>x==='’'?x:'<span class="w" data-w="'+x.toLowerCase()+'">'+x+'</span>').join('');return rb(inner,p.toLowerCase())}).join('')}
-function pr(t){return t?words(String(t),true):''}
+async function wblob(x){const sl=b=>b.slice(x[1],x[1]+x[2],'audio/mpeg');if(WBN[x[0]])return sl(WBN[x[0]]);
+ const r=await fetch('a/w/'+x[0]+'.mp3',{headers:{Range:'bytes='+x[1]+'-'+(x[1]+x[2]-1)}});if(r.status===206)return new Blob([await r.blob()],{type:'audio/mpeg'});if(!r.ok)throw 0;const b=await r.blob();WBN[x[0]]=b;return sl(b)}
+async function sayWord(w){let u=WB[w];if(!u){try{WA.src=SIL;WA.play().catch(()=>{})}catch(e){}}
+ try{if(!u){if(!WI)WI=await fetch('a/w/index.json').then(r=>{if(!r.ok)throw 0;return r.json()});const x=WI[w];if(!x){WA.pause();toast('이 단어 음성은 아직 없습니다');return}u=WB[w]=URL.createObjectURL(await wblob(x))}
+  WA.pause();WA.src=u;WA.currentTime=0;await WA.play()}catch(e){toast('음성을 불러오지 못했습니다. 다시 눌러 주세요')}}
+document.addEventListener('click',e=>{const t=e.target.closest('.rt[data-say],[data-sayw]');if(!t||t.closest('[data-k]'))return;e.preventDefault();e.stopPropagation();sayWord(t.dataset.say||t.dataset.sayw)},true);
+function words(fr,plain){return esc(fr).split(PRX).map((p,i)=>{if(!(i%2))return p;const inner=plain?p:p.split(/(’)/).map(x=>x==='’'?x:'<span class="w" data-w="'+x.toLowerCase()+'">'+x+'</span>').join('');return plain&&p.length<2?inner:rb(inner,p.toLowerCase())}).join('')}
+function pr(t){return t?String(t).split(/(\/[^\/\n]{1,40}\/)/).map((s,i)=>i%2?esc(s):words(s,true)).join(''):''}
 function statusOf(id){let h='<span class="status">제공 완료</span>';const r=S.rev[id]||[];
  if(r.length)h+='<span class="status rv">복습 실시 '+r.length+'회 · '+day(r[r.length-1])+'</span>';if(S.ind[id])h+='<span class="status ind">독립 사용 (자기 보고 '+day(S.ind[id])+')</span>';return h}
 function exHTML(e,n){return '<div class="ex" id="'+e.cid+'" data-cid="'+e.cid+'"><p class="fr">'+words(e.fr)+(e.pv?' <span class="pv">확장·미리보기</span>':'')+'</p><p class="kp">'+esc(e.kp)+'</p><p class="en">'+esc(e.en)+(e.ez?' <span class="mut">— '+esc(e.ez)+'</span>':'')+'</p><p class="ko">'+esc(e.ko)+'</p>'+
@@ -378,7 +382,7 @@ async function renderLesson(n){const l=P.lessons[n-1];if(!l)return;curLesson=n;c
   const D=await loadDay(l.d).catch(()=>null);
   if(!D){h+='<div class="box"><p><b>이 레슨의 자료는 아직 준비 중입니다.</b> 자료는 한 달 묶음씩 추가됩니다. 그동안 이번 달 선생님 설명과 일정을 보세요.</p><p><a href="#month-'+l.m+'">Month '+l.m+' 선생님 설명 →</a></p></div>'+teacherBox(mo)+navRow(l);$('lesson').innerHTML=h;afterRender();return}
   await Promise.all([1,3,5,10,20].map(o=>{const L=lessonOfDay(l.d-o);return L?loadDay(L.d).catch(()=>null):null}));
-  CL=[];D.items.forEach(it=>{if(A[it.id+'-h'])CL.push(it.id+'-h');(it.conj?it.conj.rows:[]).forEach((r,k)=>CL.push(it.id+'-c'+(k+1)));it.ex.forEach(e=>CL.push(e.cid))});(D.exam||[]).forEach(q=>{if(q.audio)CL.push(q.id)});
+  CL=[];D.items.forEach(it=>CL.push(...itemClips(it.id)));(D.exam||[]).forEach(q=>{if(q.audio)CL.push(q.id)});
   h+='<div class="row"><button class="btn pri" data-playall="1">▶ 레슨 전체 듣기 ('+clock(A['all-d'+p3(l.d)])+')</button><button class="btn dl" id="dl-all" hidden>⬇ 전체 mp3</button><button class="btn dl" id="dl-zip" hidden>⬇ 문장별 mp3 zip</button></div><p class="mut" id="dlmsg">음성은 프랑스어 합성 음성(TTS)입니다. 실제 원어민 음원 듣기는 주말 A 레슨에서 따로 합니다.</p>';
   h+='<div class="box"><div class="row" style="justify-content:space-between"><b>레슨 목차 · 약 2시간</b><button class="btn sm" data-unread="'+l.n+'">안 한 블록으로</button></div><nav class="toc">'+BLOCKS.map(b=>{const k=l.n+'-'+b[0];return '<a href="#'+b[0]+'" data-jump="'+b[0]+'"><span class="ck">'+(S.blk[k]?'✓':'○')+'</span><span>'+b[1]+' · '+b[2]+'분</span><span class="dt">'+(S.blk[k]?day(S.blk[k]):'')+'</span></a>'}).join('')+'</nav></div>';
   h+=blk(l,...BLOCKS[0].slice(0,1),BLOCKS[0][1],15)+'<p>앞 레슨 항목을 한국어 뜻만 보고 프랑스어로 말해 봅니다(1·3·5·10·20레슨 전). 막히면 눌러서 예문을 다시 듣고, 기억났으면 <b>복습했어요</b>를 누르세요.</p>'+chipLinks(dueItemsFor(l));
@@ -403,10 +407,12 @@ function weekend(l){const mo=monthOf(l.m),wk=weekOf(l),ds=weekDays(l);
  '<h2>2. 실제 음원 듣기 (30분)</h2><p>합성음이 아닌 실제 음원으로 듣습니다. <a href="https://apprendre.tv5monde.com/fr">TV5MONDE Apprendre le français</a>에서 이번 주 주제(<b>'+esc(wk.theme)+'</b>)와 가까운 '+esc(mo.cefr.split('→')[0])+' 수준 영상 하나: ① 요지 한 줄 ② 들린 단어 10개 ③ 3문장 받아쓰기. 확인된 공식 시험 샘플이 필요하면 <a href="https://www.france-education-international.fr/test/tcf-canada">France Éducation international</a> 페이지를 봅니다.</p>'+
  '<h2>3. 쉐도잉 (20분)</h2><p>이번 주 레슨의 ‘▶ 레슨 전체 듣기’를 0.8x로 틀고 문장마다 따라 말하기. 녹음해서 첫날과 비교.</p>'+
  '<h2>4. 쓰기 (30분)</h2><p>이번 달 시험 연결: '+esc(mo.exam||'')+'</p><p class="mut">이번 주 패턴으로 쓰고, 레슨의 쓰기 문항 점검표로 스스로 확인합니다.</p>'}
+let MQ=[];
+function scoreTxt(qs){const done=qs.filter(q=>S.ans[q.id]!==undefined),ok=done.filter(q=>S.ans[q.id]===q.ans);return '점수: '+ok.length+' / '+done.length+' 풀이 (전체 '+qs.length+'문항). 결과는 잠정 연습 기록이며 실제 시험 점수가 아닙니다.'}
 async function mock(l){const ds=weekDays(l),wk=weekOf(l);await Promise.all(ds.map(x=>loadDay(x.d).catch(()=>null)));
  const qs=[];ds.forEach(x=>{const D=DAYS[x.d];if(D)(D.exam||[]).forEach(q=>{if(q.type==='CO'||q.type==='CE')qs.push(q)})});
- CL=qs.filter(q=>q.audio).map(q=>q.id);const done=qs.filter(q=>S.ans[q.id]!==undefined),ok=done.filter(q=>S.ans[q.id]===q.ans);
- return '<div class="box"><p><b>주말 B · 약 2시간</b> — 이번 주 TCF 스타일 모의('+esc(wk.exam_focus)+')와 이야기의 결말.</p><p>점수: '+ok.length+' / '+done.length+' 풀이 (전체 '+qs.length+'문항). 결과는 잠정 연습 기록이며 실제 시험 점수가 아닙니다.</p></div>'+
+ CL=qs.filter(q=>q.audio).map(q=>q.id);MQ=qs;
+ return '<div class="box"><p><b>주말 B · 약 2시간</b> — 이번 주 TCF 스타일 모의('+esc(wk.exam_focus)+')와 이야기의 결말.</p><p id="mockscore">'+scoreTxt(qs)+'</p></div>'+
  (qs.length?'<h2>모의 문제 (60분)</h2><p class="mut">이미 레슨에서 푼 문제는 답이 남아 있습니다. 처음 보는 마음으로 다시 풀고 싶으면 <button class="btn sm" data-reset="'+l.w+'">이번 주 답 지우기</button></p>'+qs.map(qHTML).join(''):'<p class="mut">이번 주 레슨 자료가 준비되면 모의 문제가 여기에 모입니다.</p>')+
  '<h2>이야기 (10분)</h2><div class="story"><b>'+esc(wk.story.title)+'</b>'+esc(wk.story.cliffhanger)+'</div>'+
  '<h2>오답 정리 (30분)</h2><p>틀린 문항의 풀이를 다시 읽고, 같은 함정(부정문·남녀형·비슷한 소리)을 노트에 한 줄씩.</p>'}
@@ -492,30 +498,32 @@ function renderLog(){$('logbox').innerHTML='<div class="box"><p>'+esc(logText())
 
 /* ---------- 라우팅 · 학습 위치 ---------- */
 const VIEWS=['today','lessons','words','exam','plan','log'];
-let routing=false;
-async function route(){routing=true;try{await route0()}finally{setTimeout(()=>routing=false,400)}}
-async function route0(){const h=decodeURIComponent(location.hash.slice(1))||'today';if(!/^[VICP]\d{4,5}$/.test(h))$('sheet').hidden=true;
+let routing=false,shown=false,RP=null,fkj=0,sheetIn=false;
+function hnow(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}return h}
+const nf=t=>'<div class="box"><p><b>'+t+'</b></p><p><a class="btn" href="#lessons">전체 일정으로 →</a></p></div>';
+function route(){RP=(async()=>{routing=true;try{await route0()}finally{setTimeout(()=>routing=false,400)}})();return RP}
+async function route0(){const h=hnow()||'today';if(!/^[VICP]\d{4,5}$/.test(h))$('sheet').hidden=true;
  if(view)S.scroll[view]=window.pageYOffset;
- let m,v,target=null;
+ let m,v,target=null,tid=null;
  if(VIEWS.includes(h))v=h;
- else if(m=h.match(/^l(\d{3})$/)){v='lesson';await renderLesson(+m[1])}
- else if(m=h.match(/^month-(\d+)$/)){v='month';renderMonth(+m[1])}
+ else if(m=h.match(/^l(\d{3})$/)){v='lesson';if(P.lessons[+m[1]-1])await renderLesson(+m[1]);else{curLesson=0;$('lesson').innerHTML=nf('없는 레슨입니다.')}}
+ else if(m=h.match(/^month-(\d+)$/)){v='month';if(monthOf(+m[1]))renderMonth(+m[1]);else $('month').innerHTML=nf('없는 레슨입니다. (Month 는 1~24 까지 있습니다)')}
  else if(m=h.match(/^d(\d{3})-[a-z]\d+$/)){const L=lessonOfDay(+m[1]);if(L){v='lesson';if(curLesson!==L.n||view!=='lesson')await renderLesson(L.n);target=h}}
- else if(m=h.match(/^([VICP]\d{4,5})(-(\d+|h|c\d))?$/)){const L=dayForId(m[1]);
+ else if(m=h.match(/^([VICP]\d{4,5})(-(\d+|h|c\d))?$/)){const L=dayForId(m[1]);tid=m[1];
   if(m[2]&&L){v='lesson';if(curLesson!==L.n||view!=='lesson')await renderLesson(L.n);target=h}
-  else{await (L?loadDay(L.d).catch(()=>null):null);openItem(m[1],L);return}}
+  else{const inApp=shown;await (L?loadDay(L.d).catch(()=>null):null);openItem(m[1],L,inApp);if(shown)return;v='today'}}
  if(!v){v='today'}
- view=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
+ view=v;shown=true;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  document.querySelectorAll('#tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===v));
  if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
  const key=v==='lesson'?'l'+curLesson:v==='month'?h:v;
- if(target){const el=document.getElementById(target);if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1800);const i=CL.indexOf(target);if(i>=0){cur=i;paintNow()}}}
+ if(target){const el=document.getElementById(target)||(tid&&document.getElementById(tid));if(el){el.scrollIntoView({block:'center'});el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1800);const i=CL.indexOf(target);if(i>=0){cur=i;paintNow()}}}
  else if(v==='lesson'&&S.study&&S.study.n===curLesson&&!S.jumped)window.scrollTo(0,S.study.y||0);
  else window.scrollTo(0,S.scroll[key]||0);
  S.jumped=0;homeBtn()}
 window.addEventListener('hashchange',route);
 let stT=null;window.addEventListener('scroll',()=>{clearTimeout(stT);stT=setTimeout(()=>{const key=view==='lesson'?'l'+curLesson:view==='month'?location.hash.slice(1):view;S.scroll[key]=window.pageYOffset;
- if(view==='lesson'&&!routing&&(!S.study||S.study.n===curLesson||curLesson===firstOpen().n))studyHere();save();homeBtn()},300)},{passive:true});
+ if(view==='lesson'&&!routing&&!fkj&&curLesson&&(!S.study||S.study.n===curLesson||curLesson===firstOpen().n||curLesson===S.study.n+1))studyHere();save();homeBtn()},300)},{passive:true});
 function studyHere(cid){S.study=Object.assign(S.study&&S.study.n===curLesson?S.study:{},{n:curLesson,y:window.pageYOffset,t:Date.now()},cid?{cid}:{});save();homeBtn()}
 function homeBtn(){const st=S.study;$('home').hidden=!(st&&st.n&&!(view==='lesson'&&curLesson===st.n))}
 $('home').addEventListener('click',goHome);
@@ -524,14 +532,15 @@ function goHome(){const st=S.study;if(!st||!st.n)return;closeSheet();const h='l'
 
 /* ---------- 시트 · 팝업 ---------- */
 let sheetItem=null;
-function openItem(id,L){const it=itemById(id);$('sh-t').textContent=id+(it?' · '+it.head:'');sheetItem=L;
+function openItem(id,L,inApp){const it=itemById(id);$('sh-t').textContent=id+(it?' · '+it.head:'');sheetItem=L;sheetIn=!!inApp;
  $('sh-b').innerHTML=it?itemHTML(it):'<p class="mut">이 항목은 '+(L?'레슨 '+L.n+'('+esc(L.topic)+')에서 배웁니다. 자료가 아직 준비되지 않았습니다.':'일정에 없는 ID입니다.')+'</p>';
  $('sh-go').hidden=!L;$('sheet').hidden=false;dlVis();aiVis();$('sh-x').focus()}
 function closeSheet(){$('sheet').hidden=true}
-$('sh-x').addEventListener('click',()=>{$('sheet').hidden=true;history.back()});
-$('sheet').addEventListener('click',e=>{if(e.target===$('sheet')){$('sheet').hidden=true;history.back()}});
+function closeSheetNav(){$('sheet').hidden=true;if(sheetIn)history.back();else location.replace('#today')}
+$('sh-x').addEventListener('click',closeSheetNav);
+$('sheet').addEventListener('click',e=>{if(e.target===$('sheet'))closeSheetNav()});
 $('sh-go').addEventListener('click',()=>{const id=$('sh-t').textContent.split(' ')[0];$('sheet').hidden=true;S.jumped=1;location.hash=id+'-1'});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden){$('sheet').hidden=true;history.back()}$('pop').hidden=true}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('sheet').hidden)closeSheetNav();$('pop').hidden=true}});
 let popT=null;
 function lexPop(w,el){const v=lexAll()[w];document.querySelectorAll('.w.sel').forEach(x=>x.classList.remove('sel'));if(el)el.classList.add('sel');
  document.documentElement.style.setProperty('--pb',$('pl').offsetHeight+'px');
@@ -570,7 +579,7 @@ audio.addEventListener('ended',()=>{if(!live)return;if(rep){audio.currentTime=0;
 audio.addEventListener('play',()=>{if(live)$('pp').textContent='❚❚ 멈춤'});audio.addEventListener('pause',()=>$('pp').textContent='▶ 재생');
 audio.addEventListener('timeupdate',()=>{const d=audio.duration||0;$('pg').style.width=d&&live?(audio.currentTime/d*100)+'%':'0'});
 function playOne(cid){let i=CL.indexOf(cid);if(i<0){CL=[cid];i=0}stopAt=i;go(i,true)}
-function playItem(id){const a=CL.findIndex(c=>c.startsWith(id+'-'));if(a<0)return;let b=a;while(CL[b+1]&&CL[b+1].startsWith(id+'-'))b++;stopAt=b;go(a,true)}
+function playItem(id){const l=itemClips(id);if(!l.length)return toast('이 항목의 음성이 없습니다');let a=CL.indexOf(l[0]);if(a<0||CL.slice(a,a+l.length).join()!==l.join()){CL=l;a=0}stopAt=a+l.length-1;go(a,true)}
 $('pp').addEventListener('click',()=>{if(!CL.length){$('msg').textContent='레슨을 열고 ▶ 를 눌러 주세요.';return}if(cur<0||!live){go(Math.max(cur,0),true);return}audio.paused?audio.play().catch(()=>{}):audio.pause()});
 $('prev').addEventListener('click',()=>{stopAt=null;go(Math.max(0,cur-1),true)});$('next').addEventListener('click',()=>{stopAt=null;go(Math.min(CL.length-1,cur+1),true)});
 $('rep').addEventListener('click',()=>{rep=!rep;$('rep').classList.toggle('on',rep);$('rep').setAttribute('aria-pressed',rep)});
@@ -590,15 +599,16 @@ function zip(files){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
  return new Blob(parts.concat(cen,[e.buffer]),{type:'application/zip'})}
 const fname=c=>(c+' '+textOf(c).fr).replace(/[\\/:*?"<>|—]+/g,' ').replace(/\s+/g,' ').trim().slice(0,90)+'.mp3';
 function dmsg(t){if($('dlmsg'))$('dlmsg').textContent=t;$('msg').textContent=t}
-async function saveFile(name,data){try{await DL.save({filename:name,data});dmsg('저장했습니다: '+name)}catch(e){const c=e&&e.code;
+const FB=!(window.claude&&claude.use),OKM=()=>FB?'다운로드를 시작했습니다: ':'저장했습니다: ';
+async function saveFile(name,data,url){try{await DL.save(FB&&url?{filename:name,url}:{filename:name,data});dmsg(OKM()+name)}catch(e){const c=e&&e.code;
  dmsg(c==='declined'?'저장을 취소했습니다.':c==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장할 수 없습니다. 브라우저나 컴퓨터에서 열어 주세요.':c==='extension_not_enabled'?'이 화면에서는 mp3 저장이 꺼져 있습니다. zip 받기를 써 주세요.':'저장하지 못했습니다 ('+(c||'오류')+').')}}
 let busy=false;
-async function zipOf(list,name){if(busy)return;busy=true;const files=[];try{for(let i=0;i<list.length;i++){dmsg('모으는 중 '+(i+1)+' / '+list.length);files.push({name:fname(list[i]),data:new Uint8Array(await (await blob(list[i])).arrayBuffer())})}
+async function zipOf(list,name){if(busy)return;if(!list.length){dmsg('이 묶음에 받을 음성이 없습니다.');return}busy=true;const files=[];try{for(let i=0;i<list.length;i++){dmsg('모으는 중 '+(i+1)+' / '+list.length);files.push({name:fname(list[i]),data:new Uint8Array(await (await blob(list[i])).arrayBuffer())})}
  dmsg('묶는 중…');await saveFile(name,zip(files))}catch(e){dmsg('파일을 받지 못했습니다. 다시 눌러 주세요.')}busy=false}
 
 /* ---------- Claude ---------- */
 let SAMPLE=null;
-function prBtn(){const m=prMode();document.body.classList.remove('pr0','pr1','pr2');document.body.classList.add('pr'+m);$('prbtn').textContent=['발음 끔','발음 한글','발음 IPA+한글'][m];$('prbtn').classList.toggle('on',m>0)}
+function prBtn(){const m=prMode();document.body.classList.remove('pr0','pr1','pr2');document.body.classList.add('pr'+m);$('prbtn').textContent=['발음 끔','한글','IPA+한글'][m];$('prbtn').classList.toggle('on',m>0)}
 $('prbtn').addEventListener('click',()=>{S.pr=(prMode()+2)%3;save();prBtn()});
 function aiVis(){document.querySelectorAll('.ai-b,#ask').forEach(b=>b.hidden=!SAMPLE);document.querySelectorAll('.noai').forEach(b=>b.hidden=!!SAMPLE);$('askrow').hidden=!SAMPLE}
 const SYS='당신은 한국인 프랑스어 학습자의 친절한 선생님입니다. 한국어로 답하고 핵심 용어는 영어를 괄호로 덧붙입니다. 사실이 불확실하면 그렇다고 말하고, 시험 공식 정보·기출이라고 주장하지 않습니다. 260~450자, 제목 없이 짧은 줄로.';
@@ -624,19 +634,19 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.copy){const u=BASE+'#'+d.copy;navigator.clipboard.writeText(u).then(()=>toast('링크 복사: #'+d.copy),()=>toast(u));return}
  if(d.play){playOne(d.play);return}if(d.playitem){playItem(d.playitem);return}
  if(d.playall){stopAt=null;go(0,true);return}
- if(d.dl){blob(d.dl).then(b=>saveFile(fname(d.dl),b)).catch(()=>dmsg('받지 못했습니다.'));return}
- if(d.zipitem){zipOf(CL.filter(c=>c.startsWith(d.zipitem+'-')),d.zipitem+'.zip');return}
- if(t.id==='dl-all'){const L=P.lessons[curLesson-1];fetch('a/all-d'+p3(L.d)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>saveFile('TCF 프랑스어 레슨 '+L.n+' 전체.mp3',b)).catch(()=>dmsg('전체 파일을 받지 못했습니다.'));return}
+ if(d.dl){if(FB)saveFile(fname(d.dl),null,'a/'+d.dl+'.mp3');else blob(d.dl).then(b=>saveFile(fname(d.dl),b)).catch(()=>dmsg('받지 못했습니다.'));return}
+ if(d.zipitem){zipOf(itemClips(d.zipitem),d.zipitem+'.zip');return}
+ if(t.id==='dl-all'){const L=P.lessons[curLesson-1];const nm='TCF 프랑스어 레슨 '+L.n+' 전체.mp3',u='a/all-d'+p3(L.d)+'.mp3';if(FB)saveFile(nm,null,u);else fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>saveFile(nm,b)).catch(()=>dmsg('전체 파일을 받지 못했습니다.'));return}
  if(t.id==='dl-zip'){zipOf(CL.slice(),'TCF 프랑스어 레슨 '+curLesson+' 문장별 mp3.zip');return}
  if(d.fav){S.fav[d.fav]=!S.fav[d.fav];if(!S.fav[d.fav])delete S.fav[d.fav];save();document.querySelectorAll('[data-fav="'+d.fav+'"]').forEach(b=>{b.classList.toggle('on',!!S.fav[d.fav]);b.textContent=S.fav[d.fav]?'★':'☆'});if(view==='words')renderWords();return}
  if(d.lex){lexPop(d.lex,null);return}
  if(d.vf){vf=d.vf;renderWords();return}
  if(d.qs!==undefined){qsub=d.qs;renderExam();return}
- if(d.qf){qf=d.qf;if(view!=='exam')location.hash='exam';renderExam();document.getElementById('qbank').scrollIntoView({block:'start'});return}
+ if(d.qf){qf=d.qf;qsub='';if(view!=='exam')location.hash='exam';renderExam();document.getElementById('qbank').scrollIntoView({block:'start'});return}
  if(d.rev){(S.rev[d.rev]=S.rev[d.rev]||[]).push(Date.now());save();document.querySelectorAll('[data-item="'+d.rev+'"] .st').forEach(x=>x.innerHTML=statusOf(d.rev));t.textContent='기록됨 ✓';return}
  if(d.ind){S.ind[d.ind]=Date.now();save();document.querySelectorAll('[data-item="'+d.ind+'"] .st').forEach(x=>x.innerHTML=statusOf(d.ind));t.textContent='표시됨 ✓';return}
- if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;if(view==='lesson')studyHere();save();const box=document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);return}
- if(d.reset){P.lessons.filter(l=>l.w===+d.reset&&l.kind==='day').forEach(l=>{const D=DAYS[l.d];if(D)(D.exam||[]).forEach(q=>delete S.ans[q.id])});save();renderLesson(curLesson);return}
+ if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;if(view==='lesson')studyHere();save();const box=document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);const ms=$('mockscore');if(ms)ms.textContent=scoreTxt(MQ);return}
+ if(d.reset){P.lessons.filter(l=>l.w===+d.reset&&l.kind==='day').forEach(l=>{const D=DAYS[l.d];if(D)(D.exam||[]).forEach(q=>delete S.ans[q.id])});save();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.blk){if(S.blk[d.blk])delete S.blk[d.blk];else S.blk[d.blk]=Date.now();studyHere();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.unread){const b=BLOCKS.find(x=>!S.blk[d.unread+'-'+x[0]]);if(b)document.getElementById(b[0]).scrollIntoView({block:'start'});else toast('이 레슨 블록을 모두 했습니다');return}
  if(d.done){const n=+d.done;if(S.done[n])delete S.done[n];else S.done[n]=Date.now();save();paintTop();const y=window.pageYOffset;renderLesson(n).then(()=>window.scrollTo(0,y));if(S.done[n])toast('레슨 '+n+' 완료! 다음: '+(P.lessons[n]?P.lessons[n].topic:'끝'));return}
@@ -649,6 +659,13 @@ document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset
 $('q').addEventListener('input',()=>{$('vlist').innerHTML=vRows()});$('lq').addEventListener('input',renderLessons);
 $('paceok').addEventListener('click',()=>{S.pace={wd:Math.max(0,+$('wdh').value||0),we:Math.max(0,+$('weh').value||0)};save();DATES=planDates()||[];renderPlan();paintTop();toast('예정일을 다시 계산했습니다')});
 $('copylog').addEventListener('click',()=>{navigator.clipboard.writeText(logText()).then(()=>$('copied').textContent='복사했습니다',()=>$('copied').textContent='복사하지 못했습니다. 위 글을 길게 눌러 복사하세요.')});
+$('expf').addEventListener('click',()=>{const nm='tcf-progress-'+ymd(new Date())+'.json';DL.save({filename:nm,data:new Blob([JSON.stringify(S,null,1)],{type:'application/json'})}).then(()=>$('copied').textContent=OKM()+nm,e=>$('copied').textContent='저장하지 못했습니다 ('+((e&&e.code)||'오류')+').')});
+$('impb').addEventListener('click',()=>$('impf').click());
+$('impf').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const bad=m=>$('copied').textContent=m;let o;try{o=JSON.parse(await f.text())}catch(x){return bad('기록 파일이 아닙니다 (JSON 형식 오류).')}
+ const K=['fav','rev','ind','ai','draft','done','blk','ans','scroll'],ob=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ if(!ob(o)||!K.some(k=>k in o)||K.some(k=>k in o&&!ob(o[k]))||(o.pace!==undefined&&(!ob(o.pace)||isNaN(+o.pace.wd)||isNaN(+o.pace.we))))return bad('이 앱의 진도 기록 파일이 아닙니다.');
+ if(!confirm('이 브라우저의 현재 기록을 파일 내용으로 덮어씁니다. 계속할까요?'))return bad('가져오기를 취소했습니다.');
+ S=o;for(const k of K)S[k]=S[k]||{};S.pace=S.pace||{wd:2,we:4};save();DATES=planDates()||[];paintTop();homeBtn();renderLog();bad('기록을 가져왔습니다.')});
 $('wipe').addEventListener('click',function(){if(this.dataset.arm!=='1'){this.dataset.arm='1';this.textContent='한 번 더 누르면 지웁니다 (완료·복습·즐겨찾기·답 포함)';setTimeout(()=>{this.dataset.arm='';this.textContent='이 브라우저 기록 지우기'},5000);return}
  try{localStorage.removeItem(KEY)}catch(e){}S={fav:{},rev:{},ind:{},ai:{},draft:{},done:{},blk:{},ans:{},scroll:{},pace:{wd:2,we:4},migrated:1};save();this.dataset.arm='';this.textContent='지웠습니다';paintTop();renderLog()});
 function afterRender(){dlVis();aiVis()}
@@ -656,15 +673,17 @@ function paintTop(){const dn=Object.keys(S.done).length;$('hpg').style.width=(dn
  $('sum').textContent='레슨 '+f.n+'/'+P.lessons.length+' · M'+f.m}
 
 /* ---------- 시작 ---------- */
+const fkPos=()=>{const h=$('pl').offsetHeight+'px',r=document.documentElement.style;r.setProperty('--pb',h);r.setProperty('--fk-b',h)};fkPos();if(window.ResizeObserver)new ResizeObserver(fkPos).observe($('pl'));addEventListener('resize',fkPos);
 Promise.all([fetch('plan.json').then(r=>r.json()),fetch('audio.json').then(r=>r.json()),fetch('pron.json').then(r=>r.json()).catch(()=>({}))]).then(async([p,a,pj])=>{P=p;A=a;PR=pj;DATES=planDates()||[];$('lcount').textContent=P.lessons.length;prBtn();
  if(RATES.includes(S.rate)){rate=S.rate;$('rate').textContent=rate.toFixed(1)+'x'}
  paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await route();window.dispatchEvent(new Event('tcf-ready'))})
  .catch(()=>{$('nfr').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 if(window.claude&&claude.use){claude.use('downloads').then(ns=>{DL=ns;dlVis()});claude.use('sample').then(ns=>{SAMPLE=ns;aiVis()})}
-else{DL={save:async({filename,data})=>{const u=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};dlVis()}
-window.TCF={get view(){return view},get lesson(){return curLesson},get P(){return P},DAYS,loadAll,route,setCur:i=>{cur=i;paintNow();mark()},CL:()=>CL};
+else{DL={save:async({filename,data,url})=>{const u=url||URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();if(!url)setTimeout(()=>URL.revokeObjectURL(u),60000)}};dlVis()}
+window.TCF={get fk(){return fkj},set fk(v){fkj=v},get rp(){return RP},prime:()=>{renderExam();renderPlan()},get view(){return view},get lesson(){return curLesson},get P(){return P},DAYS,loadAll,route,setCur:i=>{cur=i;paintNow();mark()},CL:()=>CL};
 }
 </script>
+
 
 
 <!--findkit-->
@@ -967,8 +986,55 @@ window.TCF={get view(){return view},get lesson(){return curLesson},get P(){retur
 /* TCF 프랑스어 코치: 레슨 일정·항목·예문·문제·낱말·각 화면 글 검색 → 그 링크(#해시)로 이동 → '보던 곳으로' 복귀 */
 (function(){
   function start(){
-    var T = window.TCF;
-    function go(h){ return function(){ if (location.hash.slice(1) !== h) location.hash = h; return document.querySelector('main'); }; }
+    var T = window.TCF, rs = 0;
+    var CS = 'h1,h2,h3,h4,p,li,td,th,summary,dd,.fr,.ko,.en,.kp,.note,.qq,.opt,.head,.iid,.lbl,.ex,.q,.teach,.step,.box';
+    function hnow(){ var h = location.hash.slice(1); try { h = decodeURIComponent(h); } catch (e) {} return h || 'today'; }
+    /* 해시를 바꾸고 화면 그리기(route)가 끝날 때까지 기다린다 */
+    function nav(h){ return new Promise(function(res){
+      if (hnow() === h){ res(); return; }
+      var t = setTimeout(res, 5000);
+      window.addEventListener('hashchange', function(){ clearTimeout(t); Promise.resolve(T.rp).then(res, res); }, { once: true });
+      location.hash = h; }); }
+    function qterms(){ var i = document.querySelector('.fk-panel input'); return i ? i.value.toLowerCase().split(/\s+/).filter(Boolean) : []; }
+    /* FindKit 은 go() 가 요소를 바로 돌려주길 기대한다 → 스크롤이 움직이지 않는 자리표시자를 주고, 화면이 그려진 뒤 진짜 자리로 간다 */
+    function ph(){ var e = document.getElementById('fk-ph');
+      if (!e){ e = document.createElement('i'); e.id = 'fk-ph'; e.setAttribute('aria-hidden', 'true'); document.body.appendChild(e); }
+      var hd = document.querySelector('header'), off = hd ? hd.offsetHeight : 0;
+      e.style.cssText = 'position:fixed;left:0;width:1px;height:1px;opacity:0;pointer-events:none;top:' + (off + Math.max(60, (window.innerHeight - off) * 0.25)) + 'px';
+      return e; }
+    function tx(el){ var s = '', w = document.createTreeWalker(el, 4, { acceptNode: function(n){ return n.parentNode.closest('.rt,script,style') ? 2 : 1; } });
+      while (w.nextNode()) s += w.currentNode.nodeValue; return s.replace(/\s+/g, ' ').toLowerCase(); }
+    function pick(base, ts){
+      if (!ts.length) return null;
+      var all = [].slice.call(base.querySelectorAll(CS)).filter(function(e){ return !e.closest('[hidden]'); });
+      if (base.matches(CS)) all.unshift(base);
+      var cache = new Map(), T2 = function(e){ if (!cache.has(e)) cache.set(e, tx(e)); return cache.get(e); };
+      var sets = [ts]; if (ts.length > 1) ts.forEach(function(t){ sets.push([t]); });
+      for (var k = 0; k < sets.length; k++){
+        var m = all.filter(function(e){ var s = T2(e); return sets[k].every(function(t){ return s.indexOf(t) >= 0; }); });
+        if (m.length) return m.filter(function(a){ return !m.some(function(b){ return b !== a && a.contains(b); }); })[0];
+      }
+      return null; }
+    function hl(el, ts){
+      var w = document.createTreeWalker(el, 4, { acceptNode: function(n){ return n.parentNode.closest('.rt,script,style,mark') ? 2 : 1; } }), ns = [];
+      while (w.nextNode()) ns.push(w.currentNode);
+      ns.forEach(function(n){ var s = n.nodeValue, l = s.toLowerCase(), hs = [];
+        ts.forEach(function(t){ var i = 0; while ((i = l.indexOf(t, i)) >= 0){ hs.push([i, i + t.length]); i += t.length; } });
+        if (!hs.length) return; hs.sort(function(a, b){ return a[0] - b[0]; });
+        var f = document.createDocumentFragment(), p = 0;
+        hs.forEach(function(h){ if (h[0] < p) return; f.appendChild(document.createTextNode(s.slice(p, h[0])));
+          var m = document.createElement('mark'); m.className = 'fk-hit'; m.textContent = s.slice(h[0], h[1]); f.appendChild(m); p = h[1]; });
+        f.appendChild(document.createTextNode(s.slice(p))); n.parentNode.replaceChild(f, n); }); }
+    /* 화면이 그려진 뒤: 찾은 말이 든 가장 안쪽 문단을 강조하고 화면 가운데로 */
+    function settle(h, ts){
+      var sh = document.getElementById('sheet'), open = sh && !sh.hidden;
+      var root = open ? document.getElementById('sh-b') : document.querySelector('.view:not([hidden])'); if (!root) return;
+      var b = null; try { b = root.querySelector('[id="' + h + '"]'); } catch (e) {}
+      var el = pick(b || root, ts) || b;
+      if (!el){ if (!open) window.scrollTo(0, 0); return; }
+      for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
+      hl(el, ts); el.classList.add('fk-cur'); el.scrollIntoView({ block: 'center' }); }
+    function go(h){ return function(){ var ts = qterms(); T.fk = 1; nav(h).then(function(){ settle(h, ts); }); return ph(); }; }
     function items(){
       var out = [], P = T.P, p3 = function(n){ return String(n).padStart(3, '0'); };
       P.lessons.forEach(function(l){ out.push({ label: '레슨 ' + l.n + ' · Month ' + l.m, text: l.topic + ' ' + (l.teaser || ''), go: go('l' + p3(l.n)) }); });
@@ -981,19 +1047,28 @@ window.TCF={get view(){return view},get lesson(){return curLesson},get P(){retur
         (D.exam || []).forEach(function(q){ out.push({ label: q.id + ' · TCF 스타일 ' + q.type + (q.sub ? ' · ' + q.sub : ''), text: [q.sub, q.trap, q.q, q.qko, q.text, q.prompt, q.why, (q.audio || []).map(function(a){ return a[1]; }).join(' ')].join(' '), go: go(q.id) }); });
         (D.teach || []).forEach(function(t){ out.push({ label: '선생님 설명 · d' + p3(d), text: t[0] + ' ' + t[1], go: go('l' + p3(P.lessons.find(function(l){ return l.d === d; }).n)) }); });
       });
-      document.querySelectorAll('#v-exam .teach, #v-plan li, #v-plan .step, #v-plan p').forEach(function(el){
+      /* 시험 가이드·로드맵: start() 에서 한 번 그려 두므로 탭을 안 열어도 DOM 에 글이 있다 */
+      document.querySelectorAll('#v-exam .teach, #v-exam li, #v-exam .lede, #v-exam .box p, #v-plan li, #v-plan .step, #v-plan p').forEach(function(el){
         var v = el.closest('#v-exam') ? 'exam' : 'plan';
-        out.push({ label: v === 'exam' ? '시험 가이드' : '로드맵', text: el.textContent, go: function(){ if (location.hash.slice(1) !== v) location.hash = v; return el; } });
+        out.push({ label: v === 'exam' ? '시험 가이드' : '로드맵', text: el.textContent, go: go(v) });
       });
       return out;
     }
+    document.addEventListener('click', function(e){
+      if (e.target.closest('[data-fk="stay"],[data-fk="back"]')) setTimeout(function(){ if (!rs) T.fk = 0; }, 1500);
+    });
     T.loadAll().then(function(){
+      T.prime();
       FindKit.init({
-        bottom: 200,
+        bottom: 0, /* 아래 여백은 앱이 플레이어 높이에 맞춰 --fk-b 를 직접 갱신한다 */
         placeholder: '찾기 (예: 나이, merci, 연음, 쓰기 과제)',
         items: items,
-        snapshot: function(){ return { h: location.hash.slice(1) }; },
-        restore: function(s){ if (s.h && location.hash.slice(1) !== s.h) location.hash = s.h; }
+        snapshot: function(){ return { h: hnow(), y: window.pageYOffset }; },
+        restore: function(s){
+          var h = s.h || 'today'; T.fk = 1; rs++;
+          nav(h).then(function(){ if (typeof s.y === 'number') window.scrollTo(0, s.y); })
+            .then(function(){ setTimeout(function(){ if (--rs <= 0){ rs = 0; T.fk = 0; } }, 600); });
+        }
       });
     });
   }
