@@ -212,6 +212,15 @@ html.sb #side{transform:none;visibility:visible}
 .cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px}.cgrid .box{margin:0;text-decoration:none;color:var(--ink);display:block}
 .cgrid .box h3{margin:0 0 2px}.frow .row{flex-wrap:nowrap;gap:0}
 @media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.cwg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:10px 0}
+.cwt{--lc:var(--blue);position:relative;display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-top:4px solid var(--lc);border-radius:10px;padding:8px 10px;text-decoration:none;color:var(--ink);background:var(--bg);min-height:78px;min-width:0}
+.cwt b{font:700 calc(12px*var(--fs)) var(--ko);color:var(--lc)}.cwt span{font:600 calc(14px*var(--fs))/1.35 var(--ko);overflow-wrap:anywhere}.cwt i{position:absolute;right:8px;bottom:6px;font-style:normal;color:var(--green);font-weight:700}
+.cwt.a{--lc:var(--green)}.cwt.b2{--lc:var(--gold)}.cwt.c{--lc:var(--red)}.cwt.done{background:var(--green-s)}.cwt.cur{outline:3px solid var(--red);outline-offset:1px}
+.cwnav{position:sticky;top:var(--hh,56px);z-index:15;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line);margin:8px 0}
+.cwnav button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:38px;font:600 calc(13px*var(--fs)) var(--ko);color:var(--ink);white-space:nowrap}
+.cws{scroll-margin-top:calc(var(--hh,56px) + 56px)}.cw .q,.cw .teach{scroll-margin-top:calc(var(--hh,56px) + 56px)}
+.cw .teach p,.cwgoal,.cw .mem .mt{white-space:pre-line}.cwh{margin:6px 0 4px}.cwscore{background:var(--blue-s);border-radius:8px;padding:8px 12px}
+details.stp{margin:6px 0}details.stp>summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:36px;display:flex;align-items:center}details.stp p{margin:4px 0}
 </style>
 </head>
 <body>
@@ -598,7 +607,7 @@ const KN=['word','idiom','colloc','pattern'],KL=['단어','이디엄','콜로','
 const QT={CO:'듣기 CO',CE:'읽기 CE',EO:'말하기 EO',EE:'쓰기 EE'};
 const IV=[1,3,7,14,30];
 const WD=['월','화','수','목','금','토','일'];
-let CRX=null,CRI={};
+let CRX=null,CRI={},CWL=null,CWP=null,CWW={},CWQ={},cwN=0,cwE=false;
 let P=null,A={},DAYS={},vh='',view='today',cur=-1,CL=[],live=false,rep=false,rate=1,seq=0,vf='all',qf='all',curLesson=0;
 const RATES=[0.7,0.8,0.9,1,1.1];
 
@@ -616,7 +625,7 @@ function rangeTxt(r){return r?r[0]===r[1]?r[0]:r[0]+'–'+r[1]:'없음'}
 function dayForId(id){const j='VICP'.indexOf(id[0]);if(j<0)return null;const num=+id.slice(1);
  for(const l of P.lessons){if(l.kind!=='day'||!l.r[j])continue;const a=+l.r[j][0].slice(1),b=+l.r[j][1].slice(1);if(num>=a&&num<=b)return l}return null}
 async function loadDay(d){if(DAYS[d])return DAYS[d];if(!P.ready.includes(d))return null;const r=await fetch('days/d'+p3(d)+'.json');if(!r.ok)throw 0;DAYS[d]=await r.json();return DAYS[d]}
-async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)))}
+async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)).concat([loadCW()]))}
 function allItems(){const o=[];P.ready.forEach(d=>{if(DAYS[d])DAYS[d].items.forEach(it=>o.push(Object.assign(it,{_d:d})))});return o}
 function lexAll(){const o={};P.ready.forEach(d=>{if(DAYS[d])Object.assign(o,DAYS[d].lex)});return o}
 function itemClips(id){const it=itemById(id);if(!it)return[];const o=[];if(A[id+'-h'])o.push(id+'-h');(it.conj?it.conj.rows:[]).forEach((r,k)=>o.push(id+'-c'+(k+1)));it.ex.forEach(e=>o.push(e.cid));return o}
@@ -671,7 +680,7 @@ function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-c
   if(q.audio)h+='<div class="row"><button class="btn sm" data-play="'+q.id+'">▶ 듣기 ('+clock(A[q.id])+')</button><span class="mut">시험처럼 한 번만 듣고 고른 뒤, 풀이에서 스크립트를 확인하세요.</span></div>';
   if(q.text)h+='<div class="supp">'+words(q.text)+'</div>';
   h+='<p class="qq">'+words(q.q)+'</p><p class="mut">'+esc(q.qko||'')+'</p>'+q.opts.map((o,k)=>'<button class="opt'+(a!==undefined?(k===q.ans?' ok':k===a?' no':''):'')+'" data-q="'+q.id+'" data-k="'+k+'">'+'ABCD'[k]+'. '+pr(o)+'</button>').join('');
-  h+='<div class="fb" '+(a===undefined?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+pr(q.why)+'</p>'+(q.trap?'<p class="trap"><b>자주 틀리는 이유</b> '+pr(q.trap)+'</p>':'')+mmini(q.hook,'기억 고리')+(q.tip?'<p class="mut">전략: '+pr(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
+  h+='<div class="fb" '+(a===undefined?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+(q.steps?'':pr(q.why))+'</p>'+(q.trap?'<p class="trap"><b>자주 틀리는 이유</b> '+pr(q.trap)+'</p>':'')+(q.steps?'<details class="stp"><summary>풀이 보기 — 4단계와 해설</summary>'+q.steps.map(x=>'<p>'+pr(x)+'</p>').join('')+'<p>'+pr(q.why)+'</p></details>':'')+mmini(q.hook,'기억 고리')+(q.tip?'<p class="mut">전략: '+pr(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
  else{const key=q.id;h+='<p>'+esc(q.prompt)+'</p>'+mmini(q.hook,'답변 뼈대')+'<textarea data-draft="'+key+'" placeholder="먼저 직접 '+(q.type==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[key]||'')+'</textarea>'+
   '<div class="row"><button class="btn sm ai-b" data-hint="'+key+'" hidden>힌트 먼저 받기</button><button class="btn sm ai-b" data-fix="'+key+'" hidden>설명과 교정 보기</button><button class="btn sm noai" data-g="d" data-gt="'+key+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+key+'">Google 문법 검색</button></div><div class="ai" id="ai-'+key+'"></div>'+
   '<details class="box"><summary>쓴 뒤에 보기: 모범 답안과 점검표</summary><p class="fr-in">'+words(q.model||'')+'</p>'+(q.rubric?'<ul>'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+(q.type==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 녹음해서 모범 답안 음성과 비교하세요.</p>':'')+'</details>'}
@@ -696,7 +705,7 @@ async function renderLesson(n){const l=P.lessons[n-1];if(!l)return;curLesson=n;c
   h+='<div class="row"><button class="btn pri" data-playall="1">▶ 레슨 전체 듣기 ('+clock(listDur(CL))+')</button><button class="btn dl" id="dl-all" hidden>⬇ 전체 mp3</button><button class="btn dl" id="dl-zip" hidden>⬇ 문장별 mp3 zip</button></div><p class="mut" id="dlmsg">음성은 프랑스어 합성 음성(TTS)입니다. 실제 원어민 음원 듣기는 주말 A 레슨에서 따로 합니다.</p>';
   h+='<div class="box"><div class="row" style="justify-content:space-between"><b>레슨 목차 · 약 2시간</b><button class="btn sm" data-unread="'+l.n+'">안 한 블록으로</button></div><nav class="toc">'+BLOCKS.map(b=>{const k=l.n+'-'+b[0];return '<a href="#'+b[0]+'" data-jump="'+b[0]+'"><span class="ck">'+(S.blk[k]?'✓':'○')+'</span><span>'+b[1]+' · '+b[2]+'분</span><span class="dt">'+(S.blk[k]?day(S.blk[k]):'')+'</span></a>'}).join('')+'</nav></div>';
   h+=blk(l,...BLOCKS[0].slice(0,1),BLOCKS[0][1],15)+'<p>앞 레슨 항목을 한국어 뜻만 보고 프랑스어로 말해 봅니다(1·3·5·10·20레슨 전). 막히면 눌러서 예문을 다시 듣고, 기억났으면 <b>복습했어요</b>를 누르세요.</p>'+chipLinks(dueItemsFor(l));
-  h+=blk(l,'b-teach','② 선생님 설명',20)+(D.teach||[]).map((t,i)=>{const id='d'+p3(l.d)+'-t'+(i+1);const tc=/^개념 한눈에/.test(t[0])?[' tc-con','💡 ']:/^오늘의 암기 전략/.test(t[0])?[' tc-mem','🧠 ']:['',''];return '<div class="teach'+tc[0]+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+tc[1]+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+(k=>k>0?'<p>'+pr(t[1].slice(0,k).trim())+'</p>'+mmini(t[1].slice(k+3).trim()):'<p>'+pr(t[1])+'</p>')(t[1].lastIndexOf('🧠 '))+'</div>'}).join('');
+  h+=blk(l,'b-teach','② 선생님 설명',20)+(D.teach||[]).map((t,i)=>{const id='d'+p3(l.d)+'-t'+(i+1);const tc=/^개념 한눈에/.test(t[0])?[' tc-con','💡 ']:/^오늘의 암기 전략/.test(t[0])?[' tc-mem','🧠 ']:['',''];return '<div class="teach'+tc[0]+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+tc[1]+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+teachP(t[1])+'</div>'}).join('');
   h+=blk(l,'b-new','③ 새 항목',40)+'<div class="row"><button class="btn sm hidebtn" data-hide="1" aria-pressed="false">👁 가리기 연습</button><a class="lnk" href="#memory">암기법</a></div><p class="mut">항목마다: 표제어 ▶ → 예문 듣고 따라 말하기 → 한국어만 보고 프랑스어 떠올리기. 가리기 연습을 켜면 프랑스어가 흐려지고, 눌러서 확인합니다.</p>'+D.items.map(itemHTML).join('');
   const ex=D.exam||[];
   h+=blk(l,'b-exam','④ TCF 스타일 문제',25)+'<p class="mut">듣기는 한 번만 듣고 고르기 → 풀이 확인 → 틀린 문항만 다시 듣기.</p>'+ex.filter(q=>q.type==='CO'||q.type==='CE').map(qHTML).join('');
@@ -709,6 +718,7 @@ async function renderLesson(n){const l=P.lessons[n-1];if(!l)return;curLesson=n;c
  else h+='<div class="box"><p><b>보충 주간</b>입니다. 밀린 레슨, 즐겨찾기 항목, 틀린 문제를 다시 봅니다. 밀린 것이 없으면 다음 달 레슨을 먼저 시작해도 됩니다.</p><p>아직 완료하지 않은 레슨:</p>'+openList(l)+'</div>';
  h+=navRow(l);$('lesson').innerHTML=h;afterRender();paintNow();mark()}
 function openList(l){const o=P.lessons.filter(x=>x.n<l.n&&!S.done[x.n]).slice(0,30);return o.length?'<div class="chipl">'+o.map(x=>'<a href="#l'+p3(x.n)+'">레슨 '+x.n+'</a>').join('')+'</div>':'<p class="mut">밀린 레슨이 없습니다.</p>'}
+function teachP(x){const k=x.lastIndexOf('🧠 ');return k>0?'<p>'+pr(x.slice(0,k).trim())+'</p>'+mmini(x.slice(k+3).trim()):'<p>'+pr(x)+'</p>'}
 function teacherBox(mo){return '<h2>선생님이 알려 주는 Month '+mo.m+'</h2>'+Object.entries(mo.teacher||{}).map(([k,v])=>'<div class="teach"><h3>'+esc(k)+'</h3><p>'+esc(v)+'</p></div>').join('')}
 function weekDays(l){return P.lessons.filter(x=>x.w===l.w&&x.kind==='day')}
 function weekend(l){const mo=monthOf(l.m),wk=weekOf(l),ds=weekDays(l);
@@ -752,7 +762,7 @@ function renderToday(){renderHint();const {f,diff}=paceInfo(),mo=monthOf(f.m),pv
  $('nowcard').innerHTML='<div class="hero"><div class="k">지금 할 레슨 · '+f.n+' / '+P.lessons.length+' · Month '+f.m+' '+esc(mo.cefr)+'</div><div class="t">'+esc(f.topic)+'</div>'+
   (pv&&pv.teaser?'<p class="tease">지난 회 예고: '+esc(pv.teaser)+'</p>':'<p class="tease">'+esc(P.story_premise)+'</p>')+
   '<p><span class="pace '+(diff>=0?'ok':'late')+'">'+(diff>0?diff+'레슨 앞섬':diff===0?'예정대로':(-diff)+'레슨 밀림')+'</span> <span class="mut">예정일 '+(DATES[f.n-1]||'—')+'</span></p><div class="row"><a class="btn pri" href="#l'+p3(f.n)+'">레슨 '+f.n+' 시작</a><a class="btn sm" href="#month-'+f.m+'">이번 달 설명</a></div></div>'+memCard(f);
- const st=S.study;$('resume').innerHTML=st&&st.n?'<div class="box"><div class="row" style="justify-content:space-between"><span>📍 마지막 학습 위치: <b>레슨 '+st.n+'</b>'+(st.cid?' · '+esc(st.cid):'')+' <span class="mut">('+day(st.t)+')</span></span><button class="btn sm pri" data-home="1">이어서 공부</button></div></div>':'';
+ const st=S.study;$('resume').innerHTML=cwHome()+(st&&st.n?'<div class="box"><div class="row" style="justify-content:space-between"><span>📍 마지막 학습 위치: <b>레슨 '+st.n+'</b>'+(st.cid?' · '+esc(st.cid):'')+' <span class="mut">('+day(st.t)+')</span></span><button class="btn sm pri" data-home="1">이어서 공부</button></div></div>':'');
  const its=allItems(),due=its.filter(i=>isDue(i.id)),wait=its.filter(i=>(S.rev[i.id]||[]).length&&!isDue(i.id));
  $('due').innerHTML=due.length?'<div class="vl">'+due.map(it=>'<a class="vr" href="#'+it.id+'"><span class="i">'+it.id+'</span><span class="h">'+esc(it.head)+'</span><span class="g">복습 '+((S.rev[it.id]||[]).length+1)+'회차</span><span class="s"></span></a>').join('')+'</div>':'<p class="mut">오늘 복습할 항목이 없습니다.'+(wait.length?' 다음: '+wait.slice(0,4).map(i=>i.id+' '+day(nextDue(i.id))).join(', '):' 레슨의 ‘복습했어요’를 누르면 일정이 잡힙니다.')+'</p>';
  const fi=its.filter(i=>S.fav[i.id]),fe=[];its.forEach(it=>it.ex.forEach(e=>{if(S.fav[e.cid])fe.push(e)}));
@@ -825,8 +835,9 @@ async function route0(){const h=hnow()||'today';if(!/^([VICP]\d{4,5}|K\d{4})$/.t
  if(view)S.scroll[view]=window.pageYOffset;
  let m,v,target=null,tid=null;
  if(VIEWS.includes(h))v=h;
- else if(m=h.match(/^crash(?:-(A|B1|B2|C|plan)(?:-(\d+))?)?$/)){v='crash';crOpen(h,m[1]||'',+m[2]||0)}
- else if(m=h.match(/^(K\d{4})$/)){tid=m[1];const inApp=shown;openCrash(m[1],inApp);if(shown)return;v='crash';crOpen('crash','',0)}
+ else if(m=h.match(/^crash(?:-(A|B1|B2|C|plan|cw)(?:-(\d+))?)?$/)){await loadCW();v='crash';crOpen(h,m[1]||'',+m[2]||0)}
+ else if(m=h.match(/^cw-?(\d{2})(?:-([a-z]\d+))?$/)){await loadCW();v='crash';CR.h=null;CR.track='';cwN=CWW[+m[1]]?+m[1]:0;if(cwN&&m[2])target=h}
+ else if(m=h.match(/^(K\d{4})$/)){tid=m[1];const inApp=shown;openCrash(m[1],inApp);if(shown)return;await loadCW();v='crash';crOpen('crash','',0)}
  else if(m=h.match(/^l(\d{3})$/)){v='lesson';if(P.lessons[+m[1]-1])await renderLesson(+m[1]);else{curLesson=0;$('lesson').innerHTML=nf('없는 레슨입니다.')}}
  else if(m=h.match(/^month-(\d+)$/)){v='month';if(monthOf(+m[1]))renderMonth(+m[1]);else $('month').innerHTML=nf('없는 레슨입니다. (Month 는 1~24 까지 있습니다)')}
  else if(h.match(/^g-[a-z0-9-]+$/)){v='glossary';target=h;gq='';gc='all';$('gq').value=''}
@@ -839,7 +850,7 @@ async function route0(){const h=hnow()||'today';if(!/^([VICP]\d{4,5}|K\d{4})$/.t
  if(v!=='crash')CR.h=null;
  view=v;shown=true;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
  if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
- if(v==='favs'){await loadAll();renderFavs()}if(v==='wrong'){await loadAll();renderWrong()}if(v==='later')renderLater();if(v==='glossary')renderGlossary();if(v==='guide')renderGuide();if(v==='memory')renderMemory();if(v==='crash')renderCrash();if(v==='settings'){await loadAll();renderSettings()}
+ if(v==='favs'){await loadAll();renderFavs()}if(v==='wrong'){await loadAll();renderWrong()}if(v==='later')renderLater();if(v==='glossary')renderGlossary();if(v==='guide')renderGuide();if(v==='memory')renderMemory();if(v==='crash'){hhPos();renderCrash()}if(v==='settings'){await loadAll();renderSettings()}
  const key=v==='lesson'?'l'+curLesson:v==='month'||v==='crash'?h:v;
  if(target){const el=document.getElementById(target)||(tid&&document.getElementById(tid));if(el){const sc=()=>el.scrollIntoView({block:v==='guide'?'start':'center'});sc();if(v==='guide'&&window.ResizeObserver){const ro=new ResizeObserver(()=>{if(hnow()===h&&view==='guide')sc();else ro.disconnect()}),off=()=>ro.disconnect();ro.observe($('gbody'));setTimeout(off,3000);['wheel','touchstart','keydown'].forEach(t=>addEventListener(t,off,{once:true,passive:true}))} /* 글꼴이 늦게 바뀌어 길이가 변하면 제자리로 다시 맞춘다(3초 안, 직접 스크롤하면 중단) */
   el.classList.add('playing');setTimeout(()=>el.classList.remove('playing'),1800);const i=CL.indexOf(target);if(i>=0){cur=i;paintNow()}}}
@@ -884,12 +895,12 @@ let IDX=null;
 function dayOfClip(n){let m=n.match(/^d(\d{3})-/);if(m)return+m[1];m=n.match(/^([VICP])(\d+)/);if(!m||!P)return 0;
  if(!IDX){IDX=[];P.lessons.forEach(L=>{if(L.kind==='day')(L.r||[]).forEach(r=>{if(r)IDX.push([r[0][0],+r[0].slice(1),+r[1].slice(1),L.d])})})}
  const k=+m[2],x=IDX.find(x=>x[0]===m[1]&&k>=x[1]&&k<=x[2]);return x?x[3]:0}
-function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^K\d{4}-/.test(n))r=s.crash||s.words;else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
+function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^(K\d{4}|cw\d{2})-/.test(n))r=s.crash||s.words;else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
 async function fetchA(n,o){const u=audioURL(n),ok=r=>r&&(r.ok||r.status===206);let r=null;try{r=await fetch(u,o)}catch(e){}
  if(!ok(r)&&u!=='a/'+n)try{r=await fetch('a/'+n,o)}catch(e){}if(!ok(r))throw new Error(r?r.status:'net');return r}
 const listDur=l=>l.reduce((t,c)=>t+(A[c]||0),0)+((A._s&&A._s.g)||0)*l.length;
 function blob(id){if(cache.has(id))return cache.get(id);const p=fetchA(id+'.mp3').then(r=>r.blob());p.catch(()=>cache.delete(id));cache.set(id,p);if(cache.size>60){const k=cache.keys().next().value;cache.delete(k)}return p}
-function findEx(cid){for(const d of P.ready){const D=DAYS[d];if(!D)continue;for(const it of D.items){const e=it.ex.find(x=>x.cid===cid);if(e)return{it,e}}const q=(D.exam||[]).find(x=>x.id===cid);if(q)return{q}}return null}
+function findEx(cid){if(CWQ[cid])return{q:CWQ[cid]};for(const d of P.ready){const D=DAYS[d];if(!D)continue;for(const it of D.items){const e=it.ex.find(x=>x.cid===cid);if(e)return{it,e}}const q=(D.exam||[]).find(x=>x.id===cid);if(q)return{q}}return null}
 function textOf(cid){const kc=cid.match(/^(K\d{4})-([fx])$/),kd=kc&&CRI[kc[1]];if(kd)return kc[2]==='f'?{fr:kd.fr,ko:kd.ko,kp:kd.kp,en:kd.en}:{fr:kd.ex.fr,ko:kd.ex.ko,kp:'',en:''};
  const x=findEx(cid);if(x&&x.e)return{fr:x.e.fr,ko:x.e.ko,kp:x.e.kp,en:x.e.en,note:x.e.note};
  if(x&&x.q)return{fr:x.q.audio.map(a=>a[1]).join(' / '),ko:'TCF 스타일 듣기 문제 — 먼저 풀고 스크립트를 보세요',kp:'',en:'',note:''};
@@ -965,7 +976,7 @@ async function ask(prompt,out,key){if(!SAMPLE||!out)return;out.textContent='생�
 function explain(c,q){const t=textOf(c);ask('프랑스어: "'+t.fr+'"\n번역: '+(t.ko||'')+' / '+(t.en||'')+'\n'+(q?'학습자 질문: '+q+'\n질문에 먼저 답하고 짧게 덧붙이세요.':'순서: 1) 낱말별 뜻 2) 문법 포인트 하나 3) 발음(연음·묵음) 하나 4) 같은 틀의 새 예문 2개와 한국어 뜻.'),$('nai'),q?null:c)}
 $('ask').addEventListener('click',()=>{if(cur>=0){$('more').hidden=false;explain(CL[cur])}});
 $('asksend').addEventListener('click',()=>{const q=$('askq').value.trim();if(q&&cur>=0)explain(CL[cur],q)});
-function findQ(id){for(const d of P.ready){const q=DAYS[d]&&(DAYS[d].exam||[]).find(x=>x.id===id);if(q)return q}return null}
+function findQ(id){if(CWQ[id])return CWQ[id];for(const d of P.ready){const q=DAYS[d]&&(DAYS[d].exam||[]).find(x=>x.id===id);if(q)return q}return null}
 
 /* ---------- 클릭 위임 ---------- */
 function gOpen(kind,arg){const cl=cur>=0&&CL[cur]?textOf(CL[cur]):null;let u;const E=encodeURIComponent;
@@ -995,7 +1006,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.qf){qf=d.qf;qsub='';if(view!=='exam')location.hash='exam';renderExam();document.getElementById('qbank').scrollIntoView({block:'start'});return}
  if(d.rev){(S.rev[d.rev]=S.rev[d.rev]||[]).push(Date.now());save();document.querySelectorAll('[data-item="'+d.rev+'"] .st').forEach(x=>x.innerHTML=statusOf(d.rev));t.textContent='기록됨 ✓';return}
  if(d.ind){S.ind[d.ind]=Date.now();save();document.querySelectorAll('[data-item="'+d.ind+'"] .st').forEach(x=>x.innerHTML=statusOf(d.ind));t.textContent='표시됨 ✓';return}
- if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;noteAns(q,+d.k===q.ans);if(view==='lesson')studyHere();save();const box=t.closest('.q')||document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);const ms=$('mockscore');if(ms)ms.textContent=scoreTxt(MQ);return}
+ if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;noteAns(q,+d.k===q.ans);if(view==='lesson')studyHere();save();const box=t.closest('.q')||document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);const ms=$('mockscore');if(ms)ms.textContent=scoreTxt(MQ);const cs=$('cwscore');if(q._w&&cs)cs.outerHTML=cwScore(CWW[q._w]);return}
  if(d.reset){P.lessons.filter(l=>l.w===+d.reset&&l.kind==='day').forEach(l=>{const D=DAYS[l.d];if(D)(D.exam||[]).forEach(q=>delete S.ans[q.id])});save();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.blk){if(S.blk[d.blk])delete S.blk[d.blk];else S.blk[d.blk]=Date.now();studyHere();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.unread){const b=BLOCKS.find(x=>!S.blk[d.unread+'-'+x[0]]);if(b)document.getElementById(b[0]).scrollIntoView({block:'start'});else toast('이 레슨 블록을 모두 했습니다');return}
@@ -1061,6 +1072,7 @@ function laterLabel(h){let m;
  if(m=h.match(/^guide-(.+)$/)){const s=GD&&GD.sections.find(x=>x.id===m[1]);return s?'사용 설명서 · '+s.title:h}
  if(m=h.match(/^g-(.+)$/)){const g=GL.find(x=>x.id===m[1]);return g?'용어 · '+g.term:h}
  if(CRI[h])return '속성 코스 · '+h+' '+CRI[h].front;
+ if(m=h.match(/^cw-?(\d{2})(?:-t(\d+))?$/)){const w=CWW[+m[1]];return w?'속성 코스 '+w.week+'주 · '+(m[2]&&w.lecture[m[2]-1]?w.lecture[m[2]-1][0]:w.title):h}
  const q=findQ(h);if(q)return QT[q.type]+' · '+(q.qko||q.q||q.prompt||h).slice(0,60);
  const it=itemById(h);if(it)return it.id+' · '+it.head;
  const x=findEx(h);if(x&&x.e)return x.e.fr;return h}
@@ -1081,7 +1093,7 @@ function renderFavs(){const ids=Object.keys(S.fav),g={};ids.forEach(id=>(g[favKi
 let wt='all',ws='',wr=false;
 function noteAns(q,ok){const w=S.wrong[q.id];if(!ok){const x=S.wrong[q.id]=w||{t:Date.now(),n:0};x.n++;delete x.ok}else if(w&&!w.ok)w.ok=Date.now()}
 async function seedWrong(){if(S.wmig)return;if(Object.keys(S.ans).length)await loadAll();for(const id in S.ans){const q=findQ(id);if(q&&S.ans[id]!==q.ans&&!S.wrong[id])S.wrong[id]={t:Date.now(),n:1}}S.wmig=1;save()}
-function wcard(q){const w=S.wrong[q.id];return '<div class="wc" data-wid="'+q.id+'"><div class="row" style="justify-content:space-between"><span class="sm0">처음 틀린 날 '+day(w.t)+' · 틀린 횟수 '+w.n+'회</span>'+(w.ok?'<span class="badge done">✓ 해결 '+day(w.ok)+'</span>':'<span class="badge">미해결</span>')+'</div>'+qHTML(q)+'<div class="row"><button class="btn sm" data-retry="'+q.id+'">다시 풀기</button><a class="btn sm" href="#'+q.id+'">레슨에서 보기</a></div></div>'}
+function wcard(q){const w=S.wrong[q.id];return '<div class="wc" data-wid="'+q.id+'"><div class="row" style="justify-content:space-between"><span class="sm0">'+(q._w?'<b>속성 코스 '+q._w+'주</b> · ':'')+'처음 틀린 날 '+day(w.t)+' · 틀린 횟수 '+w.n+'회</span>'+(w.ok?'<span class="badge done">✓ 해결 '+day(w.ok)+'</span>':'<span class="badge">미해결</span>')+'</div>'+qHTML(q)+'<div class="row"><button class="btn sm" data-retry="'+q.id+'">다시 풀기</button><a class="btn sm" href="#'+q.id+'">'+(q._w?'속성 코스에서':'레슨에서')+' 보기</a></div></div>'}
 function renderWrong(){const base=Object.keys(S.wrong).filter(id=>(wr||!S.wrong[id].ok)&&findQ(id)).map(findQ),types=['CO','CE','EO','EE'].filter(t=>base.some(q=>q.type===t));
  if(wt!=='all'&&!types.includes(wt))wt='all';const byT=base.filter(q=>wt==='all'||q.type===wt),subs=[...new Set(byT.map(q=>q.sub).filter(Boolean))];if(ws&&!subs.includes(ws))ws='';
  const rc=Object.keys(S.wrong).filter(id=>S.wrong[id].ok&&findQ(id)).length,ch=(on,a,l)=>'<button class="chip'+(on?' on':'')+'" '+a+'>'+l+'</button>';
@@ -1139,12 +1151,12 @@ const crPlan=()=>S.crash._plan&&S.crash._plan.weeks?S.crash._plan:null;
 const crPer=()=>{const p=crPlan();return p?Math.ceil(CRX.cards.length/(p.weeks*7)):10};
 const crUnits=t=>[...new Set(CRX.cards.filter(c=>c.track===t).map(c=>c.unit))];
 function crStreak(){let n=0,d=new Date();if(!(S.crash['d:'+ymd(d)]||{}).g)d.setDate(d.getDate()-1);while((S.crash['d:'+ymd(d)]||{}).g){n++;d.setDate(d.getDate()-1)}return n}
-function crQueue(){const now=Date.now();let cs=CRX.cards;if(CR.track&&CR.track!=='plan')cs=cs.filter(c=>c.track===CR.track);
- if(CR.unit)cs=cs.filter(c=>c.unit===crUnits(CR.track)[CR.unit-1]);
+function crQueue(){const now=Date.now();let cs=CRX.cards;if(CR.track==='cw'){const w=CWW[CR.unit];cs=w?w.cards.map(id=>CRI[id]).filter(Boolean):[]}else{if(CR.track&&CR.track!=='plan')cs=cs.filter(c=>c.track===CR.track);
+ if(CR.unit)cs=cs.filter(c=>c.unit===crUnits(CR.track)[CR.unit-1])}
  const due=cs.filter(c=>S.crash[c.id]&&S.crash[c.id].t<=now).sort((a,b)=>S.crash[a.id].t-S.crash[b.id].t||(a.id<b.id?-1:1));
  let nw=cs.filter(c=>!S.crash[c.id]);if(CR.track==='plan')nw=nw.slice(0,Math.max(0,crPer()-(crToday().w||0)));
  return due.concat(nw)}
-function crOpen(h,track,unit){if(!CRX)return;if(track&&track!=='plan'&&unit&&!crUnits(track)[unit-1])unit=0;
+function crOpen(h,track,unit){cwN=0;if(!CRX)return;if(track&&track!=='plan'&&track!=='cw'&&unit&&!crUnits(track)[unit-1])unit=0;
  if(CR.h===h&&CR.track===track&&CR.unit===unit)return;
  CR=Object.assign(CR,{h,track,unit,mode:'study',q:'',ty:'',un:0,qi:0,flip:false});CR.queue=track?crQueue():[]}
 function crGrade(g){const c=CR.queue[CR.qi];if(!c||!CR.flip)return;const e=S.crash[c.id]||{b:0,n:0},nw=!e.n,now=Date.now();
@@ -1164,7 +1176,7 @@ function crBack(c){const f=S.fav[c.id];
 function openCrash(id,inApp){const c=CRI[id];sheetItem=null;sheetIn=!!inApp;$('sh-t').textContent=id+(c?' · '+c.front:'');
  $('sh-b').innerHTML=c?'<div id="'+id+'">'+crBack(c)+'</div>':'<p class="mut">없는 카드입니다.</p>';$('sh-go').hidden=true;$('sheet').hidden=false;$('sh-x').focus()}
 function crLanding(){const cs=CRX.cards,p=crPlan(),per=crPer(),t=crToday(),now=Date.now(),st=crStreak();
- let h='<p class="lede">외국어를 빨리 끝까지 훑고 싶은 분을 위한 코스입니다. 시작(A1)부터 고급(C2)까지 꼭 필요한 문장·문법·표현·시험 요령 '+cs.length+'장을 카드로 만들었습니다. 카드 한 장에 문장, 발음, 이유, 기억 고리, 시험 포인트가 들어 있고, 얼마나 아는지 눌러 알려 주면 잊을 때쯤 다시 보여 줍니다. 24개월 정규 과정을 대신하는 것이 아니라 함께 쓰는 속성 길입니다. 정규 레슨은 깊게, 속성 코스는 넓고 빠르게 보세요.</p>';
+ let h=cwLanding()+'<h2>⚡ 카드로 훑는 속성 코스</h2><p class="lede">외국어를 빨리 끝까지 훑고 싶은 분을 위한 코스입니다. 시작(A1)부터 고급(C2)까지 꼭 필요한 문장·문법·표현·시험 요령 '+cs.length+'장을 카드로 만들었습니다. 카드 한 장에 문장, 발음, 이유, 기억 고리, 시험 포인트가 들어 있고, 얼마나 아는지 눌러 알려 주면 잊을 때쯤 다시 보여 줍니다. 24개월 정규 과정을 대신하는 것이 아니라 함께 쓰는 속성 길입니다. 정규 레슨은 깊게, 속성 코스는 넓고 빠르게 보세요.</p>';
  h+='<div class="cgrid">'+CRT.map(([k,nm,lv])=>{const a=cs.filter(c=>c.track===k),n=a.filter(crKnown).length,s=a.filter(c=>S.crash[c.id]).length;
   return '<a class="box" href="#crash-'+k+'"><h3>'+nm+' '+lv+'</h3><p class="mut">카드 '+a.length+'장 · 본 카드 '+s+'장</p><div class="hbar" role="img" aria-label="익힌 카드 '+n+'/'+a.length+'"><i style="width:'+(n/a.length*100)+'%"></i></div><p class="mut">익힌 카드 '+n+' / '+a.length+'</p></a>'}).join('')+'</div>';
  h+='<div class="box"><h3>속성 계획</h3><p class="mut">몇 주 안에 '+cs.length+'장을 끝낼지 고르면 하루 분량이 정해집니다.</p><div class="chips">'+CRW.map(w=>'<button class="chip'+(p&&p.weeks===w?' on':'')+'" data-crplan="'+w+'" aria-pressed="'+!!(p&&p.weeks===w)+'">'+w+'주</button>').join('')+'<button class="chip'+(p?'':' on')+'" data-crplan="0">계획 없음</button></div>';
@@ -1175,24 +1187,26 @@ function crLanding(){const cs=CRX.cards,p=crPlan(),per=crPer(),t=crToday(),now=D
 function crStudyHTML(){const q=CR.queue,c=q[CR.qi],t=crToday(),goal=crPlan()?crPer():10,n=crPlan()?t.w:t.g,left=q.length-CR.qi;
  let h='<p class="mut" id="crprog">오늘 '+n+'/'+goal+' · 남은 카드 '+left+'장</p><div class="hbar"><i style="width:'+Math.min(100,n/goal*100)+'%"></i></div>';
  if(!c){const ts=CRX.cards.filter(x=>S.crash[x.id]&&S.crash[x.id].t>Date.now()&&(!CR.track||CR.track==='plan'||x.track===CR.track)).map(x=>S.crash[x.id].t);
-  return h+'<div class="box"><p><b>지금 볼 카드를 모두 끝냈습니다.</b></p><p class="mut">'+(ts.length?'다음 복습: '+day(Math.min(...ts))+'':'새로 볼 카드가 없습니다.')+'</p><a class="btn" href="#crash">속성 코스 처음으로</a></div>'}
+  return h+'<div class="box"><p><b>지금 볼 카드를 모두 끝냈습니다.</b></p><p class="mut">'+(ts.length?'다음 복습: '+day(Math.min(...ts))+'':'새로 볼 카드가 없습니다.')+'</p><a class="btn" href="#'+(CR.track==='cw'?'cw-'+p2(CR.unit):'crash')+'">'+(CR.track==='cw'?'이 주 페이지로':'속성 코스 처음으로')+'</a></div>'}
  const e=S.crash[c.id];
  h+='<div class="cc" data-crcard="1">';
  if(!CR.flip)h+='<div class="tp">'+mchip(c.type)+'<span class="mut">'+esc(c.unit)+'</span>'+(e?'<span class="status rv">상자 '+e.b+'</span>':'<span class="status">새 카드</span>')+'</div><p class="ft">'+esc(c.front)+'</p><div class="row"><button class="btn pri" data-crflip="1">뒤집기</button><span class="mut">카드를 눌러도, Space 키로도 넘어갑니다</span></div></div>';
  else h+=crBack(c)+'</div><div class="cg"><button class="btn no" data-crg="0">몰라요 <span class="mut">1</span></button><button class="btn mid" data-crg="1">애매해요 <span class="mut">2</span></button><button class="btn ok" data-crg="2">알아요 <span class="mut">3</span></button></div>';
  return h}
+const crRow=c=>{const e=S.crash[c.id],f=S.fav[c.id];
+  return '<div class="frow"><a class="vr" href="#'+c.id+'"><span class="i">'+c.id+'</span><span class="h">'+esc(c.front)+' → '+esc(c.fr)+'</span><span class="g">'+esc(c.type)+' · '+esc(c.unit)+'</span><span class="s">'+(e?'상자 '+e.b:'')+'</span></a><div class="row"><button class="ib'+(f?' on':'')+'" data-fav="'+c.id+'" aria-label="즐겨찾기">'+(f?'★':'☆')+'</button>'+link(c.id)+'</div></div>'};
 function crRows(){const us=crUnits(CR.track),q=fold(CR.q.trim());
  const l=CRX.cards.filter(c=>c.track===CR.track&&(!CR.un||c.unit===us[CR.un-1])&&(!CR.ty||c.type===CR.ty)&&(!q||fold([c.id,c.front,c.fr,c.ko,c.en,c.kp,c.why,c.unit,c.type].concat(c.hook||[]).join(' ')).includes(q)));
- return '<p class="mut">'+l.length+'장'+(CR.un?' · <a href="#crash-'+CR.track+'-'+CR.un+'">이 단원만 카드로 공부</a>':'')+'</p>'+(l.length?'<div>'+l.map(c=>{const e=S.crash[c.id],f=S.fav[c.id];
-  return '<div class="frow"><a class="vr" href="#'+c.id+'"><span class="i">'+c.id+'</span><span class="h">'+esc(c.front)+' → '+esc(c.fr)+'</span><span class="g">'+esc(c.type)+' · '+esc(c.unit)+'</span><span class="s">'+(e?'상자 '+e.b:'')+'</span></a><div class="row"><button class="ib'+(f?' on':'')+'" data-fav="'+c.id+'" aria-label="즐겨찾기">'+(f?'★':'☆')+'</button>'+link(c.id)+'</div></div>'}).join('')+'</div>':'<p class="empty">찾는 카드가 없습니다.</p>')}
+ return '<p class="mut">'+l.length+'장'+(CR.un?' · <a href="#crash-'+CR.track+'-'+CR.un+'">이 단원만 카드로 공부</a>':'')+'</p>'+(l.length?'<div>'+l.map(crRow).join('')+'</div>':'<p class="empty">찾는 카드가 없습니다.</p>')}
 function crListHTML(){const us=crUnits(CR.track),ty=[...new Set(CRX.cards.filter(c=>c.track===CR.track).map(c=>c.type))];
  return '<div class="find"><input class="inp" id="crq" type="search" placeholder="카드 찾기 (예: subjonctif, 인사)" aria-label="카드 찾기" value="'+esc(CR.q)+'" autocomplete="off"></div>'+
  '<div class="row"><select class="inp" id="crun" aria-label="단원"><option value="0">전체 단원</option>'+us.map((u,i)=>'<option value="'+(i+1)+'"'+(CR.un===i+1?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select><select class="inp" id="crty" aria-label="종류"><option value="">전체 종류</option>'+ty.map(x=>'<option'+(CR.ty===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div><div id="crrows">'+crRows()+'</div>'}
 function renderCrash(){const B=$('crbody');if(!CRX){B.innerHTML='<p class="empty">속성 코스 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';return}
+ if(cwN){B.innerHTML=cwWeekHTML(cwN);return}
  if(!CR.track){B.innerHTML=crLanding();return}
- const pl=CR.track==='plan',tk=CRT.find(x=>x[0]===CR.track),us=pl?[]:crUnits(CR.track);
- B.innerHTML='<div class="row"><a class="btn sm" href="#crash">← 속성 코스</a>'+(pl?'':'<button class="chip'+(CR.mode==='study'?' on':'')+'" data-crmode="study">카드 학습</button><button class="chip'+(CR.mode==='list'?' on':'')+'" data-crmode="list">목록</button>')+'</div>'+
-  '<h2>'+(pl?'오늘의 속성 계획':tk[1]+' '+tk[2])+(CR.unit?' · '+esc(us[CR.unit-1]):'')+'</h2>'+(CR.mode==='list'&&!pl?crListHTML():crStudyHTML())}
+ const cw=CR.track==='cw',pl=CR.track==='plan'||cw,tk=CRT.find(x=>x[0]===CR.track),us=pl?[]:crUnits(CR.track);
+ B.innerHTML='<div class="row"><a class="btn sm" href="#'+(cw?'cw-'+p2(CR.unit):'crash')+'">← '+(cw?CR.unit+'주차':'속성 코스')+'</a>'+(pl?'':'<button class="chip'+(CR.mode==='study'?' on':'')+'" data-crmode="study">카드 학습</button><button class="chip'+(CR.mode==='list'?' on':'')+'" data-crmode="list">목록</button>')+'</div>'+
+  '<h2>'+(cw?'속성 코스 '+CR.unit+'주 카드':pl?'오늘의 속성 계획':tk[1]+' '+tk[2])+(CR.unit&&!cw?' · '+esc(us[CR.unit-1]):'')+'</h2>'+(CR.mode==='list'&&!pl?crListHTML():crStudyHTML())}
 $('crbody').addEventListener('click',e=>{const t=e.target,b=t.closest('[data-crflip],[data-crg],[data-crplan],[data-crmode]');
  if(b){const d=b.dataset;
   if(d.crflip!==undefined){CR.flip=true;renderCrash();return}
@@ -1206,6 +1220,57 @@ document.addEventListener('keydown',e=>{if(view!=='crash'||!CR.track||CR.mode!==
  if(/^(INPUT|TEXTAREA|SELECT|BUTTON|A)$/.test((e.target.tagName||'')))return;
  if(e.key===' '&&!CR.flip&&CR.queue[CR.qi]){e.preventDefault();CR.flip=true;renderCrash()}
  else if(CR.flip&&'123'.includes(e.key)&&e.key.length===1){e.preventDefault();crGrade(+e.key-1)}});
+
+/* ---------- 속성 코스: 6개월 24주 강의 ----------
+   주차 자료: crash_weeks.json (build.py 가 build/crash_weeks/wNN.json 24개를 묶음).
+   진도는 S.crash (동기화 지도) 에 둔다: '_cw'→{start:시작일}, 'cw:NN:구간'→완료 시각(lec·card·mis·exam·out), 'cw:NN:done'→그 주 완료 시각.
+   시험 답·오답은 레슨 문제와 같은 S.ans·S.wrong (오답노트 공용). */
+const CWSEC=[['lec','① 강의'],['card','② 카드'],['mis','③ 미션'],['exam','④ 시험'],['out','⑤ 말하기·쓰기'],['rev','⑥ 정리']];
+const p2=n=>String(n).padStart(2,'0'),cwK=(n,s)=>'cw:'+p2(n)+':'+s,cwD=(n,s)=>S.crash[cwK(n,s)],cwLv=n=>n<=6?'a':n<=12?'b1':n<=18?'b2':'c';
+const cwStart=()=>(S.crash._cw&&S.crash._cw.start)||'';
+function cwCur(){const s=cwStart();if(!s)return 0;const d=Math.floor((new Date(ymd(new Date())+'T00:00')-new Date(s+'T00:00'))/864e5);return Math.min(24,Math.max(1,Math.floor(d/7)+1))}
+const cwDoneN=()=>{let c=0;for(let n=1;n<=24;n++)if(cwD(n,'done'))c++;return c};
+const cwHk=(t,re)=>String(t||'').replace(re||/^🧠\s*/,'');
+function loadCW(){return CWP||(CWP=fetch('crash_weeks.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{CWL=d.weeks;
+ CWL.forEach(w=>{CWW[w.week]=w;w.exam.forEach(q=>{q.type=q.skill;q.level=w.level;q._w=w.week;q.hook=cwHk(q.hook);CWQ[q.id]=q});w.tasks.forEach(t=>{t.type=t.skill;t._w=w.week;t.hook=cwHk(t.hook,/^🧠\s*(답변 뼈대\s*[:：]?\s*)?/)})});return CWL}).catch(()=>{CWP=null;return null}))}
+function cwLanding(){const st=cwStart(),cur=cwCur(),dn=cwDoneN();
+ let h='<div class="box" id="cwland"><h2 style="margin-top:0">🗓 6개월 속성 코스 · 24주</h2><p class="lede">1–6주 A1–A2 → 7–12주 B1 → 13–18주 B2 → 19–24주 C1 맛보기. 하루 약 2시간씩 6개월을 꾸준히 할 때의 <b>목표</b>이며, 점수를 약속하지는 않습니다. 매주 강의 · 카드 · 미션 · 시험 풀이로 TCF에서 자주 틀리는 함정을 줄여 갑니다.</p>';
+ if(!st||cwE)h+='<div class="row"><label>시작일 <input class="inp" type="date" id="cwdate" value="'+(st||ymd(new Date()))+'" style="max-width:11em"></label><button class="btn pri" data-cwstart="1">'+(st?'시작일 저장':'시작하기')+'</button></div><p class="mut">시작일부터 7일마다 한 주씩 올라갑니다. 오늘 시작하면 오늘이 1주차 첫날입니다.</p>';
+ else h+='<p>시작일 <b>'+st+'</b> · 지금 <b>'+cur+'주차</b>'+(Date.now()>new Date(st+'T00:00').getTime()+24*7*864e5?' <span class="mut">(24주가 지났습니다. 못 끝낸 주를 이어서 하세요)</span>':'')+'</p><div class="row"><a class="btn pri" href="#cw-'+p2(cur)+'">'+cur+'주차 이어서 하기</a><button class="btn sm" data-cwchg="1">시작일 바꾸기</button></div>';
+ h+='<div class="hbar" role="img" aria-label="완료한 주 '+dn+'/24"><i style="width:'+dn/24*100+'%"></i></div><p class="mut">완료한 주 '+dn+' / 24 · 🏁 = 점검 주차(6·12·18·24주, 15문항 미니 모의)</p></div>';
+ h+=CWL?'<div class="cwg">'+CWL.map(w=>{const n=w.week,d=cwD(n,'done');return '<a class="cwt '+cwLv(n)+(st&&n===cur?' cur':'')+(d?' done':'')+'" href="#cw-'+p2(n)+'" aria-label="'+n+'주 '+esc(w.level)+' '+esc(w.title)+(d?' 완료':'')+'"><b>'+n+'주 · '+esc(w.level)+(n%6===0?' 🏁':'')+'</b><span>'+esc(w.title)+'</span>'+(d?'<i>✓</i>':'')+'</a>'}).join('')+'</div>':'<p class="empty">주차 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';
+ return h}
+const cwIco=t=>/^오프닝/.test(t)?'🎬 ':/발음|듣기/.test(t)?'🔊 ':/시험에서/.test(t)?'⚠️ ':/암기/.test(t)?'🧠 ':/정리/.test(t)?'📌 ':'';
+function cwNav(n){return CWSEC.map(([k,l])=>{const d=cwD(n,k==='rev'?'done':k);return '<button data-cwj="cw'+p2(n)+'-'+k+'">'+(d?'✓ ':'')+l+'</button>'}).join('')}
+function cwSecH(n,k){const i=CWSEC.findIndex(x=>x[0]===k),d=cwD(n,k);return '<div class="blkh cws" id="cw'+p2(n)+'-'+k+'"><h2>'+CWSEC[i][1]+'</h2>'+(k==='rev'?'':'<button class="btn sm'+(d?' on':'')+'" data-cwsec="'+n+':'+k+'">'+(d?'✓ '+day(d):'다 했어요')+'</button>')+'</div>'}
+function cwScore(w){const a=w.exam.filter(q=>S.ans[q.id]!==undefined),ok=a.filter(q=>S.ans[q.id]===q.ans).length;
+ return '<p class="cwscore" id="cwscore"><b>'+a.length+' / '+w.exam.length+'문항 풀이</b> · 정답 <b>'+ok+'</b>'+(a.length?' ('+Math.round(ok/a.length*100)+'%)':'')+' <span class="mut">· 틀린 문제는 오답노트(속성 코스 '+w.week+'주)에 모입니다</span></p>'}
+function cwTask(t){const T={EO:'말하기 EO',EE:'쓰기 EE'}[t.skill]||t.skill;
+ return '<div class="q cwtask" id="'+t.id+'"><div class="row" style="justify-content:space-between"><span class="qt">'+T+' · '+esc(t.task)+'</span>'+link(t.id)+'</div><p class="qq">'+words(t.prompt)+'</p>'+mmini(t.hook,'답변 뼈대')+
+  '<textarea data-draft="'+t.id+'" placeholder="먼저 직접 '+(t.skill==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[t.id]||'')+'</textarea>'+
+  '<div class="row"><button class="btn sm noai" data-g="d" data-gt="'+t.id+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+t.id+'">Google 문법 검색</button></div>'+
+  '<details class="box"><summary>쓴 뒤에 보기: 모범 답안(한국어 포함)과 점검표</summary><p class="fr-in">'+words(t.model)+'</p><p class="ko">'+esc(t.modelko)+'</p><p class="lbl">점검표</p><ul>'+t.rubric.map(r=>'<li><label><input type="checkbox"> '+pr(r)+'</label></li>').join('')+'</ul>'+(t.skill==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 소리 내어 녹음해 들어 보세요. (모범 답안은 음성이 없습니다)</p>':'')+'</details></div>'}
+function cwWeekHTML(n){const w=CWW[n];if(!w)return '<div class="box"><p><b>없는 주차입니다.</b> (1~24주)</p><a class="btn" href="#crash">속성 코스로</a></div>';
+ const N=p2(n),d=cwD(n,'done'),pv=CWW[n-1],nx=CWW[n+1],cards=w.cards.map(id=>CRI[id]).filter(Boolean),kn=cards.filter(crKnown).length,sn=cards.filter(c=>S.crash[c.id]).length,due=cards.filter(c=>S.crash[c.id]&&S.crash[c.id].t<=Date.now()).length;
+ let h='<div class="cw" id="cw-'+N+'"><div class="row"><a class="btn sm" href="#crash">← 속성 코스</a></div><div class="lhd"><span class="badge">'+n+' / 24주</span><span class="badge wait">'+esc(w.level)+'</span>'+(n%6===0?'<span class="badge">🏁 점검 주차</span>':'')+(d?'<span class="badge done">✓ 완료 '+day(d)+'</span>':'')+link('cw-'+N)+'</div>'+
+  '<h2 class="cwh">'+esc(w.title)+'</h2><p class="lede cwgoal">'+pr(w.goal)+'</p><nav class="cwnav" id="cwnav" aria-label="이 주의 구간">'+cwNav(n)+'</nav>';
+ h+=cwSecH(n,'lec')+w.lecture.map((t,i)=>{const id='cw'+N+'-t'+(i+1);return '<div class="teach'+(i===0?' story':'')+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+cwIco(t[0])+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+teachP(t[1])+'</div>'}).join('');
+ h+=cwSecH(n,'card')+'<div class="box"><p><b>이 주 카드 '+cards.length+'장</b> <span class="mut">· 본 카드 '+sn+' · 익힌 카드 '+kn+' · 복습할 카드 '+due+'</span></p><div class="hbar"><i style="width:'+(cards.length?kn/cards.length*100:0)+'%"></i></div><a class="btn pri" href="#crash-cw-'+n+'">이 주 카드 학습</a></div><div>'+cards.map(crRow).join('')+'</div>';
+ h+=cwSecH(n,'mis')+'<div class="box"><h3 style="margin-top:0">'+esc(w.mission.title)+'</h3><ol>'+w.mission.steps.map(s=>'<li>'+pr(s)+'</li>').join('')+'</ol></div><div class="mem"><div class="mh">🎯 재미 미션</div><p class="mt">'+pr(w.mission.fun)+'</p></div>';
+ h+=cwSecH(n,'exam')+'<p class="mut">TCF에서 자주 틀리는 함정 위주 '+w.exam.length+'문항(듣기 '+w.exam.filter(q=>q.skill==='CO').length+' · 읽기 '+w.exam.filter(q=>q.skill==='CE').length+'). 한 문제씩 고르면 함정 설명과 4단계 풀이가 열립니다.</p>'+cwScore(w)+w.exam.map(qHTML).join('')+'<div class="row"><button class="btn sm" data-cwreset="'+n+'">이 주 시험 다시 풀기</button></div>';
+ h+=cwSecH(n,'out')+'<p class="mut">정해진 답이 없는 과제입니다. 먼저 직접 쓰거나 말해 본 뒤 모범 답안과 점검표로 확인하세요.</p>'+w.tasks.map(cwTask).join('');
+ h+=cwSecH(n,'rev')+'<div class="box"><h3 style="margin-top:0">이번 주 3줄 정리</h3><p class="cwgoal">'+pr(w.review)+'</p></div><div class="row" style="justify-content:space-between;margin:18px 0">'+(pv?'<a class="btn sm" href="#cw-'+p2(n-1)+'">◀ '+(n-1)+'주</a>':'<span></span>')+'<button class="btn '+(d?'on':'pri')+'" data-cwdone="'+n+'">'+(d?'✓ 이번 주 완료됨 (누르면 해제)':'이번 주 완료')+'</button>'+(nx?'<a class="btn sm" href="#cw-'+p2(n+1)+'">'+(n+1)+'주 ▶</a>':'<span></span>')+'</div></div>';
+ return h}
+function cwHome(){const st=cwStart();if(!st)return '';const n=cwCur(),w=CWW[n],k=CWSEC.filter(([s])=>cwD(n,s==='rev'?'done':s)).length;
+ return '<div class="box" id="cwhome"><div class="row" style="justify-content:space-between"><span>⚡ 속성 코스 <b>'+n+'주차</b>'+(w?' — '+esc(w.title):'')+' <span class="mut">('+k+'/6 구간 완료)</span></span><a class="btn sm pri" href="#cw-'+p2(n)+'">이어서 하기</a></div></div>'}
+const hhPos=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',hhPos);
+$('crbody').addEventListener('click',e=>{const b=e.target.closest('[data-cwstart],[data-cwchg],[data-cwsec],[data-cwdone],[data-cwj],[data-cwreset]');if(!b)return;const d=b.dataset;
+ if(d.cwstart!==undefined){const v=$('cwdate').value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return toast('시작일을 골라 주세요');S.crash._cw={start:v};cwE=false;save();renderCrash();toast('시작했습니다. '+cwCur()+'주차부터 가요');return}
+ if(d.cwchg!==undefined){cwE=true;renderCrash();return}
+ if(d.cwsec){const [n,k]=d.cwsec.split(':'),key=cwK(+n,k);if(S.crash[key])delete S.crash[key];else S.crash[key]=Date.now();save();b.classList.toggle('on',!!S.crash[key]);b.textContent=S.crash[key]?'✓ '+day(S.crash[key]):'다 했어요';$('cwnav').innerHTML=cwNav(+n);return}
+ if(d.cwdone){const n=+d.cwdone,on=!cwD(n,'done');if(on){S.crash[cwK(n,'done')]=Date.now();S.crash[cwK(n,'rev')]=Date.now()}else{delete S.crash[cwK(n,'done')];delete S.crash[cwK(n,'rev')]}save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y);toast(on?n+'주 완료! 수고했어요':'완료 표시를 풀었습니다');return}
+ if(d.cwj){const el=document.getElementById(d.cwj);if(el)el.scrollIntoView({block:'start'});return}
+ if(d.cwreset){const w=CWW[+d.cwreset];w.exam.forEach(q=>delete S.ans[q.id]);save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y)}});
 
 /* ---------- 설정 ---------- */
 function applyHide(){document.body.classList.toggle('hide-on',!!S.hide);document.querySelectorAll('.hidebtn').forEach(b=>{b.classList.toggle('on',!!S.hide);b.setAttribute('aria-pressed',!!S.hide);b.textContent=S.hide?'👁 가리기 연습 켬':'👁 가리기 연습'});document.querySelectorAll('.rv').forEach(e=>e.classList.remove('rv'))}
@@ -1223,11 +1288,11 @@ function renderSettings(){const L=P.lessons.length,dn=Object.keys(S.done).length
  '<div class="box sg"><h3>공부 시간</h3><div class="row"><label>평일 하루 '+pi('swd')+' 시간</label><label>주말 합계 '+pi('swe')+' 시간</label><button class="btn sm" data-pace="1">예정일 다시 계산</button></div><p class="mut">'+paceMsg()+' · <a href="#plan">로드맵에서 자세히</a></p></div>'+
  '<div class="box sg"><h3>내 진도</h3><ul><li>완료 레슨 <b>'+dn+' / '+L+'</b></li><li>푼 문제 <b>'+ids.length+'개</b> · 정답률 <b>'+(ids.length?Math.round(ok/ids.length*100)+'%':'—')+'</b></li><li>속성 코스 익힌 카드 <b>'+(CRX?CRX.cards.filter(crKnown).length+' / '+CRX.cards.length:'—')+'</b></li><li>즐겨찾기 <b>'+Object.keys(S.fav).length+'</b> · 오답(미해결) <b>'+unres().length+'</b> · 나중에 <b>'+Object.keys(S.later).length+'</b></li></ul><div class="row"><button class="btn" data-exp="1">기록 파일로 내보내기</button><button class="btn" data-imp="1">기록 가져오기</button><span class="mut cm"></span></div></div>'+
  syncCard()+
- '<div class="box warn sg"><h3>초기화</h3><p>되돌릴 수 없습니다. 먼저 위의 ‘기록 파일로 내보내기’로 백업해 두세요.</p><div class="row"><button class="btn" data-rs="ans">답안만 지우기</button><button class="btn" data-rs="prog">진도만 지우기</button><button class="btn" data-rs="crash">속성 코스 기록 지우기</button><button class="btn" data-rs="all">전부 초기화</button></div><ul class="mut"><li>답안만: 푼 문제의 답과 오답노트를 지웁니다.</li><li>진도만: 완료한 레슨, ‘다 했어요’ 표시, 학습 위치를 지웁니다.</li><li>속성 코스: 카드 학습 기록·계획·연속 일수만 지웁니다 (다른 기록은 그대로).</li><li>전부: 즐겨찾기·나중에·복습 기록·설정까지 모두 지우고 처음 상태로 돌아갑니다.</li></ul></div>';syPaint()}
+ '<div class="box warn sg"><h3>초기화</h3><p>되돌릴 수 없습니다. 먼저 위의 ‘기록 파일로 내보내기’로 백업해 두세요.</p><div class="row"><button class="btn" data-rs="ans">답안만 지우기</button><button class="btn" data-rs="prog">진도만 지우기</button><button class="btn" data-rs="crash">속성 코스 기록 지우기</button><button class="btn" data-rs="all">전부 초기화</button></div><ul class="mut"><li>답안만: 푼 문제의 답과 오답노트를 지웁니다.</li><li>진도만: 완료한 레슨, ‘다 했어요’ 표시, 학습 위치를 지웁니다.</li><li>속성 코스: 카드 학습 기록·계획·연속 일수와 6개월 코스(시작일·주차 진도·그 주 시험 답)만 지웁니다 (다른 기록은 그대로).</li><li>전부: 즐겨찾기·나중에·복습 기록·설정까지 모두 지우고 처음 상태로 돌아갑니다.</li></ul></div>';syPaint()}
 function resetData(k){
  const syn=SY?'\n(동기화가 켜져 있어 다른 기기에서도 지워집니다)':'';
  if(k==='ans'){if(!confirm('푼 문제의 답과 오답노트를 모두 지웁니다.'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.ans={};S.wrong={};S.wmig=1;toast('답안을 지웠습니다')}
- else if(k==='crash'){if(!confirm('속성 코스의 카드 학습 기록과 계획을 모두 지웁니다. (레슨 진도·즐겨찾기는 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.crash={};toast('속성 코스 기록을 지웠습니다')}
+ else if(k==='crash'){if(!confirm('속성 코스의 카드 학습 기록·계획과 6개월 코스(시작일·주차 진도·시험 답)를 모두 지웁니다. (레슨 진도·즐겨찾기는 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.crash={};for(const m of ['ans','wrong','draft'])for(const k of Object.keys(S[m]||{}))if(/^cw\d{2}-/.test(k))delete S[m][k];toast('속성 코스 기록을 지웠습니다')}
  else if(k==='prog'){if(!confirm('완료한 레슨, ‘다 했어요’ 표시, 학습 위치를 지웁니다. (즐겨찾기·답안은 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.done={};S.blk={};S.scroll={};delete S.study;toast('진도를 지웠습니다')}
  else{if(!confirm('즐겨찾기·나중에·복습·답안·진도·설정까지 이 브라우저의 모든 기록을 지우고 처음 상태로 돌립니다.\n되돌릴 수 없습니다. 계속할까요?'))return;
   if(SY){if(confirm('기기 간 동기화가 켜져 있습니다.\n\n[확인] 다른 기기와 클라우드 기록까지 모두 지웁니다.\n[취소] 이 기기만 지우고 동기화 연결을 끊습니다 (클라우드 기록은 남음).')){cloudReset(false).then(()=>{dead=1;location.reload()});return}SY=null;sySave()}
@@ -1238,13 +1303,14 @@ function resetData(k){
 const fkPos=()=>{const h=$('pl').offsetHeight+'px',r=document.documentElement.style;r.setProperty('--pb',h);r.setProperty('--fk-b',h)};fkPos();if(window.ResizeObserver)new ResizeObserver(fkPos).observe($('pl'));addEventListener('resize',fkPos);
 Promise.all([fetch('plan.json').then(r=>r.json()),fetch('audio.json').then(r=>r.json()),fetch('pron.json').then(r=>r.json()).catch(()=>({})),fetch('glossary.json').then(r=>r.json()).catch(()=>[]),fetch('guide.json').then(r=>r.json()).catch(()=>null),fetch('crash.json').then(r=>r.json()).catch(()=>null)]).then(async([p,a,pj,gl,gd,cr])=>{CRX=cr;if(cr)cr.cards.forEach(c=>CRI[c.id]=c);P=p;A=a;PR=pj;GL=gl;GD=gd;DATES=planDates()||[];$('lcount').textContent=P.lessons.length;prBtn();applySettings();buildToc();
  if(RATES.includes(S.rate)){rate=S.rate;$('rate').textContent=rate.toFixed(1)+'x'}
- paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await seedWrong();await route();window.dispatchEvent(new Event('tcf-ready'));if(SY)syncNow()})
+ paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await seedWrong();loadCW().then(()=>{if(view==='today')renderToday();if(view==='crash')renderCrash()});await route();window.dispatchEvent(new Event('tcf-ready'));if(SY)syncNow()})
  .catch(()=>{$('nfr').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 if(window.claude&&claude.use){claude.use('downloads').then(ns=>{DL=ns;dlVis()});claude.use('sample').then(ns=>{SAMPLE=ns;aiVis()})}
 else{DL={save:async({filename,data,url})=>{const u=url||URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();if(!url)setTimeout(()=>URL.revokeObjectURL(u),60000)}};dlVis()}
-window.TCF={get fk(){return fkj},set fk(v){fkj=v},get rp(){return RP},prime:()=>{renderExam();renderPlan();renderMemory();renderGuide()},get view(){return view},get lesson(){return curLesson},get P(){return P},get GL(){return GL},get GD(){return GD},get CR(){return CRX},DAYS,loadAll,route,setCur:i=>{cur=i;paintNow();mark()},CL:()=>CL};
+window.TCF={get fk(){return fkj},set fk(v){fkj=v},get rp(){return RP},prime:()=>{renderExam();renderPlan();renderMemory();renderGuide()},get view(){return view},get lesson(){return curLesson},get P(){return P},get GL(){return GL},get GD(){return GD},get CR(){return CRX},get CW(){return CWL},DAYS,loadAll,route,setCur:i=>{cur=i;paintNow();mark()},CL:()=>CL};
 }
 </script>
+
 
 
 
@@ -1615,6 +1681,12 @@ window.TCF={get fk(){return fkj},set fk(v){fkj=v},get rp(){return RP},prime:()=>
       });
       /* 속성 코스 카드: 카드마다 한 건 → #K#### (카드 시트) */
       ((T.CR && T.CR.cards) || []).forEach(function(c){ out.push({ label: '속성 코스 · ' + c.id + ' · ' + c.front, text: [c.id, c.front, c.fr, c.ko, c.why, (c.hook || []).join(' '), (c.hook ? '기억 고리' : '')].join(' '), go: go(c.id) }); });
+      /* 6개월 속성 코스: 주차마다 제목·강의 블록·시험·말하기/쓰기·미션 → #cw-NN (주차 페이지) */
+      (T.CW || []).forEach(function(w){ var id = 'cw-' + String(w.week).padStart(2, '0'), lb = '속성 코스 ' + w.week + '주 · ';
+        out.push({ label: lb + w.title, text: [w.title, w.goal, w.level, w.review, w.mission.title, w.mission.steps.join(' '), w.mission.fun].join(' '), go: go(id) });
+        w.lecture.forEach(function(t){ out.push({ label: lb + '강의 · ' + t[0], text: t[0] + ' ' + t[1] + (t[1].indexOf('🧠') >= 0 ? ' 기억 고리' : ''), go: go(id) }); });
+        w.exam.forEach(function(q){ out.push({ label: lb + '시험 ' + q.id + ' · ' + q.skill + (q.sub ? ' · ' + q.sub : ''), text: [q.sub, q.trap, q.q, q.qko, q.text, q.why, (q.steps || []).join(' '), q.hook || '', (q.hook ? '기억 고리' : ''), (q.audio || []).map(function(a){ return a[1]; }).join(' ')].join(' '), go: go(q.id) }); });
+        w.tasks.forEach(function(t){ out.push({ label: lb + (t.skill === 'EO' ? '말하기 ' : '쓰기 ') + t.task, text: [t.prompt, t.model, t.modelko, (t.rubric || []).join(' '), t.hook || ''].join(' '), go: go(t.id) }); }); });
       (T.GL || []).forEach(function(g){ out.push({ label: '용어집 · ' + g.term + ' · ' + g.cat, text: [g.term, g.fr, g.ko, g.ex, g.mem || '', g.mem ? '기억 고리' : ''].join(' '), go: go('g-' + g.id) }); });
       /* 사용 설명서: 문단(단계·팁·질문)마다 한 건 → 그 섹션(#guide-<id>)으로 이동 */
       ((T.GD && T.GD.sections) || []).forEach(function(s){ var go1 = go('guide-' + s.id), lb = '사용 설명서 · ' + s.title;
