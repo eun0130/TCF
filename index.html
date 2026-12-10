@@ -608,9 +608,9 @@ function rb(inner,k){const r=PR[k];return r?'<span class="rb"><span class="rt" d
 const WA=new Audio(),WB={};
 let WI=null;const WBN={};
 async function wblob(x){const sl=b=>b.slice(x[1],x[1]+x[2],'audio/mpeg');if(WBN[x[0]])return sl(WBN[x[0]]);
- const r=await fetch('a/w/'+x[0]+'.mp3',{headers:{Range:'bytes='+x[1]+'-'+(x[1]+x[2]-1)}});if(r.status===206)return new Blob([await r.blob()],{type:'audio/mpeg'});if(!r.ok)throw 0;const b=await r.blob();WBN[x[0]]=b;return sl(b)}
+ const r=await fetchA('w/'+x[0]+'.mp3',{headers:{Range:'bytes='+x[1]+'-'+(x[1]+x[2]-1)}});if(r.status===206)return new Blob([await r.blob()],{type:'audio/mpeg'});if(!r.ok)throw 0;const b=await r.blob();WBN[x[0]]=b;return sl(b)}
 async function sayWord(w){let u=WB[w];if(!u){try{WA.src=SIL;WA.play().catch(()=>{})}catch(e){}}
- try{if(!u){if(!WI)WI=await fetch('a/w/index.json').then(r=>{if(!r.ok)throw 0;return r.json()});const x=WI[w];if(!x){WA.pause();toast('이 단어 음성은 아직 없습니다');return}u=WB[w]=URL.createObjectURL(await wblob(x))}
+ try{if(!u){if(!WI)WI=await fetchA('w/index.json').then(r=>r.json());const x=WI[w];if(!x){WA.pause();toast('이 단어 음성은 아직 없습니다');return}u=WB[w]=URL.createObjectURL(await wblob(x))}
   WA.pause();WA.src=u;WA.currentTime=0;await WA.play()}catch(e){toast('음성을 불러오지 못했습니다. 다시 눌러 주세요')}}
 document.addEventListener('click',e=>{if(!S.hide)return;const t=e.target.closest('.item .head,.item .ex .fr,.item .ex .kp');if(!t)return;const c=t.closest('.ex,.ihd');if(c&&!c.classList.contains('rv')){e.preventDefault();e.stopImmediatePropagation();c.classList.add('rv')}},true);
 document.addEventListener('click',e=>{const t=e.target.closest('.rt[data-say],[data-sayw]');if(!t||t.closest('[data-k]'))return;e.preventDefault();e.stopPropagation();sayWord(t.dataset.say||t.dataset.sayw)},true);
@@ -670,7 +670,7 @@ async function renderLesson(n){const l=P.lessons[n-1];if(!l)return;curLesson=n;c
   if(!D){h+='<div class="box"><p><b>이 레슨의 자료는 아직 준비 중입니다.</b> 자료는 한 달 묶음씩 추가됩니다. 그동안 이번 달 선생님 설명과 일정을 보세요.</p><p><a href="#month-'+l.m+'">Month '+l.m+' 선생님 설명 →</a></p></div>'+teacherBox(mo)+navRow(l);$('lesson').innerHTML=h;afterRender();return}
   await Promise.all([1,3,5,10,20].map(o=>{const L=lessonOfDay(l.d-o);return L?loadDay(L.d).catch(()=>null):null}));
   CL=[];D.items.forEach(it=>CL.push(...itemClips(it.id)));(D.exam||[]).forEach(q=>{if(q.audio)CL.push(q.id)});
-  h+='<div class="row"><button class="btn pri" data-playall="1">▶ 레슨 전체 듣기 ('+clock(A['all-d'+p3(l.d)])+')</button><button class="btn dl" id="dl-all" hidden>⬇ 전체 mp3</button><button class="btn dl" id="dl-zip" hidden>⬇ 문장별 mp3 zip</button></div><p class="mut" id="dlmsg">음성은 프랑스어 합성 음성(TTS)입니다. 실제 원어민 음원 듣기는 주말 A 레슨에서 따로 합니다.</p>';
+  h+='<div class="row"><button class="btn pri" data-playall="1">▶ 레슨 전체 듣기 ('+clock(listDur(CL))+')</button><button class="btn dl" id="dl-all" hidden>⬇ 전체 mp3</button><button class="btn dl" id="dl-zip" hidden>⬇ 문장별 mp3 zip</button></div><p class="mut" id="dlmsg">음성은 프랑스어 합성 음성(TTS)입니다. 실제 원어민 음원 듣기는 주말 A 레슨에서 따로 합니다.</p>';
   h+='<div class="box"><div class="row" style="justify-content:space-between"><b>레슨 목차 · 약 2시간</b><button class="btn sm" data-unread="'+l.n+'">안 한 블록으로</button></div><nav class="toc">'+BLOCKS.map(b=>{const k=l.n+'-'+b[0];return '<a href="#'+b[0]+'" data-jump="'+b[0]+'"><span class="ck">'+(S.blk[k]?'✓':'○')+'</span><span>'+b[1]+' · '+b[2]+'분</span><span class="dt">'+(S.blk[k]?day(S.blk[k]):'')+'</span></a>'}).join('')+'</nav></div>';
   h+=blk(l,...BLOCKS[0].slice(0,1),BLOCKS[0][1],15)+'<p>앞 레슨 항목을 한국어 뜻만 보고 프랑스어로 말해 봅니다(1·3·5·10·20레슨 전). 막히면 눌러서 예문을 다시 듣고, 기억났으면 <b>복습했어요</b>를 누르세요.</p>'+chipLinks(dueItemsFor(l));
   h+=blk(l,'b-teach','② 선생님 설명',20)+(D.teach||[]).map((t,i)=>{const id='d'+p3(l.d)+'-t'+(i+1);const tc=/^개념 한눈에/.test(t[0])?[' tc-con','💡 ']:/^오늘의 암기 전략/.test(t[0])?[' tc-mem','🧠 ']:['',''];return '<div class="teach'+tc[0]+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+tc[1]+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+(k=>k>0?'<p>'+pr(t[1].slice(0,k).trim())+'</p>'+mmini(t[1].slice(k+3).trim()):'<p>'+pr(t[1])+'</p>')(t[1].lastIndexOf('🧠 '))+'</div>'}).join('');
@@ -851,7 +851,16 @@ function silence(){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 const SIL=silence();
-function blob(id){if(cache.has(id))return cache.get(id);const p=fetch('a/'+id+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.blob()});p.catch(()=>cache.delete(id));cache.set(id,p);if(cache.size>60){const k=cache.keys().next().value;cache.delete(k)}return p}
+/* 음성 위치: 6개월 단위 저장소(eun0130/TCF-aK, audio.json "_s"). 없으면 본 사이트 a/ (이전 위치) */
+let IDX=null;
+function dayOfClip(n){let m=n.match(/^d(\d{3})-/);if(m)return+m[1];m=n.match(/^([VICP])(\d+)/);if(!m||!P)return 0;
+ if(!IDX){IDX=[];P.lessons.forEach(L=>{if(L.kind==='day')(L.r||[]).forEach(r=>{if(r)IDX.push([r[0][0],+r[0].slice(1),+r[1].slice(1),L.d])})})}
+ const k=+m[2],x=IDX.find(x=>x[0]===m[1]&&k>=x[1]&&k<=x[2]);return x?x[3]:0}
+function audioURL(n){const s=A._s;if(!s)return 'a/'+n;let k=0;if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d);if(!L)return 'a/'+n;k=Math.min(s.b.length-1,Math.floor((L.m-1)/s.n))}return s.b[k]+n}
+async function fetchA(n,o){const u=audioURL(n),ok=r=>r&&(r.ok||r.status===206);let r=null;try{r=await fetch(u,o)}catch(e){}
+ if(!ok(r)&&u!=='a/'+n)try{r=await fetch('a/'+n,o)}catch(e){}if(!ok(r))throw new Error(r?r.status:'net');return r}
+const listDur=l=>l.reduce((t,c)=>t+(A[c]||0),0)+((A._s&&A._s.g)||0)*l.length;
+function blob(id){if(cache.has(id))return cache.get(id);const p=fetchA(id+'.mp3').then(r=>r.blob());p.catch(()=>cache.delete(id));cache.set(id,p);if(cache.size>60){const k=cache.keys().next().value;cache.delete(k)}return p}
 function findEx(cid){for(const d of P.ready){const D=DAYS[d];if(!D)continue;for(const it of D.items){const e=it.ex.find(x=>x.cid===cid);if(e)return{it,e}}const q=(D.exam||[]).find(x=>x.id===cid);if(q)return{q}}return null}
 function textOf(cid){const x=findEx(cid);if(x&&x.e)return{fr:x.e.fr,ko:x.e.ko,kp:x.e.kp,en:x.e.en,note:x.e.note};
  if(x&&x.q)return{fr:x.q.audio.map(a=>a[1]).join(' / '),ko:'TCF 스타일 듣기 문제 — 먼저 풀고 스크립트를 보세요',kp:'',en:'',note:''};
@@ -901,6 +910,17 @@ const FB=!(window.claude&&claude.use),OKM=()=>FB?'다운로드를 시작했습�
 async function saveFile(name,data,url){try{await DL.save(FB&&url?{filename:name,url}:{filename:name,data});dmsg(OKM()+name)}catch(e){const c=e&&e.code;
  dmsg(c==='declined'?'저장을 취소했습니다.':c==='rate_limited'?'잠시 뒤 다시 눌러 주세요.':c==='host_unavailable'?'이 앱에서는 저장할 수 없습니다. 브라우저나 컴퓨터에서 열어 주세요.':c==='extension_not_enabled'?'이 화면에서는 mp3 저장이 꺼져 있습니다. zip 받기를 써 주세요.':'저장하지 못했습니다 ('+(c||'오류')+').')}}
 let busy=false;
+/* 레슨 전체 mp3: 클립 + 쉼(gap.mp3)의 MP3 프레임을 이어 붙인다 (모두 24 kHz 모노 같은 형식). ID3·Xing/Info 머리는 뺀다 */
+function frameLen(u,i){const v=(u[i+1]>>3)&3,ly=(u[i+1]>>1)&3,bi=u[i+2]>>4,si=(u[i+2]>>2)&3;if(v===1||ly!==1||!bi||bi===15||si===3)return 0;
+ const v1=v===3,br=(v1?[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320]:[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160])[bi]*1000,sr=[[11025,12000,8000],0,[22050,24000,16000],[44100,48000,32000]][v][si];
+ return Math.floor((v1?144:72)*br/sr)+((u[i+2]>>1)&1)}
+function mp3Frames(u){let s=0,e=u.length;while(e-s>10&&u[s]===73&&u[s+1]===68&&u[s+2]===51)s+=10+((u[s+6]&127)<<21|(u[s+7]&127)<<14|(u[s+8]&127)<<7|(u[s+9]&127))+(u[s+5]&16?10:0);
+ if(e-s>=128&&u[e-128]===84&&u[e-127]===65&&u[e-126]===71)e-=128;while(s<e-4&&!(u[s]===255&&(u[s+1]&224)===224&&frameLen(u,s)))s++;
+ const f=frameLen(u,s);if(f&&s+f<=e&&/Xing|Info/.test(String.fromCharCode(...u.subarray(s+4,s+44))))s+=f;return u.subarray(s,e)}
+async function dayMp3(list,name){if(busy)return;if(!list.length){dmsg('이 묶음에 받을 음성이 없습니다.');return}busy=true;
+ try{const ab=async r=>new Uint8Array(await r.arrayBuffer()),gap=mp3Frames(await ab(await fetchA('gap.mp3'))),parts=[];
+  for(let i=0;i<list.length;i++){const t='레슨 전체 mp3 만드는 중 '+(i+1)+' / '+list.length;dmsg(t);if(i%10===0)toast(t);parts.push(mp3Frames(await ab(await blob(list[i]))),gap)}
+  toast('저장하는 중…');await saveFile(name,new Blob(parts,{type:'audio/mpeg'}))}catch(e){dmsg('전체 파일을 받지 못했습니다. 다시 눌러 주세요.')}busy=false}
 async function zipOf(list,name){if(busy)return;if(!list.length){dmsg('이 묶음에 받을 음성이 없습니다.');return}busy=true;const files=[];try{for(let i=0;i<list.length;i++){dmsg('모으는 중 '+(i+1)+' / '+list.length);files.push({name:fname(list[i]),data:new Uint8Array(await (await blob(list[i])).arrayBuffer())})}
  dmsg('묶는 중…');await saveFile(name,zip(files))}catch(e){dmsg('파일을 받지 못했습니다. 다시 눌러 주세요.')}busy=false}
 
@@ -932,9 +952,9 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.copy){const u=BASE+'#'+d.copy;navigator.clipboard.writeText(u).then(()=>toast('링크 복사: #'+d.copy),()=>toast(u));return}
  if(d.play){playOne(d.play);return}if(d.playitem){playItem(d.playitem);return}
  if(d.playall){stopAt=null;go(0,true);return}
- if(d.dl){if(FB)saveFile(fname(d.dl),null,'a/'+d.dl+'.mp3');else blob(d.dl).then(b=>saveFile(fname(d.dl),b)).catch(()=>dmsg('받지 못했습니다.'));return}
+ if(d.dl){blob(d.dl).then(b=>saveFile(fname(d.dl),b)).catch(()=>dmsg('받지 못했습니다.'));return}
  if(d.zipitem){zipOf(itemClips(d.zipitem),d.zipitem+'.zip');return}
- if(t.id==='dl-all'){const L=P.lessons[curLesson-1];const nm='TCF 프랑스어 레슨 '+L.n+' 전체.mp3',u='a/all-d'+p3(L.d)+'.mp3';if(FB)saveFile(nm,null,u);else fetch(u).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>saveFile(nm,b)).catch(()=>dmsg('전체 파일을 받지 못했습니다.'));return}
+ if(t.id==='dl-all'){const L=P.lessons[curLesson-1];dayMp3(CL.slice(),'TCF 프랑스어 레슨 '+L.n+' 전체.mp3');return}
  if(t.id==='dl-zip'){zipOf(CL.slice(),'TCF 프랑스어 레슨 '+curLesson+' 문장별 mp3.zip');return}
  if(d.fav){S.fav[d.fav]=!S.fav[d.fav];if(!S.fav[d.fav])delete S.fav[d.fav];save();document.querySelectorAll('[data-fav="'+d.fav+'"]').forEach(b=>{b.classList.toggle('on',!!S.fav[d.fav]);b.textContent=S.fav[d.fav]?'★':'☆'});if(view==='words')renderWords();if(view==='favs')renderFavs();return}
  if(d.lex){lexPop(d.lex,null);return}
