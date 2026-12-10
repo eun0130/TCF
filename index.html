@@ -851,12 +851,12 @@ function silence(){const n=800,b=new Uint8Array(44+n),v=new DataView(b.buffer),w
  w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,8000,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);b.fill(128,44);
  return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
 const SIL=silence();
-/* 음성 위치: 6개월 단위 저장소(eun0130/TCF-aK, audio.json "_s"). 없으면 본 사이트 a/ (이전 위치) */
+/* 음성 위치: 월 범위별 저장소(audio.json "_s".shards 표). 없으면 본 사이트 a/ (이전 위치) */
 let IDX=null;
 function dayOfClip(n){let m=n.match(/^d(\d{3})-/);if(m)return+m[1];m=n.match(/^([VICP])(\d+)/);if(!m||!P)return 0;
  if(!IDX){IDX=[];P.lessons.forEach(L=>{if(L.kind==='day')(L.r||[]).forEach(r=>{if(r)IDX.push([r[0][0],+r[0].slice(1),+r[1].slice(1),L.d])})})}
  const k=+m[2],x=IDX.find(x=>x[0]===m[1]&&k>=x[1]&&k<=x[2]);return x?x[3]:0}
-function audioURL(n){const s=A._s;if(!s)return 'a/'+n;let k=0;if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d);if(!L)return 'a/'+n;k=Math.min(s.b.length-1,Math.floor((L.m-1)/s.n))}return s.b[k]+n}
+function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
 async function fetchA(n,o){const u=audioURL(n),ok=r=>r&&(r.ok||r.status===206);let r=null;try{r=await fetch(u,o)}catch(e){}
  if(!ok(r)&&u!=='a/'+n)try{r=await fetch('a/'+n,o)}catch(e){}if(!ok(r))throw new Error(r?r.status:'net');return r}
 const listDur=l=>l.reduce((t,c)=>t+(A[c]||0),0)+((A._s&&A._s.g)||0)*l.length;
