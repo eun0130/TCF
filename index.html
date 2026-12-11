@@ -219,7 +219,7 @@ html.sb #side{transform:none;visibility:visible}
 .cwnav{position:sticky;top:var(--hh,56px);z-index:15;display:flex;gap:6px;overflow-x:auto;background:var(--bg);padding:6px 0;border-bottom:1px solid var(--line);margin:8px 0}
 .cwnav button{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;min-height:38px;font:600 calc(13px*var(--fs)) var(--ko);color:var(--ink);white-space:nowrap}
 .cws{scroll-margin-top:calc(var(--hh,56px) + 56px)}.cw .q,.cw .teach{scroll-margin-top:calc(var(--hh,56px) + 56px)}
-.cw .teach p,.cwgoal,.cw .mem .mt{white-space:pre-line}.cwh{margin:6px 0 4px}.cwscore{background:var(--blue-s);border-radius:8px;padding:8px 12px}
+.cw .teach p,.cwgoal,.cw .mem .mt{white-space:pre-line}.cwh{margin:6px 0 4px}.cwscore{background:var(--blue-s);border-radius:8px;padding:8px 12px}.extm{position:sticky;top:calc(var(--hh,56px) + 52px);z-index:14;background:var(--gold-s,var(--blue-s));border-radius:8px;padding:8px 12px;font-weight:700}.cwt small{font:600 calc(12px*var(--fs)) var(--ko);color:var(--mut,var(--ink))}.exp{margin:10px 0 2px}.exres a{display:inline-block;margin:2px 6px 2px 0}
 details.stp{margin:6px 0}details.stp>summary{cursor:pointer;font-weight:700;color:var(--blue);min-height:36px;display:flex;align-items:center}details.stp p{margin:4px 0}
 </style>
 </head>
@@ -235,6 +235,7 @@ details.stp{margin:6px 0}details.stp>summary{cursor:pointer;font-weight:700;colo
  <a class="m" href="#log" data-v="log">진도<span class="nb" id="nb-log"></span></a>
  <details id="toc" open><summary>목차</summary><div id="toctree"></div><a class="m" href="#lessons" data-v="lessons">전체 일정 보기</a></details>
  <a class="m" href="#crash" data-v="crash">⚡ 속성 코스<span class="nb" id="nb-crash"></span></a>
+ <a class="m" href="#ex" data-v="crash" data-ex="1">🎯 시험 특강<span class="nb" id="nb-ex"></span></a>
  <hr>
  <a class="m" href="#words" data-v="words">단어장</a>
  <a class="m" href="#exam" data-v="exam">시험 가이드</a>
@@ -439,7 +440,7 @@ details.stp{margin:6px 0}details.stp>summary{cursor:pointer;font-weight:700;colo
 </section>
 
 <section class="view" id="v-crash" hidden>
- <h1>⚡ 속성 코스</h1><div id="crbody"></div>
+ <h1 id="crh">⚡ 속성 코스</h1><div id="crbody"></div>
 </section>
 
 <section class="view" id="v-settings" hidden>
@@ -625,7 +626,7 @@ function rangeTxt(r){return r?r[0]===r[1]?r[0]:r[0]+'–'+r[1]:'없음'}
 function dayForId(id){const j='VICP'.indexOf(id[0]);if(j<0)return null;const num=+id.slice(1);
  for(const l of P.lessons){if(l.kind!=='day'||!l.r[j])continue;const a=+l.r[j][0].slice(1),b=+l.r[j][1].slice(1);if(num>=a&&num<=b)return l}return null}
 async function loadDay(d){if(DAYS[d])return DAYS[d];if(!P.ready.includes(d))return null;const r=await fetch('days/d'+p3(d)+'.json');if(!r.ok)throw 0;DAYS[d]=await r.json();return DAYS[d]}
-async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)).concat([loadCW()]))}
+async function loadAll(){await Promise.all(P.ready.map(d=>loadDay(d).catch(()=>null)).concat([loadCW(),loadEX()]))}
 function allItems(){const o=[];P.ready.forEach(d=>{if(DAYS[d])DAYS[d].items.forEach(it=>o.push(Object.assign(it,{_d:d})))});return o}
 function lexAll(){const o={};P.ready.forEach(d=>{if(DAYS[d])Object.assign(o,DAYS[d].lex)});return o}
 function itemClips(id){const it=itemById(id);if(!it)return[];const o=[];if(A[id+'-h'])o.push(id+'-h');(it.conj?it.conj.rows:[]).forEach((r,k)=>o.push(id+'-c'+(k+1)));it.ex.forEach(e=>o.push(e.cid));return o}
@@ -676,11 +677,11 @@ function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=
  h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-rev="'+it.id+'">복습했어요</button><button class="btn sm" data-ind="'+it.id+'">도움 없이 써 봤어요</button></div>';
  return h+'</div></article>'}
 function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-cid="'+(q.audio?q.id:'')+'"><div class="row" style="justify-content:space-between"><span class="qt">TCF 스타일 연습 문제 · '+QT[q.type]+' · '+esc(q.level||'')+(q.sub?' · <b>'+esc(q.sub)+'</b>':'')+'</span>'+link(q.id)+'</div>';
- if(q.type==='CO'||q.type==='CE'){
+ if(q.type==='CO'||q.type==='CE'||q.opts){
   if(q.audio)h+='<div class="row"><button class="btn sm" data-play="'+q.id+'">▶ 듣기 ('+clock(A[q.id])+')</button><span class="mut">시험처럼 한 번만 듣고 고른 뒤, 풀이에서 스크립트를 확인하세요.</span></div>';
   if(q.text)h+='<div class="supp">'+words(q.text)+'</div>';
   h+='<p class="qq">'+words(q.q)+'</p><p class="mut">'+esc(q.qko||'')+'</p>'+q.opts.map((o,k)=>'<button class="opt'+(a!==undefined?(k===q.ans?' ok':k===a?' no':''):'')+'" data-q="'+q.id+'" data-k="'+k+'">'+'ABCD'[k]+'. '+pr(o)+'</button>').join('');
-  h+='<div class="fb" '+(a===undefined?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+(q.steps?'':pr(q.why))+'</p>'+(q.trap?'<p class="trap"><b>자주 틀리는 이유</b> '+pr(q.trap)+'</p>':'')+(q.steps?'<details class="stp"><summary>풀이 보기 — 4단계와 해설</summary>'+q.steps.map(x=>'<p>'+pr(x)+'</p>').join('')+'<p>'+pr(q.why)+'</p></details>':'')+mmini(q.hook,'기억 고리')+(q.tip?'<p class="mut">전략: '+pr(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
+  h+='<div class="fb" '+(a===undefined&&!q._open?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+(q.steps?'':pr(q.why))+'</p>'+(q.trap?'<p class="trap"><b>자주 틀리는 이유</b> '+pr(q.trap)+'</p>':'')+(q.steps?'<details class="stp"'+(q._open?' open':'')+'><summary>풀이 보기 — 4단계와 해설</summary>'+q.steps.map(x=>'<p>'+pr(x)+'</p>').join('')+'<p>'+pr(q.why)+'</p></details>':'')+mmini(q.hook,'기억 고리')+(q.tip?'<p class="mut">전략: '+pr(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
  else{const key=q.id;h+='<p>'+esc(q.prompt)+'</p>'+mmini(q.hook,'답변 뼈대')+'<textarea data-draft="'+key+'" placeholder="먼저 직접 '+(q.type==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[key]||'')+'</textarea>'+
   '<div class="row"><button class="btn sm ai-b" data-hint="'+key+'" hidden>힌트 먼저 받기</button><button class="btn sm ai-b" data-fix="'+key+'" hidden>설명과 교정 보기</button><button class="btn sm noai" data-g="d" data-gt="'+key+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+key+'">Google 문법 검색</button></div><div class="ai" id="ai-'+key+'"></div>'+
   '<details class="box"><summary>쓴 뒤에 보기: 모범 답안과 점검표</summary><p class="fr-in">'+words(q.model||'')+'</p>'+(q.rubric?'<ul>'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+(q.type==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 녹음해서 모범 답안 음성과 비교하세요.</p>':'')+'</details>'}
@@ -762,7 +763,7 @@ function renderToday(){renderHint();const {f,diff}=paceInfo(),mo=monthOf(f.m),pv
  $('nowcard').innerHTML='<div class="hero"><div class="k">지금 할 레슨 · '+f.n+' / '+P.lessons.length+' · Month '+f.m+' '+esc(mo.cefr)+'</div><div class="t">'+esc(f.topic)+'</div>'+
   (pv&&pv.teaser?'<p class="tease">지난 회 예고: '+esc(pv.teaser)+'</p>':'<p class="tease">'+esc(P.story_premise)+'</p>')+
   '<p><span class="pace '+(diff>=0?'ok':'late')+'">'+(diff>0?diff+'레슨 앞섬':diff===0?'예정대로':(-diff)+'레슨 밀림')+'</span> <span class="mut">예정일 '+(DATES[f.n-1]||'—')+'</span></p><div class="row"><a class="btn pri" href="#l'+p3(f.n)+'">레슨 '+f.n+' 시작</a><a class="btn sm" href="#month-'+f.m+'">이번 달 설명</a></div></div>'+memCard(f);
- const st=S.study;$('resume').innerHTML=cwHome()+(st&&st.n?'<div class="box"><div class="row" style="justify-content:space-between"><span>📍 마지막 학습 위치: <b>레슨 '+st.n+'</b>'+(st.cid?' · '+esc(st.cid):'')+' <span class="mut">('+day(st.t)+')</span></span><button class="btn sm pri" data-home="1">이어서 공부</button></div></div>':'');
+ const st=S.study;$('resume').innerHTML=cwHome()+exHome()+(st&&st.n?'<div class="box"><div class="row" style="justify-content:space-between"><span>📍 마지막 학습 위치: <b>레슨 '+st.n+'</b>'+(st.cid?' · '+esc(st.cid):'')+' <span class="mut">('+day(st.t)+')</span></span><button class="btn sm pri" data-home="1">이어서 공부</button></div></div>':'');
  const its=allItems(),due=its.filter(i=>isDue(i.id)),wait=its.filter(i=>(S.rev[i.id]||[]).length&&!isDue(i.id));
  $('due').innerHTML=due.length?'<div class="vl">'+due.map(it=>'<a class="vr" href="#'+it.id+'"><span class="i">'+it.id+'</span><span class="h">'+esc(it.head)+'</span><span class="g">복습 '+((S.rev[it.id]||[]).length+1)+'회차</span><span class="s"></span></a>').join('')+'</div>':'<p class="mut">오늘 복습할 항목이 없습니다.'+(wait.length?' 다음: '+wait.slice(0,4).map(i=>i.id+' '+day(nextDue(i.id))).join(', '):' 레슨의 ‘복습했어요’를 누르면 일정이 잡힙니다.')+'</p>';
  const fi=its.filter(i=>S.fav[i.id]),fe=[];its.forEach(it=>it.ex.forEach(e=>{if(S.fav[e.cid])fe.push(e)}));
@@ -833,9 +834,10 @@ const nf=t=>'<div class="box"><p><b>'+t+'</b></p><p><a class="btn" href="#lesson
 function route(){RP=(async()=>{routing=true;try{await route0()}finally{setTimeout(()=>routing=false,400)}})();return RP}
 async function route0(){const h=hnow()||'today';if(!/^([VICP]\d{4,5}|K\d{4})$/.test(h))$('sheet').hidden=true;
  if(view)S.scroll[view]=window.pageYOffset;
- let m,v,target=null,tid=null;
+ let m,v,target=null,tid=null;exN=0;exL=false;
  if(VIEWS.includes(h))v=h;
  else if(m=h.match(/^crash(?:-(A|B1|B2|C|plan|cw)(?:-(\d+))?)?$/)){await loadCW();v='crash';crOpen(h,m[1]||'',+m[2]||0)}
+ else if(h==='ex'||(m=h.match(/^(?:ex-?(\d{2})|u(\d{2})-([A-Za-z]\d+))$/))){await loadEX();v='crash';CR.h=null;CR.track='';cwN=0;if(m){exN=+(m[1]||m[2]);if(m[3])target=h}else exL=true}
  else if(m=h.match(/^cw-?(\d{2})(?:-([a-z]\d+))?$/)){await loadCW();v='crash';CR.h=null;CR.track='';cwN=CWW[+m[1]]?+m[1]:0;if(cwN&&m[2])target=h}
  else if(m=h.match(/^(K\d{4})$/)){tid=m[1];const inApp=shown;openCrash(m[1],inApp);if(shown)return;await loadCW();v='crash';crOpen('crash','',0)}
  else if(m=h.match(/^l(\d{3})$/)){v='lesson';if(P.lessons[+m[1]-1])await renderLesson(+m[1]);else{curLesson=0;$('lesson').innerHTML=nf('없는 레슨입니다.')}}
@@ -895,7 +897,7 @@ let IDX=null;
 function dayOfClip(n){let m=n.match(/^d(\d{3})-/);if(m)return+m[1];m=n.match(/^([VICP])(\d+)/);if(!m||!P)return 0;
  if(!IDX){IDX=[];P.lessons.forEach(L=>{if(L.kind==='day')(L.r||[]).forEach(r=>{if(r)IDX.push([r[0][0],+r[0].slice(1),+r[1].slice(1),L.d])})})}
  const k=+m[2],x=IDX.find(x=>x[0]===m[1]&&k>=x[1]&&k<=x[2]);return x?x[3]:0}
-function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^(K\d{4}|cw\d{2})-/.test(n))r=s.crash||s.words;else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
+function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^(K\d{4}|cw\d{2}|u\d{2})-/.test(n))r=s.crash||s.words;else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
 async function fetchA(n,o){const u=audioURL(n),ok=r=>r&&(r.ok||r.status===206);let r=null;try{r=await fetch(u,o)}catch(e){}
  if(!ok(r)&&u!=='a/'+n)try{r=await fetch('a/'+n,o)}catch(e){}if(!ok(r))throw new Error(r?r.status:'net');return r}
 const listDur=l=>l.reduce((t,c)=>t+(A[c]||0),0)+((A._s&&A._s.g)||0)*l.length;
@@ -1006,7 +1008,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.qf){qf=d.qf;qsub='';if(view!=='exam')location.hash='exam';renderExam();document.getElementById('qbank').scrollIntoView({block:'start'});return}
  if(d.rev){(S.rev[d.rev]=S.rev[d.rev]||[]).push(Date.now());save();document.querySelectorAll('[data-item="'+d.rev+'"] .st').forEach(x=>x.innerHTML=statusOf(d.rev));t.textContent='기록됨 ✓';return}
  if(d.ind){S.ind[d.ind]=Date.now();save();document.querySelectorAll('[data-item="'+d.ind+'"] .st').forEach(x=>x.innerHTML=statusOf(d.ind));t.textContent='표시됨 ✓';return}
- if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;noteAns(q,+d.k===q.ans);if(view==='lesson')studyHere();save();const box=t.closest('.q')||document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);const ms=$('mockscore');if(ms)ms.textContent=scoreTxt(MQ);const cs=$('cwscore');if(q._w&&cs)cs.outerHTML=cwScore(CWW[q._w]);return}
+ if(d.q){const q=findQ(d.q);if(!q)return;S.ans[d.q]=+d.k;noteAns(q,+d.k===q.ans);if(view==='lesson')studyHere();save();const box=t.closest('.q')||document.getElementById(d.q);if(box)box.outerHTML=qHTML(q);const ms=$('mockscore');if(ms)ms.textContent=scoreTxt(MQ);const cs=$('cwscore');if((q._w||q._u)&&cs)cs.outerHTML=q._w?cwScore(CWW[q._w].exam,'속성 코스 '+q._w+'주'):cwScore(exQs(EXU[q._u]),'시험 특강');return}
  if(d.reset){P.lessons.filter(l=>l.w===+d.reset&&l.kind==='day').forEach(l=>{const D=DAYS[l.d];if(D)(D.exam||[]).forEach(q=>delete S.ans[q.id])});save();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.blk){if(S.blk[d.blk])delete S.blk[d.blk];else S.blk[d.blk]=Date.now();studyHere();const y=window.pageYOffset;renderLesson(curLesson).then(()=>window.scrollTo(0,y));return}
  if(d.unread){const b=BLOCKS.find(x=>!S.blk[d.unread+'-'+x[0]]);if(b)document.getElementById(b[0]).scrollIntoView({block:'start'});else toast('이 레슨 블록을 모두 했습니다');return}
@@ -1056,13 +1058,13 @@ $('side').addEventListener('touchend',e=>{if(!tx0)return;const t=e.changedTouche
 const lready=l=>l.kind!=='day'||P.ready.includes(l.d);
 function buildToc(){const f=firstOpen();$('toctree').innerHTML=P.months.map(mo=>'<details class="tm" data-m="'+mo.m+'"'+(mo.m===f.m?' open':'')+'><summary>Month '+mo.m+' · '+esc(mo.title)+' <span class="cnt"></span></summary>'+P.lessons.filter(l=>l.m===mo.m).map(l=>'<a class="ls'+(lready(l)?'':' nr')+'" href="#l'+p3(l.n)+'" data-n="'+l.n+'"><span class="ck"></span><span>'+l.n+'. '+esc(l.topic)+'</span></a>').join('')+'</details>').join('')}
 function paintSide(){if(!P)return;const f=firstOpen().n,vn=view==='lesson'?curLesson:0,dm={},am={};
- document.querySelectorAll('#side a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view));
+ document.querySelectorAll('#side a[data-v]').forEach(a=>a.classList.toggle('on',a.dataset.v===view&&(view!=='crash'||!!a.dataset.ex===!!(exN||exL))));
  P.lessons.forEach(l=>{am[l.m]=(am[l.m]||0)+1;if(S.done[l.n])dm[l.m]=(dm[l.m]||0)+1});
  document.querySelectorAll('#toctree .ls').forEach(a=>{const n=+a.dataset.n;a.classList.toggle('on',n===vn);a.classList.toggle('cur',n===f);a.firstChild.textContent=S.done[n]?'✓':'';if(n===vn){a.setAttribute('aria-current','page');a.closest('details').open=true}else a.removeAttribute('aria-current')});
  document.querySelectorAll('#toctree details').forEach(d=>{const m=+d.dataset.m;d.querySelector('.cnt').textContent='('+(dm[m]||0)+'/'+am[m]+')'});paintBadges()}
 const unres=()=>Object.keys(S.wrong).filter(id=>!S.wrong[id].ok);
 function paintBadges(){if(!P)return;const n=(id,v)=>{const e=$('nb-'+id);if(e)e.textContent=v||''},dn=Object.keys(S.done).length;
- n('log',dn?Math.max(1,Math.round(dn/P.lessons.length*100))+'%':'');n('favs',Object.keys(S.fav).length);n('wrong',unres().length);n('later',Object.keys(S.later).length);n('glossary',GL.length);n('crash',CRX?CRX.cards.filter(crKnown).length:0)}
+ n('log',dn?Math.max(1,Math.round(dn/P.lessons.length*100))+'%':'');n('favs',Object.keys(S.fav).length);n('wrong',unres().length);n('later',Object.keys(S.later).length);n('glossary',GL.length);n('crash',CRX?CRX.cards.filter(crKnown).length:0);n('ex',Object.keys(S.crash).filter(k=>/^ex:\d\d:done$/.test(k)).length)}
 
 /* ---------- 나중에 다시 보기 ---------- */
 function laterLabel(h){let m;
@@ -1072,6 +1074,7 @@ function laterLabel(h){let m;
  if(m=h.match(/^guide-(.+)$/)){const s=GD&&GD.sections.find(x=>x.id===m[1]);return s?'사용 설명서 · '+s.title:h}
  if(m=h.match(/^g-(.+)$/)){const g=GL.find(x=>x.id===m[1]);return g?'용어 · '+g.term:h}
  if(CRI[h])return '속성 코스 · '+h+' '+CRI[h].front;
+ if(m=h.match(/^(?:ex-?(\d{2})|u(\d{2})-L(\d+))$/)){const u=EXU[+(m[1]||m[2])];return u?'시험 특강 · '+u.title+(m[3]&&u.lecture[m[3]-1]?' · '+u.lecture[m[3]-1][0]:''):h}
  if(m=h.match(/^cw-?(\d{2})(?:-t(\d+))?$/)){const w=CWW[+m[1]];return w?'속성 코스 '+w.week+'주 · '+(m[2]&&w.lecture[m[2]-1]?w.lecture[m[2]-1][0]:w.title):h}
  const q=findQ(h);if(q)return QT[q.type]+' · '+(q.qko||q.q||q.prompt||h).slice(0,60);
  const it=itemById(h);if(it)return it.id+' · '+it.head;
@@ -1093,7 +1096,7 @@ function renderFavs(){const ids=Object.keys(S.fav),g={};ids.forEach(id=>(g[favKi
 let wt='all',ws='',wr=false;
 function noteAns(q,ok){const w=S.wrong[q.id];if(!ok){const x=S.wrong[q.id]=w||{t:Date.now(),n:0};x.n++;delete x.ok}else if(w&&!w.ok)w.ok=Date.now()}
 async function seedWrong(){if(S.wmig)return;if(Object.keys(S.ans).length)await loadAll();for(const id in S.ans){const q=findQ(id);if(q&&S.ans[id]!==q.ans&&!S.wrong[id])S.wrong[id]={t:Date.now(),n:1}}S.wmig=1;save()}
-function wcard(q){const w=S.wrong[q.id];return '<div class="wc" data-wid="'+q.id+'"><div class="row" style="justify-content:space-between"><span class="sm0">'+(q._w?'<b>속성 코스 '+q._w+'주</b> · ':'')+'처음 틀린 날 '+day(w.t)+' · 틀린 횟수 '+w.n+'회</span>'+(w.ok?'<span class="badge done">✓ 해결 '+day(w.ok)+'</span>':'<span class="badge">미해결</span>')+'</div>'+qHTML(q)+'<div class="row"><button class="btn sm" data-retry="'+q.id+'">다시 풀기</button><a class="btn sm" href="#'+q.id+'">'+(q._w?'속성 코스에서':'레슨에서')+' 보기</a></div></div>'}
+function wcard(q){const w=S.wrong[q.id];return '<div class="wc" data-wid="'+q.id+'"><div class="row" style="justify-content:space-between"><span class="sm0">'+(q._w?'<b>속성 코스 '+q._w+'주</b> · ':q._u?'<b>시험 특강 '+q._u+'단원</b> · ':'')+'처음 틀린 날 '+day(w.t)+' · 틀린 횟수 '+w.n+'회</span>'+(w.ok?'<span class="badge done">✓ 해결 '+day(w.ok)+'</span>':'<span class="badge">미해결</span>')+'</div>'+qHTML(q)+'<div class="row"><button class="btn sm" data-retry="'+q.id+'">다시 풀기</button><a class="btn sm" href="#'+q.id+'">'+(q._w?'속성 코스에서':q._u?'시험 특강에서':'레슨에서')+' 보기</a></div></div>'}
 function renderWrong(){const base=Object.keys(S.wrong).filter(id=>(wr||!S.wrong[id].ok)&&findQ(id)).map(findQ),types=['CO','CE','EO','EE'].filter(t=>base.some(q=>q.type===t));
  if(wt!=='all'&&!types.includes(wt))wt='all';const byT=base.filter(q=>wt==='all'||q.type===wt),subs=[...new Set(byT.map(q=>q.sub).filter(Boolean))];if(ws&&!subs.includes(ws))ws='';
  const rc=Object.keys(S.wrong).filter(id=>S.wrong[id].ok&&findQ(id)).length,ch=(on,a,l)=>'<button class="chip'+(on?' on':'')+'" '+a+'>'+l+'</button>';
@@ -1201,7 +1204,7 @@ function crRows(){const us=crUnits(CR.track),q=fold(CR.q.trim());
 function crListHTML(){const us=crUnits(CR.track),ty=[...new Set(CRX.cards.filter(c=>c.track===CR.track).map(c=>c.type))];
  return '<div class="find"><input class="inp" id="crq" type="search" placeholder="카드 찾기 (예: subjonctif, 인사)" aria-label="카드 찾기" value="'+esc(CR.q)+'" autocomplete="off"></div>'+
  '<div class="row"><select class="inp" id="crun" aria-label="단원"><option value="0">전체 단원</option>'+us.map((u,i)=>'<option value="'+(i+1)+'"'+(CR.un===i+1?' selected':'')+'>'+esc(u)+'</option>').join('')+'</select><select class="inp" id="crty" aria-label="종류"><option value="">전체 종류</option>'+ty.map(x=>'<option'+(CR.ty===x?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></div><div id="crrows">'+crRows()+'</div>'}
-function renderCrash(){const B=$('crbody');if(!CRX){B.innerHTML='<p class="empty">속성 코스 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';return}
+function renderCrash(){const B=$('crbody');$('crh').textContent=exL||exN?'🎯 시험 특강':'⚡ 속성 코스';if(exL||exN){B.innerHTML=!EXL?'<p class="empty">시험 특강 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>':exL?exLanding():exUnitHTML(exN);return}if(!CRX){B.innerHTML='<p class="empty">속성 코스 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';return}
  if(cwN){B.innerHTML=cwWeekHTML(cwN);return}
  if(!CR.track){B.innerHTML=crLanding();return}
  const cw=CR.track==='cw',pl=CR.track==='plan'||cw,tk=CRT.find(x=>x[0]===CR.track),us=pl?[]:crUnits(CR.track);
@@ -1243,13 +1246,14 @@ function cwLanding(){const st=cwStart(),cur=cwCur(),dn=cwDoneN();
 const cwIco=t=>/^오프닝/.test(t)?'🎬 ':/발음|듣기/.test(t)?'🔊 ':/시험에서/.test(t)?'⚠️ ':/암기/.test(t)?'🧠 ':/정리/.test(t)?'📌 ':'';
 function cwNav(n){return CWSEC.map(([k,l])=>{const d=cwD(n,k==='rev'?'done':k);return '<button data-cwj="cw'+p2(n)+'-'+k+'">'+(d?'✓ ':'')+l+'</button>'}).join('')}
 function cwSecH(n,k){const i=CWSEC.findIndex(x=>x[0]===k),d=cwD(n,k);return '<div class="blkh cws" id="cw'+p2(n)+'-'+k+'"><h2>'+CWSEC[i][1]+'</h2>'+(k==='rev'?'':'<button class="btn sm'+(d?' on':'')+'" data-cwsec="'+n+':'+k+'">'+(d?'✓ '+day(d):'다 했어요')+'</button>')+'</div>'}
-function cwScore(w){const a=w.exam.filter(q=>S.ans[q.id]!==undefined),ok=a.filter(q=>S.ans[q.id]===q.ans).length;
- return '<p class="cwscore" id="cwscore"><b>'+a.length+' / '+w.exam.length+'문항 풀이</b> · 정답 <b>'+ok+'</b>'+(a.length?' ('+Math.round(ok/a.length*100)+'%)':'')+' <span class="mut">· 틀린 문제는 오답노트(속성 코스 '+w.week+'주)에 모입니다</span></p>'}
+function cwScore(qs,lbl){const a=qs.filter(q=>S.ans[q.id]!==undefined),ok=a.filter(q=>S.ans[q.id]===q.ans).length;
+ return '<p class="cwscore" id="cwscore"><b>'+a.length+' / '+qs.length+'문항 풀이</b> · 정답 <b>'+ok+'</b>'+(a.length?' ('+Math.round(ok/a.length*100)+'%)':'')+' <span class="mut">· 틀린 문제는 오답노트('+lbl+')에 모입니다</span></p>'}
 function cwTask(t){const T={EO:'말하기 EO',EE:'쓰기 EE'}[t.skill]||t.skill;
- return '<div class="q cwtask" id="'+t.id+'"><div class="row" style="justify-content:space-between"><span class="qt">'+T+' · '+esc(t.task)+'</span>'+link(t.id)+'</div><p class="qq">'+words(t.prompt)+'</p>'+mmini(t.hook,'답변 뼈대')+
+ return '<div class="q cwtask" id="'+t.id+'"><div class="row" style="justify-content:space-between"><span class="qt">'+T+' · '+esc(t.task)+(t.time?' · ⏱ '+esc(t.time):'')+'</span>'+link(t.id)+'</div><p class="qq">'+words(t.prompt)+'</p>'+(t.promptko?'<p class="mut">'+esc(t.promptko)+'</p>':'')+
+  (t.plan?'<div class="box"><p class="lbl">준비 틀</p>'+t.plan.map(x=>'<p>'+pr(x)+'</p>').join('')+'</div>':'')+mmini(t.hook,'답변 뼈대')+
   '<textarea data-draft="'+t.id+'" placeholder="먼저 직접 '+(t.skill==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[t.id]||'')+'</textarea>'+
   '<div class="row"><button class="btn sm noai" data-g="d" data-gt="'+t.id+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+t.id+'">Google 문법 검색</button></div>'+
-  '<details class="box"><summary>쓴 뒤에 보기: 모범 답안(한국어 포함)과 점검표</summary><p class="fr-in">'+words(t.model)+'</p><p class="ko">'+esc(t.modelko)+'</p><p class="lbl">점검표</p><ul>'+t.rubric.map(r=>'<li><label><input type="checkbox"> '+pr(r)+'</label></li>').join('')+'</ul>'+(t.skill==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 소리 내어 녹음해 들어 보세요. (모범 답안은 음성이 없습니다)</p>':'')+'</details></div>'}
+  '<details class="box"><summary>쓴 뒤에 보기: 모범 답안(한국어 포함)과 점검표</summary><p class="fr-in">'+words(t.model)+'</p><details><summary>한국어 번역 보기</summary><p class="ko">'+esc(t.modelko)+'</p></details>'+(t.weak?'<p class="lbl">약한 답안 (이렇게 쓰면 점수를 잃어요)</p><p class="fr-in">'+words(t.weak)+'</p><p class="lbl">고친 점</p><p>'+pr(t.fix)+'</p>':'')+'<p class="lbl">점검표</p><ul>'+t.rubric.map(r=>'<li><label><input type="checkbox"> '+pr(r)+'</label></li>').join('')+'</ul>'+(t.skill==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 소리 내어 녹음해 들어 보세요. (모범 답안은 음성이 없습니다)</p>':'')+'</details></div>'}
 function cwWeekHTML(n){const w=CWW[n];if(!w)return '<div class="box"><p><b>없는 주차입니다.</b> (1~24주)</p><a class="btn" href="#crash">속성 코스로</a></div>';
  const N=p2(n),d=cwD(n,'done'),pv=CWW[n-1],nx=CWW[n+1],cards=w.cards.map(id=>CRI[id]).filter(Boolean),kn=cards.filter(crKnown).length,sn=cards.filter(c=>S.crash[c.id]).length,due=cards.filter(c=>S.crash[c.id]&&S.crash[c.id].t<=Date.now()).length;
  let h='<div class="cw" id="cw-'+N+'"><div class="row"><a class="btn sm" href="#crash">← 속성 코스</a></div><div class="lhd"><span class="badge">'+n+' / 24주</span><span class="badge wait">'+esc(w.level)+'</span>'+(n%6===0?'<span class="badge">🏁 점검 주차</span>':'')+(d?'<span class="badge done">✓ 완료 '+day(d)+'</span>':'')+link('cw-'+N)+'</div>'+
@@ -1257,20 +1261,73 @@ function cwWeekHTML(n){const w=CWW[n];if(!w)return '<div class="box"><p><b>없�
  h+=cwSecH(n,'lec')+w.lecture.map((t,i)=>{const id='cw'+N+'-t'+(i+1);return '<div class="teach'+(i===0?' story':'')+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+cwIco(t[0])+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+teachP(t[1])+'</div>'}).join('');
  h+=cwSecH(n,'card')+'<div class="box"><p><b>이 주 카드 '+cards.length+'장</b> <span class="mut">· 본 카드 '+sn+' · 익힌 카드 '+kn+' · 복습할 카드 '+due+'</span></p><div class="hbar"><i style="width:'+(cards.length?kn/cards.length*100:0)+'%"></i></div><a class="btn pri" href="#crash-cw-'+n+'">이 주 카드 학습</a></div><div>'+cards.map(crRow).join('')+'</div>';
  h+=cwSecH(n,'mis')+'<div class="box"><h3 style="margin-top:0">'+esc(w.mission.title)+'</h3><ol>'+w.mission.steps.map(s=>'<li>'+pr(s)+'</li>').join('')+'</ol></div><div class="mem"><div class="mh">🎯 재미 미션</div><p class="mt">'+pr(w.mission.fun)+'</p></div>';
- h+=cwSecH(n,'exam')+'<p class="mut">TCF에서 자주 틀리는 함정 위주 '+w.exam.length+'문항(듣기 '+w.exam.filter(q=>q.skill==='CO').length+' · 읽기 '+w.exam.filter(q=>q.skill==='CE').length+'). 한 문제씩 고르면 함정 설명과 4단계 풀이가 열립니다.</p>'+cwScore(w)+w.exam.map(qHTML).join('')+'<div class="row"><button class="btn sm" data-cwreset="'+n+'">이 주 시험 다시 풀기</button></div>';
+ h+=cwSecH(n,'exam')+'<p class="mut">TCF에서 자주 틀리는 함정 위주 '+w.exam.length+'문항(듣기 '+w.exam.filter(q=>q.skill==='CO').length+' · 읽기 '+w.exam.filter(q=>q.skill==='CE').length+'). 한 문제씩 고르면 함정 설명과 4단계 풀이가 열립니다.</p>'+cwScore(w.exam,'속성 코스 '+w.week+'주')+w.exam.map(qHTML).join('')+'<div class="row"><button class="btn sm" data-cwreset="'+n+'">이 주 시험 다시 풀기</button></div>';
  h+=cwSecH(n,'out')+'<p class="mut">정해진 답이 없는 과제입니다. 먼저 직접 쓰거나 말해 본 뒤 모범 답안과 점검표로 확인하세요.</p>'+w.tasks.map(cwTask).join('');
  h+=cwSecH(n,'rev')+'<div class="box"><h3 style="margin-top:0">이번 주 3줄 정리</h3><p class="cwgoal">'+pr(w.review)+'</p></div><div class="row" style="justify-content:space-between;margin:18px 0">'+(pv?'<a class="btn sm" href="#cw-'+p2(n-1)+'">◀ '+(n-1)+'주</a>':'<span></span>')+'<button class="btn '+(d?'on':'pri')+'" data-cwdone="'+n+'">'+(d?'✓ 이번 주 완료됨 (누르면 해제)':'이번 주 완료')+'</button>'+(nx?'<a class="btn sm" href="#cw-'+p2(n+1)+'">'+(n+1)+'주 ▶</a>':'<span></span>')+'</div></div>';
  return h}
 function cwHome(){const st=cwStart();if(!st)return '';const n=cwCur(),w=CWW[n],k=CWSEC.filter(([s])=>cwD(n,s==='rev'?'done':s)).length;
  return '<div class="box" id="cwhome"><div class="row" style="justify-content:space-between"><span>⚡ 속성 코스 <b>'+n+'주차</b>'+(w?' — '+esc(w.title):'')+' <span class="mut">('+k+'/6 구간 완료)</span></span><a class="btn sm pri" href="#cw-'+p2(n)+'">이어서 하기</a></div></div>'}
 const hhPos=()=>{const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px')};addEventListener('resize',hhPos);
-$('crbody').addEventListener('click',e=>{const b=e.target.closest('[data-cwstart],[data-cwchg],[data-cwsec],[data-cwdone],[data-cwj],[data-cwreset]');if(!b)return;const d=b.dataset;
+$('crbody').addEventListener('click',e=>{const b=e.target.closest('[data-cwstart],[data-cwchg],[data-cwsec],[data-cwdone],[data-cwj],[data-cwreset],[data-exdone],[data-extm],[data-exreset]');if(!b)return;const d=b.dataset;
+ if(d.exdone){const n=+d.exdone,on=!exD(n);if(on)S.crash[exK(n)]=Date.now();else delete S.crash[exK(n)];save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y);toast(on?'단원 완료! 수고했어요':'완료 표시를 풀었습니다');return}
+ if(d.exreset){const u=EXU[+d.exreset];[...u.worked,...u.drill].forEach(q=>delete S.ans[q.id]);save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y);return}
+ if(d.extm){exTm(d.extm,EXU[exN]);return}
  if(d.cwstart!==undefined){const v=$('cwdate').value;if(!/^\d{4}-\d\d-\d\d$/.test(v))return toast('시작일을 골라 주세요');S.crash._cw={start:v};cwE=false;save();renderCrash();toast('시작했습니다. '+cwCur()+'주차부터 가요');return}
  if(d.cwchg!==undefined){cwE=true;renderCrash();return}
  if(d.cwsec){const [n,k]=d.cwsec.split(':'),key=cwK(+n,k);if(S.crash[key])delete S.crash[key];else S.crash[key]=Date.now();save();b.classList.toggle('on',!!S.crash[key]);b.textContent=S.crash[key]?'✓ '+day(S.crash[key]):'다 했어요';$('cwnav').innerHTML=cwNav(+n);return}
  if(d.cwdone){const n=+d.cwdone,on=!cwD(n,'done');if(on){S.crash[cwK(n,'done')]=Date.now();S.crash[cwK(n,'rev')]=Date.now()}else{delete S.crash[cwK(n,'done')];delete S.crash[cwK(n,'rev')]}save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y);toast(on?n+'주 완료! 수고했어요':'완료 표시를 풀었습니다');return}
  if(d.cwj){const el=document.getElementById(d.cwj);if(el)el.scrollIntoView({block:'start'});return}
  if(d.cwreset){const w=CWW[+d.cwreset];w.exam.forEach(q=>delete S.ans[q.id]);save();const y=window.pageYOffset;renderCrash();window.scrollTo(0,y)}});
+
+/* ---------- 시험 특강 (#ex 목록, #ex-NN 단원, #uNN-qN 문제) ----------
+   자료: exam.json (build.py 가 build/exam_units/uNN.json 을 묶음). 화면은 속성 코스 화면(#v-crash)을 같이 쓰고, 문제·과제는 cw 와 같은 qHTML·cwTask·cwScore 로 그린다.
+   진도: S.crash['ex:NN:done'] (속성 코스와 같은 동기화 지도). 답·오답노트: S.ans·S.wrong (문항은 CWQ 에 함께 등록). */
+let EXL=null,EXP=null,EXU={},exN=0,exL=false,EXT=null;
+const EXS=[['전략','전략'],['CO','듣기 CO'],['CE','읽기 CE'],['EE','쓰기 EE'],['EO','말하기 EO'],['모의','실전 모의']];
+const exK=n=>'ex:'+p2(n)+':done',exD=n=>S.crash[exK(n)],exNo=u=>+u.id.slice(1),exQs=u=>u.drill.filter(q=>q.opts);
+const exLv=u=>{const l=String(u.level).split('/').pop();return l[0]==='A'?'a':l==='B1'?'b1':l==='B2'?'b2':'c'};
+function loadEX(){return EXP||(EXP=fetch('exam.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{EXL=d.units;
+ EXL.forEach(u=>{EXU[exNo(u)]=u;u.worked.forEach(q=>{q._open=1});u.worked.concat(u.drill).forEach(q=>{q.type=q.skill;q._u=exNo(u);if(q.opts){q.level=q.level||u.level;q.hook=cwHk(q.hook);CWQ[q.id]=q}else q.hook=cwHk(q.hook,/^🧠\s*(답변 뼈대\s*[:：]?\s*)?/)})});return EXL}).catch(()=>{EXP=null;return null}))}
+function exNext(){return (EXL||[]).find(u=>!exD(exNo(u)))}
+function exLanding(){const us=EXL,dn=us.filter(u=>exD(exNo(u))).length,nx=exNext();
+ let h='<div class="box"><h2 style="margin-top:0">TCF 시험 특강</h2><p class="lede">시험 형식과 함정을 먼저 배우고, 영역별 단원으로 푸는 요령을 익힌 뒤, 실전 모의로 점검하는 장입니다. 한 단원은 ① 강의 ② 예제 풀이 ③ 연습 문제 ④ 오답 클리닉 순서이고, 마지막에 3줄 정리가 있습니다. 쓰기·말하기 단원은 연습 문제 대신 과제와 점검표로 공부합니다.</p>'+
+  '<p><b>추천 순서</b> 전략 → 영역별 단원(낮은 레벨부터) → 실전 모의 A → 오답 클리닉·오답노트 → 실전 모의 B</p><p class="mut">문제는 모두 이 과정에서 만든 연습용이며 기출·공식 문제나 점수 환산이 아닙니다. 모의 결과도 연습 기록입니다.</p>'+
+  '<div class="row">'+(nx?'<a class="btn pri" href="#ex-'+p2(exNo(nx))+'">'+(dn?'이어서 하기 · ':'시작하기 · ')+esc(nx.title)+'</a>':'<span class="mut">모든 단원을 마쳤습니다.</span>')+'</div><div class="hbar" role="img" aria-label="완료한 단원 '+dn+'/'+us.length+'"><i style="width:'+(us.length?dn/us.length*100:0)+'%"></i></div><p class="mut">완료한 단원 '+dn+' / '+us.length+'</p></div>';
+ if(!us.length)return h+'<p class="empty">단원 자료를 준비 중입니다.</p>';
+ for(const [k,l] of EXS){const g=us.filter(u=>u.section===k);if(!g.length)continue;
+  h+='<h3 class="exp">'+l+'</h3><div class="cwg">'+g.map(u=>{const n=exNo(u),qs=exQs(u),a=qs.filter(q=>S.ans[q.id]!==undefined).length,ok=qs.filter(q=>S.ans[q.id]===q.ans).length,d=exD(n);
+   return '<a class="cwt '+exLv(u)+(d?' done':'')+'" href="#ex-'+p2(n)+'" aria-label="'+esc(u.level+' '+u.title)+(d?' 완료':'')+'"><b>'+esc(u.level)+' · '+n+'</b><span>'+esc(u.title)+'</span>'+(a?'<small>정답 '+ok+'/'+qs.length+'</small>':'')+(d?'<i>✓</i>':'')+'</a>'}).join('')+'</div>'}
+ return h}
+function exHome(){if(!EXL||!(Object.keys(S.crash).some(k=>/^ex:\d\d:done$/.test(k))||Object.keys(S.ans).some(k=>/^u\d\d-/.test(k))))return '';const u=exNext();if(!u)return '';
+ return '<div class="box" id="exhome"><div class="row" style="justify-content:space-between"><span>🎯 시험 특강 <b>'+esc(u.title)+'</b></span><a class="btn sm pri" href="#ex-'+p2(exNo(u))+'">이어서 하기</a></div></div>'}
+const exMin=(u,k)=>{const m=String(u.time&&u.time[k]||'').match(/\d+/);return m?+m[0]:k==='CO'?18:31};
+function exTick(){const el=$('extimer');if(!el||!EXT){if(EXT)clearInterval(EXT.iv);EXT=null;return}const left=Math.round((EXT.end-Date.now())/1000);
+ el.textContent='⏱ '+QT[EXT.part]+' · '+(left>0?'남은 시간 '+clock(left):'시간 종료 — 실전이라면 여기서 멈춥니다')}
+function exResult(u){const qs=exQs(u),cnt=a=>{const ok=a.filter(q=>S.ans[q.id]===q.ans).length,nn=a.filter(q=>S.ans[q.id]===undefined).length;return '정답 <b>'+ok+' / '+a.length+'</b>'+(nn?' <span class="mut">(안 푼 문항 '+nn+')</span>':'')};
+ const parts=['CO','CE'].filter(k=>qs.some(q=>q.skill===k)),lv=[...new Set(qs.map(q=>q.level))].sort(),bad=[];
+ parts.forEach(k=>qs.filter(q=>q.skill===k).forEach((q,i)=>{if(S.ans[q.id]!==undefined&&S.ans[q.id]!==q.ans)bad.push('<a class="btn sm" href="#'+q.id+'">'+k+' '+(i+1)+'번</a>')}));
+ return '<div class="box exres"><h3 style="margin-top:0">모의 결과</h3><p class="mut">연습 기록이며 실제 시험 점수가 아닙니다.</p>'+parts.map(k=>'<p>'+QT[k]+' '+cnt(qs.filter(q=>q.skill===k))+'</p>').join('')+
+  '<p class="lbl">레벨별</p>'+lv.map(l=>'<p>'+esc(l)+' '+cnt(qs.filter(q=>q.level===l))+'</p>').join('')+'<p class="lbl">틀린 문제</p><p>'+(bad.length?bad.join(''):'틀린 문제가 없습니다.')+'</p></div>'}
+function exTm(a,u){if(!u)return;
+ if(a==='start'||a==='CO'||a==='CE'){const part=a==='CE'?'CE':'CO';if(EXT)clearInterval(EXT.iv);EXT={part,end:Date.now()+exMin(u,part)*60000,iv:setInterval(exTick,1000)};$('extimer').hidden=false;exTick();const t=document.getElementById('ex'+p2(exNo(u))+'-'+part);if(t)t.scrollIntoView({block:'start'});return}
+ if(EXT){clearInterval(EXT.iv);EXT=null}$('extimer').hidden=true;$('exres').innerHTML=exResult(u);$('exres').scrollIntoView({block:'start'})}
+function exUnitHTML(n){const u=EXU[n];if(!u)return '<div class="box"><p><b>없는 단원입니다.</b></p><a class="btn" href="#ex">시험 특강으로</a></div>';
+ const N=p2(n),d=exD(n),i=EXL.indexOf(u),pv=EXL[i-1],nx=EXL[i+1],mock=u.section==='모의',task=!exQs(u).length,
+  sec=[['lec','강의']].concat(u.worked.length?[['wk','예제 풀이']]:[],[['dr',mock?'모의 시험':task?'과제 연습':'연습 문제'],['cl','오답 클리닉'],['rev','정리']]),
+  H=(k,t)=>'<div class="blkh cws" id="ex'+N+'-'+k+'"><h2>'+t+'</h2></div>',sl=EXS.find(x=>x[0]===u.section)[1];
+ let h='<div class="cw" id="ex-'+N+'"><div class="row"><a class="btn sm" href="#ex">← 시험 특강</a></div><div class="lhd"><span class="badge">'+sl+'</span><span class="badge wait">'+esc(u.level)+'</span>'+(d?'<span class="badge done">✓ 완료 '+day(d)+'</span>':'')+link('ex-'+N)+'</div>'+
+  '<h2 class="cwh">'+esc(u.title)+'</h2><p class="lede cwgoal">'+pr(u.goal)+'</p><nav class="cwnav" id="cwnav" aria-label="이 단원의 구간">'+sec.map(([k,l])=>'<button data-cwj="ex'+N+'-'+k+'">'+l+'</button>').join('')+'</nav>';
+ h+=H('lec','강의')+u.lecture.map((t,k)=>{const id=u.id+'-L'+(k+1);if(/^🧠/.test(t[0]))return '<div class="mem" id="'+id+'"><div class="mh">'+esc(t[0])+'</div><p class="mt">'+pr(t[1])+'</p></div>';return '<div class="teach'+(k===0?' story':'')+'" id="'+id+'"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><h3>'+esc(t[0])+'</h3><span>'+link(id)+'</span></div>'+teachP(t[1])+'</div>'}).join('');
+ if(u.worked.length)h+=H('wk','예제 풀이')+'<p class="mut">정답과 4단계 풀이가 펼쳐져 있습니다. 먼저 풀이를 따라 읽고, 같은 문제를 직접 골라 보아도 됩니다.</p>'+u.worked.map(qHTML).join('');
+ h+=H('dr',mock?'모의 시험':task?'과제 연습':'연습 문제');
+ if(task)h+='<p class="mut">정해진 답이 없는 과제입니다. 먼저 직접 '+(u.section==='EO'?'말해':'써')+' 본 뒤 모범 답안·약한 답안·점검표로 확인하세요.</p>'+u.drill.map(cwTask).join('');
+ else if(mock){h+='<div class="box"><p>듣기 → 읽기 순서로 풉니다. <b>타이머 시작</b>을 누르면 듣기 '+exMin(u,'CO')+'분 · 읽기 '+exMin(u,'CE')+'분(권장)이 흐르고, 실전처럼 멈추지 말고 끝까지 푼 뒤 결과를 보세요. 듣기는 문항마다 한 번만 들으세요.</p><div class="row"><button class="btn pri" data-extm="start">⏱ 타이머 시작</button><button class="btn sm" data-extm="CE">읽기 파트로 (타이머)</button><button class="btn sm" data-extm="end">끝내기 · 결과 보기</button></div></div><p class="extm" id="extimer" hidden></p>'+cwScore(exQs(u),'시험 특강');
+  for(const k of ['CO','CE']){const g=u.drill.filter(q=>q.skill===k);if(g.length)h+='<h3 class="exp" id="ex'+N+'-'+k+'">'+QT[k]+' · '+g.length+'문항 · 권장 '+exMin(u,k)+'분</h3>'+g.map(qHTML).join('')}
+  h+='<div id="exres"></div><div class="row"><button class="btn sm" data-exreset="'+n+'">모의 다시 풀기</button></div>'}
+ else h+='<p class="mut">쉬운 문제부터 어려운 문제 순입니다. 한 문제씩 고르면 함정 설명과 4단계 풀이가 열립니다.</p>'+cwScore(exQs(u),'시험 특강')+u.drill.map(qHTML).join('')+'<div class="row"><button class="btn sm" data-exreset="'+n+'">이 단원 다시 풀기</button></div>';
+ h+=H('cl','오답 클리닉')+'<p class="mut">자주 틀리는 함정과 바로잡는 법입니다. 내가 틀린 문제는 메뉴의 오답노트에 모입니다.</p>'+u.clinic.map((c,k)=>'<div class="teach"><h3>'+esc(c[0])+'</h3><p>'+pr(c[1])+'</p></div>').join('');
+ h+=H('rev','정리')+'<div class="box"><h3 style="margin-top:0">3줄 정리</h3><p class="cwgoal">'+pr(u.review)+'</p></div><div class="row" style="justify-content:space-between;margin:18px 0">'+(pv?'<a class="btn sm" href="#ex-'+p2(exNo(pv))+'">◀ 이전</a>':'<span></span>')+'<button class="btn '+(d?'on':'pri')+'" data-exdone="'+n+'">'+(d?'✓ 이 단원 완료됨 (누르면 해제)':'이 단원 완료')+'</button>'+(nx?'<a class="btn sm" href="#ex-'+p2(exNo(nx))+'">다음 ▶</a>':'<span></span>')+'</div></div>';
+ return h}
 
 /* ---------- 설정 ---------- */
 function applyHide(){document.body.classList.toggle('hide-on',!!S.hide);document.querySelectorAll('.hidebtn').forEach(b=>{b.classList.toggle('on',!!S.hide);b.setAttribute('aria-pressed',!!S.hide);b.textContent=S.hide?'👁 가리기 연습 켬':'👁 가리기 연습'});document.querySelectorAll('.rv').forEach(e=>e.classList.remove('rv'))}
@@ -1292,7 +1349,7 @@ function renderSettings(){const L=P.lessons.length,dn=Object.keys(S.done).length
 function resetData(k){
  const syn=SY?'\n(동기화가 켜져 있어 다른 기기에서도 지워집니다)':'';
  if(k==='ans'){if(!confirm('푼 문제의 답과 오답노트를 모두 지웁니다.'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.ans={};S.wrong={};S.wmig=1;toast('답안을 지웠습니다')}
- else if(k==='crash'){if(!confirm('속성 코스의 카드 학습 기록·계획과 6개월 코스(시작일·주차 진도·시험 답)를 모두 지웁니다. (레슨 진도·즐겨찾기는 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.crash={};for(const m of ['ans','wrong','draft'])for(const k of Object.keys(S[m]||{}))if(/^cw\d{2}-/.test(k))delete S[m][k];toast('속성 코스 기록을 지웠습니다')}
+ else if(k==='crash'){if(!confirm('속성 코스의 카드 학습 기록·계획과 6개월 코스(시작일·주차 진도·시험 답)와 시험 특강 진도·답을 모두 지웁니다. (레슨 진도·즐겨찾기는 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.crash={};for(const m of ['ans','wrong','draft'])for(const k of Object.keys(S[m]||{}))if(/^(cw|u)\d{2}-/.test(k))delete S[m][k];toast('속성 코스 기록을 지웠습니다')}
  else if(k==='prog'){if(!confirm('완료한 레슨, ‘다 했어요’ 표시, 학습 위치를 지웁니다. (즐겨찾기·답안은 그대로)'+syn+'\n되돌릴 수 없습니다. 계속할까요?'))return;S.done={};S.blk={};S.scroll={};delete S.study;toast('진도를 지웠습니다')}
  else{if(!confirm('즐겨찾기·나중에·복습·답안·진도·설정까지 이 브라우저의 모든 기록을 지우고 처음 상태로 돌립니다.\n되돌릴 수 없습니다. 계속할까요?'))return;
   if(SY){if(confirm('기기 간 동기화가 켜져 있습니다.\n\n[확인] 다른 기기와 클라우드 기록까지 모두 지웁니다.\n[취소] 이 기기만 지우고 동기화 연결을 끊습니다 (클라우드 기록은 남음).')){cloudReset(false).then(()=>{dead=1;location.reload()});return}SY=null;sySave()}
@@ -1303,7 +1360,7 @@ function resetData(k){
 const fkPos=()=>{const h=$('pl').offsetHeight+'px',r=document.documentElement.style;r.setProperty('--pb',h);r.setProperty('--fk-b',h)};fkPos();if(window.ResizeObserver)new ResizeObserver(fkPos).observe($('pl'));addEventListener('resize',fkPos);
 Promise.all([fetch('plan.json').then(r=>r.json()),fetch('audio.json').then(r=>r.json()),fetch('pron.json').then(r=>r.json()).catch(()=>({})),fetch('glossary.json').then(r=>r.json()).catch(()=>[]),fetch('guide.json').then(r=>r.json()).catch(()=>null),fetch('crash.json').then(r=>r.json()).catch(()=>null)]).then(async([p,a,pj,gl,gd,cr])=>{CRX=cr;if(cr)cr.cards.forEach(c=>CRI[c.id]=c);P=p;A=a;PR=pj;GL=gl;GD=gd;DATES=planDates()||[];$('lcount').textContent=P.lessons.length;prBtn();applySettings();buildToc();
  if(RATES.includes(S.rate)){rate=S.rate;$('rate').textContent=rate.toFixed(1)+'x'}
- paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await seedWrong();loadCW().then(()=>{if(view==='today')renderToday();if(view==='crash')renderCrash()});await route();window.dispatchEvent(new Event('tcf-ready'));if(SY)syncNow()})
+ paintTop();await loadDay(firstOpen().d||1).catch(()=>null);await seedWrong();Promise.all([loadCW(),loadEX()]).then(()=>{if(view==='today')renderToday();if(view==='crash')renderCrash()});await route();window.dispatchEvent(new Event('tcf-ready'));if(SY)syncNow()})
  .catch(()=>{$('nfr').textContent='자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.'});
 if(window.claude&&claude.use){claude.use('downloads').then(ns=>{DL=ns;dlVis()});claude.use('sample').then(ns=>{SAMPLE=ns;aiVis()})}
 else{DL={save:async({filename,data,url})=>{const u=url||URL.createObjectURL(data instanceof Blob?data:new Blob([data]));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();if(!url)setTimeout(()=>URL.revokeObjectURL(u),60000)}};dlVis()}
