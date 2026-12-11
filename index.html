@@ -100,6 +100,11 @@ ul,ol{padding-inline-start:22px;margin:6px 0}li{margin:3px 0}
 .pv{display:inline-block;font:600 calc(11px*var(--fs)) var(--ko);color:var(--gold);border:1px solid currentColor;border-radius:6px;padding:0 6px;margin-left:4px}
 .exb{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap;align-items:center}
 .ib{border:1px solid var(--line);background:var(--bg);border-radius:9px;min-height:38px;min-width:44px;padding:4px 10px;font:600 calc(13px*var(--fs)) var(--ko)}.ib.on{color:var(--gold);border-color:var(--gold)}
+.fm{border:1px solid var(--line);border-radius:12px;margin:12px 0;overflow:hidden}.fm>summary{padding:10px 14px;font-weight:700;cursor:pointer;background:var(--paper)}.fmb{padding:4px 12px 10px}
+.fm-m{color:var(--blue)}.fm-f{color:var(--red)}th.fm-m{background:var(--blue-s)}th.fm-f{background:var(--red-s)}.mchip.fm-m{border-color:var(--blue)}.mchip.fm-f{border-color:var(--red)}
+table.fmt{display:block;max-width:100%;overflow-x:auto}table.fmt td{overflow-wrap:anywhere}table.fmt td:nth-child(2),table.fma td{font:600 calc(17px*var(--fs)) var(--fr)}
+table.fma{table-layout:fixed}table.fma th:first-child{width:3.6em}table.fma td{overflow-wrap:anywhere}.fmk{display:block;font:500 calc(13px*var(--fs)) var(--ko);color:var(--muted)}
+.fm .lv{font:700 calc(10px*var(--fs)) var(--ko);opacity:.75;margin-left:3px}.fmn{font-size:calc(14px*var(--fs));margin:6px 0}.fmcap{margin:2px 0 4px}
 .conj td:nth-child(2){font:600 calc(17px*var(--fs)) var(--fr)}
 /* 문제 */
 .q{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:12px 0;scroll-margin-top:130px}
@@ -663,6 +668,37 @@ function memHTML(it){const hk=mhk;
  return '<div class="mem"><div class="mh">🧠 기억 고리</div>'+hs+
   (it.easy?'<details><summary>쉽게 외우기 3단계</summary>'+(st.length>1?'<ol>'+st.map(x=>'<li>'+pr(x)+'</li>').join('')+'</ol>':'<p>'+pr(it.easy)+'</p>')+'</details>':'')+
   (it.concept?'<details><summary>💡 개념 이해</summary><p>'+pr(it.concept)+'</p></details>':'')+'</div>'}
+/* ---------- 형태 변화 (성·수·시제) — forms/<첫글자>.json 을 처음 열 때 한 번만 받는다 ---------- */
+const FMS={},FMD={},FMT=[['pres','현재','présent','A1'],['pc','복합과거','passé composé','A1'],['imp','반과거','imparfait','A2'],['pqp','대과거','plus-que-parfait','B1'],['fut','단순미래','futur simple','A2'],['cond','조건법 현재','conditionnel présent','A2'],['condp','조건법 과거','conditionnel passé','B1'],['subj','접속법 현재','subjonctif présent','B1'],['impv','명령법','impératif','A1'],['part','분사','participes','B1']];
+const FMP=['je','tu','il / elle / on','nous','vous','ils / elles'];
+function fmCls(pos){return /^(대명동사|동사)/.test(pos)?'v':/^형용사/.test(pos)?'a':/^(명사|남성|여성명사)/.test(pos)?'n':''}
+function fmKey(h){h=h.replace(/^(?:se |s’|s')/,'').replace(/^(?:le |la |les |l’|un |une |des )/i,'');const c=h.charAt(0).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();return c>='a'&&c<='z'?c:'_'}
+function fmLoad(h){const k=fmKey(h);return FMS[k]||(FMS[k]=fetch('forms/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).catch(()=>{delete FMS[k];return null}))}
+function fmBlock(it){if(it.kind!=='word')return'';const c=fmCls(it.pos);if(!c)return'';const h=it.head;
+ if(/\s/.test(h.replace(/, /g,''))&&!((c==='v'&&/^(se |s’)/.test(h))||(c==='n'&&/^(le |la |les |l’|un |une |des )/i.test(h))))return'';
+ return '<details class="fm" data-fm="'+esc(h)+'"><summary>형태 변화 (성·수·시제)</summary><div class="fmb"><p class="mut">열면 불러옵니다…</p></div></details>'}
+const fmK=k=>k?'<span class="fmk">'+esc(k)+'</span>':'';
+function fmVerb(e,t){const rows=e.T[t],m=FMT.find(x=>x[0]===t);
+ const lab=t==='impv'?['tu','nous','vous']:t==='part'?['participe présent','participe passé','gérondif (en + ppr)']:e.im?['il']:FMP;
+ return '<p class="mut fmcap"><b>'+esc(m[1]+' '+m[2])+'</b> · '+m[3]+'</p><div class="scroll"><table class="fmt"><thead><tr><th>인칭</th><th>형태</th><th>근사 발음</th></tr></thead><tbody>'+rows.map((r,i)=>'<tr><td>'+esc(lab[i]||'')+'</td><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td></tr>').join('')+'</tbody></table></div>'}
+function fmRender(h,e){
+ if(!e)return'<p class="mut">이 낱말은 형태 변화 자료가 없습니다.</p>';
+ if(e.t==='v'){const ts=FMT.filter(x=>e.T[x[0]]);FMD[h]=e;
+  return '<div class="chips">'+ts.map((x,i)=>'<button class="chip'+(i?'':' on')+'" data-fmt="'+x[0]+'">'+x[1]+'<span class="lv">'+x[3]+'</span></button>').join('')+'</div><div class="fmtb">'+fmVerb(e,ts[0][0])+'</div>'+
+   '<p class="fmn">조동사 <b>'+(e.aux==='être'?'être':'avoir')+'</b>'+(e.pr?' · 재귀(대명)동사':'')+'</p>'+(e.n||[]).map(x=>'<p class="fmn mut">'+esc(x)+'</p>').join('')}
+ if(e.t==='a'){const c=e.inv?'':'';const c2=(a,k,g)=>'<td class="fm-'+g+'">'+esc(a)+fmK(e.k&&e.k[k])+'</td>';
+  const mvn=e.mv?'<p class="fmn">모음·무음 h 앞 남성 단수: <b class="fm-m">'+esc(e.mv)+'</b> ('+esc(e.mv)+' ami)</p>':'';
+  return (e.inv?'<p class="fmn"><b>불변 형용사</b> — 성·수에 따라 모양이 변하지 않아요.</p>':'')+'<table class="fma"><thead><tr><th></th><th class="fm-m">남성</th><th class="fm-f">여성</th></tr></thead><tbody><tr><th>단수</th>'+c2(e.ms,0,'m')+c2(e.fs,1,'f')+'</tr><tr><th>복수</th>'+c2(e.mp,2,'m')+c2(e.fp,3,'f')+'</tr></tbody></table>'+mvn+
+   (e.inv?'':'<p class="fmn mut">'+(e.same?'남성·여성 소리가 같아요 — 철자만 달라요.':e.ms===e.fs?'남성·여성 모양이 같아요.':'남성·여성 소리가 달라요.')+'</p>')}
+ const gl={m:['남성','m'],f:['여성','f'],mf:['남·여','g']}[e.g]||['',''];
+ const one=(a,pl)=>a&&a!=='—'?'<b>'+esc(a)+'</b>':'';
+ return '<p class="fmn"><span class="mchip '+(e.g==='mf'?'g':'fm-'+gl[1])+'">'+gl[0]+'</span> '+(e.sg==='—'?'<b>'+esc(e.pl)+'</b> <span class="mut">(복수형으로만 써요)</span>':'<b class="fm-'+(e.g==='f'?'f':'m')+'">'+esc(e.sg)+'</b>'+(e.pl?' → <b>'+esc(e.pl)+'</b>'+(e.pl===e.sg?' <span class="mut">(단수·복수 모양 같음)</span>':''):(e.pl==='—'?'':' <span class="mut">(복수형 미등록)</span>')))+
+  (e.fem?' · 여성형 <b class="fm-f">'+esc(e.fem)+'</b>'+(e.fpl&&e.fpl!==e.fem?' → <b>'+esc(e.fpl)+'</b>':'')+(e.same?' <span class="mut">(소리는 같아요)</span>':''):'')+'</p>'+
+  (e.k&&e.k.some(Boolean)?'<p class="fmn mut">'+esc(e.k.filter(Boolean).join(' · '))+'</p>':'')}
+document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.classList||!d.classList.contains('fm')||!d.open||d.dataset.ld)return;d.dataset.ld='1';const h=d.dataset.fm,b=d.querySelector('.fmb');
+ fmLoad(h).then(sh=>{b.innerHTML=sh===null?'<p class="mut">형태 자료를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.</p>':fmRender(h,sh[h]);if(sh===null)delete d.dataset.ld})},true);
+document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-fmt]');if(!b)return;const box=b.closest('.fm'),e=FMD[box.dataset.fm];if(!e)return;
+ box.querySelectorAll('button[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));box.querySelector('.fmtb').innerHTML=fmVerb(e,b.dataset.fmt)});
 function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+pr(x)+'</li>').join('')+'</ul>':'';
  let h='<article class="item" id="'+it.id+'" data-item="'+it.id+'"><div class="ihd"><div class="t"><div class="iid">'+it.id+' · '+KIND[it.kind]+'</div><div class="head">'+esc(it.head)+'</div><div class="pos">'+esc(it.pos)+'</div></div>'+link(it.id)+'<button class="star'+(S.fav[it.id]?' on':'')+'" data-fav="'+it.id+'" aria-label="즐겨찾기">'+(S.fav[it.id]?'★':'☆')+'</button></div><div class="ibody">';
  h+='<div class="st">'+statusOf(it.id)+'</div><div class="row" style="margin:8px 0">'+(A[it.id+'-h']?'<button class="ib" data-play="'+it.id+'-h">▶ 표제어</button>':'')+'<button class="ib" data-playitem="'+it.id+'">▶ 이 항목 전부</button><button class="ib dl" data-zipitem="'+it.id+'" hidden>⬇ 이 항목 mp3 묶음</button></div>';
@@ -673,7 +709,7 @@ function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=
  if(it.conj){const c=it.conj;h+=L('활용 · '+esc(c.title),'<div class="scroll"><table class="conj"><thead><tr><th>인칭</th><th>형태</th><th>IPA</th><th>근사 발음</th><th></th></tr></thead><tbody>'+
   c.rows.map((r,k)=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><button class="ib" data-play="'+it.id+'-c'+(k+1)+'" aria-label="듣기">▶</button></td></tr>').join('')+'</tbody></table></div>'+ul(c.notes)+mmini(c.mem)+
   (c.preview&&c.preview.length?'<p class="lbl">더 배울 시제 (미리보기, 이해만)</p><ul>'+c.preview.map(p=>'<li>'+esc(p[0])+': <span class="fr-in">'+esc(p[1])+'</span> — '+esc(p[2])+'</li>').join('')+'</ul>':''))}
- h+=L('자주 하는 실수',ul(it.err))+L('예문 '+it.ex.length+'개',it.ex.map(exHTML).join(''));
+ h+=fmBlock(it);h+=L('자주 하는 실수',ul(it.err))+L('예문 '+it.ex.length+'개',it.ex.map(exHTML).join(''));
  h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-rev="'+it.id+'">복습했어요</button><button class="btn sm" data-ind="'+it.id+'">도움 없이 써 봤어요</button></div>';
  return h+'</div></article>'}
 function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-cid="'+(q.audio?q.id:'')+'"><div class="row" style="justify-content:space-between"><span class="qt">TCF 스타일 연습 문제 · '+QT[q.type]+' · '+esc(q.level||'')+(q.sub?' · <b>'+esc(q.sub)+'</b>':'')+'</span>'+link(q.id)+'</div>';
