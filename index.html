@@ -261,6 +261,7 @@ details.qd>.q{margin:0 8px 8px}.qs{font-weight:700;width:1.2em}.qs.ok{color:var(
 .tcard{display:flex;flex-direction:column;gap:4px;text-align:left;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:10px 12px;font:inherit}
 .tcard .tw{font-size:calc(14px*var(--fs))}.tcard .tf{font-size:calc(13px*var(--fs));color:var(--muted)}.tcard .tb{display:flex;gap:4px}.tx{font-size:calc(16px*var(--fs));overflow-wrap:anywhere}
 .tnp{border:1px solid var(--line);border-radius:12px;margin:8px 0}.tnp>summary{padding:10px 12px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center;min-height:44px}.tnp .tw{flex-basis:100%;font-size:calc(13px*var(--fs))}.tnb{padding:0 12px 10px}
+.tnt2{display:table;min-width:560px;table-layout:auto}.tnt2.tn4{min-width:1000px}.tnt2 th,.tnt2 td{vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--line);text-align:left;font-size:calc(14px*var(--fs))}.tnt2 .tng td{background:var(--soft,rgba(128,128,128,.12));font-weight:700}.tnr{cursor:pointer}.tnr:hover{background:rgba(128,128,128,.08)}.tnt2 th{white-space:nowrap}.tnt2.tn2 td:nth-child(2),.tnt2.tn3 td:nth-child(2){min-width:11em}.tnt2 td.fr-in{min-width:13em}
 .tnag td{font-size:calc(15px*var(--fs))}table.fma.tnag th:first-child{width:6.6em;white-space:nowrap}.tnsel .chips{margin:4px 0 8px}#tnv{width:100%;max-width:360px}
 </style>
 </head>
@@ -884,14 +885,21 @@ function tnMine(){const v=($('tnv')||{}).value,o=$('tnvo');if(!o)return;const h=
  if(!TNS.verbs.includes(h)){o.innerHTML='<p class="mut">목록에 있는 동사를 골라 주세요 (예: finir, venir).</p>';return}
  fmLoad(h).then(sh=>{const e=sh&&sh[h];if(($('tnv')||{}).value.trim().replace(/'/g,'’')!==h)return;if(!e||e.t!=='v'){o.innerHTML='<p class="mut">형태 자료가 없습니다.</p>';return}const c=tnSub();
   o.innerHTML='<p class="mut">주어: '+(e.im?'il (비인칭)':{ms:'il',fs:'elle',mp:'ils',fp:'elles'}[c])+' · 조동사 '+esc(e.aux)+'</p><div class="vl">'+IND8.filter(t=>e.T[t]).map(t=>'<a class="vr" href="#tenses/'+t+'"><span class="i">'+esc(TNS.T[t].ko)+'</span><span class="h fr-in">'+formFor(e,t,c)+'</span><span class="g">'+esc(TNS.T[t].fr)+(TNS.T[t].reg==='문어'?' · 문어':'')+'</span><span class="s"></span></a>').join('')+'</div>'})}
+/* 1~3단계 표: 성·수 일치 / 직설법 8시제 / 다른 법. 행을 누르면 그 시제 자세히 */
+function tnStep1(){const st=TNS.noun,aj=TNS.adj,R=['기본형 (-x로 끝남)','명사에 -e 추가 · 형용사 -x → -se','명사에 -s 추가 · 형용사는 단수형과 같음','명사에 -es · 형용사에 -ses'],A=['L’','L’','Les ','Les '];
+ return '<h2>1단계 · 성·수 일치 표</h2><div class="scroll"><table class="conj tnt2 tn1"><thead><tr><th></th><th>명사 (그 학생)</th><th>형용사 (행복한)</th><th>규칙 설명</th></tr></thead><tbody>'+TSUB.map((x,i)=>'<tr><th>'+x[1]+'</th><td>'+A[i]+agr('«'+st[0]+'|'+st[1][i]+'»',x[0])+'</td><td>'+agr('«'+aj[0]+'|'+aj[1][i]+'»',x[0])+'</td><td>'+esc(R[i])+'</td></tr>').join('')+'</tbody></table></div>'}
+function tnStep(n,title,grps,mood){const all=!!(S.ui&&S.ui.t4),cols=all?TSUB:[TSUB[0],TSUB[3]],nc=2+cols.length;
+ const rows=g=>g[1].map(k=>{const t=TNS.T[k];return '<tr class="tnr" data-tk="'+k+'" tabindex="0"><th><b>'+esc(t.ko)+'</b> <i class="fr-in">'+esc(t.fr)+'</i> '+tnBadges(t)+'</th><td>'+esc(t.when)+'</td>'+cols.map(x=>'<td class="fr-in">'+agr(TNS.ex[k][x[0]],x[0])+'</td>').join('')+'</tr>'}).join('');
+ const head=iv=>'<thead><tr><th>시제</th><th>언제 쓰나</th>'+cols.map(x=>'<th>'+x[1]+(iv?' 대상':'')+'</th>').join('')+'</tr></thead>';
+ const tb=(gs,iv)=>'<div class="scroll"><table class="conj tnt2 tn'+n+(all?' tn4':'')+'">'+head(iv)+'<tbody>'+gs.map(g=>'<tr class="tng"><td colspan="'+nc+'">'+esc(g[0])+'</td></tr>'+rows(g)).join('')+'</tbody></table></div>';
+ const tg='<button class="chip'+(all?' on':'')+'" data-t4="'+n+'" aria-pressed="'+all+'">4가지 모두 보기</button>';
+ return '<h2>'+n+'단계 · '+title+'</h2><p class="mut">행을 누르면 그 시제의 자세한 설명이 열려요. '+tg+'</p>'+tb(grps.map(g=>[g[0],g[1]]),0)+(mood?'<h3>명령법</h3>'+tb([['명령법 — 직접 시키는 말',['impv']]],1):'')}
 async function renderTenses(){const B=$('tnbody');await tnsLoad();if(!TNS){B.innerHTML='<p class="empty">시제 자료를 불러오지 못했습니다. 페이지를 새로 고쳐 주세요.</p>';return}
- const c=tnSub(),m=TNK?'d':(S.ui&&S.ui.tm)||'o',st=TNS.noun,aj=TNS.adj,keep=$('tnv')?$('tnv').value:'';
- const cell=(x,i)=>'<td>'+agr('«'+x[0]+'|'+x[1][i]+'»',TSUB[i][0])+'</td>';
+ const c=tnSub(),m=TNK?'d':(S.ui&&S.ui.tm)||'o',keep=$('tnv')?$('tnv').value:'';
  let h='<p class="lede">기본 틀 하나로 모든 시제를 봅니다: <b>[주어 명사] + aller + heureux</b> — 주어의 성·수를 바꾸면 아래 모든 예문이 바뀝니다.</p>'+
   '<div class="box tnsel"><p class="lbl">주어 고르기 (성·수)</p><div class="chips">'+TSUB.map((x,i)=>'<button class="chip'+(c===x[0]?' on':'')+'" data-ts="'+x[0]+'" aria-pressed="'+(c===x[0])+'">'+x[1]+' · '+esc(TNS.frame.subjects[i][2])+'</button>').join('')+'</div>'+
-  '<table class="fma tnag"><thead><tr><th></th><th class="fm-m">남성</th><th class="fm-f">여성</th></tr></thead><tbody><tr><th>명사 단수</th>'+cell(st,0)+cell(st,1)+'</tr><tr><th>명사 복수</th>'+cell(st,2)+cell(st,3)+'</tr><tr><th>형용사 단수</th>'+cell(aj,0)+cell(aj,1)+'</tr><tr><th>형용사 복수</th>'+cell(aj,2)+cell(aj,3)+'</tr></tbody></table>'+
   '<p class="mut">명사·형용사는 여성 <b class="fm-f">-e</b>, 복수 <b>-s</b> (heureux 는 heureuse·heureuses, 남성 복수는 그대로 heureux).</p></div>'+seg('tn',m);
- if(m==='o')h+=tnTimeline()+TNS.groups.map(g=>'<h2>'+esc(g[1])+'</h2><div class="tgrid">'+g[2].map(tnCard).join('')+'</div>').join('');
+ if(m==='o')h+=tnStep1()+tnStep(2,'직설법 8시제 한눈에 표',[['A. 단순 시제 — 동사가 수에만 반응해요',['pres','imp','fut','ps']],['B. 복합 시제 — être 조동사 + 과거분사가 성·수 일치',['pc','pqp','fa','pa']]])+tnStep(3,'다른 법 표',[['조건법 — 단순 = 동사가 수에만 반응',['cond']],['조건법 — 복합 = 과거분사가 성·수 일치',['condp']],['접속법 — 단순',['subj']],['접속법 — 복합',['subjp']]],1)+tnTimeline()+TNS.groups.map(g=>'<h2>'+esc(g[1])+'</h2><div class="tgrid">'+g[2].map(tnCard).join('')+'</div>').join('');
  else h+='<p class="mut">시제를 누르면 쓰임·만드는 법·일치·실수·기억법·퀴즈가 열립니다.</p>'+TNS.groups.map(g=>'<h2>'+esc(g[1])+'</h2>'+g[2].map(k=>tnPanel(k,k===TNK)).join('')).join('');
  h+='<div class="box"><h2 style="margin-top:0">내 단어로 보기</h2><p class="mut">동사를 고르면 위에서 고른 주어로 직설법 8시제를 보여 줍니다.</p><input class="inp" id="tnv" list="tnvl" placeholder="예: finir, venir" autocomplete="off" aria-label="동사 고르기" value="'+esc(keep)+'"><datalist id="tnvl">'+TNS.verbs.map(v=>'<option value="'+esc(v)+'">').join('')+'</datalist><div id="tnvo"></div></div>'+
   '<h2>다음 단계</h2><div class="cgrid">'+TNS.next.map(n=>'<div class="box"><h3>'+esc(n.t)+'</h3>'+(n.b?'<ul>'+n.b.map(x=>'<li>'+pr(x)+'</li>').join('')+'</ul>':'')+(n.q?'<ol>'+n.q.map(x=>'<li>'+esc(x[0])+'<details><summary>모범 답안</summary><p class="fr-in">'+esc(x[1])+'</p></details></li>').join('')+'</ol>':'')+'</div>').join('')+'</div>';
@@ -1165,7 +1173,7 @@ function gOpen(kind,arg){const cl=cur>=0&&CL[cur]?textOf(CL[cur]):null;let u;con
  else{const ta=document.querySelector('[data-draft="'+arg+'"]'),v=ta?ta.value.trim():'';if(!v)return toast('먼저 글을 써 보세요');
   u=kind==='d'?'https://translate.google.com/?sl=fr&tl=ko&op=translate&text='+E(v):'https://www.google.com/search?q='+E('"'+v.split(/[.!?]/)[0].slice(0,80)+'" français grammaire correct')}
  window.open(u,'_blank','noopener')}
-document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data-jump]');if(!t)return;const d=t.dataset;if(d.g){gOpen(d.g,d.gt);return}
+document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data-jump],tr[data-tk]');if(!t)return;const d=t.dataset;if(d.g){gOpen(d.g,d.gt);return}
  if(t.classList.contains('w')){lexPop(d.w,t);return}
  if(d.jump){e.preventDefault();const el=ltReveal(document.getElementById(d.jump));if(el)el.scrollIntoView({block:'start'});return}
  if(d.lt){ltShow(d.lt);ltTop();return}
@@ -1174,6 +1182,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.lo){ltSetMode('g','d');ltRender('g');const el=$(d.lo);if(el)el.scrollIntoView({block:'start'});return}
  if(d.wx){wrOpen(d.wx,1);return}
  if(d.tk){location.hash='tenses/'+d.tk;return}
+ if(d.t4){S.ui=S.ui||{};S.ui.t4=S.ui.t4?0:1;rawSave();const y=window.pageYOffset;renderTenses().then(()=>window.scrollTo(0,y));return}
  if(d.ts){S.ui=S.ui||{};S.ui.ts=d.ts;rawSave();const y=window.pageYOffset;renderTenses().then(()=>window.scrollTo(0,y));return}
  if(d.tq){const [k,i]=d.tq.split(':');TNQ[k]=+i;const p=$('tn-'+k);if(p)p.outerHTML=tnPanel(k,true);return}
  if(d.copy){const u=BASE+'#'+d.copy;navigator.clipboard.writeText(u).then(()=>toast('링크 복사: #'+d.copy),()=>toast(u));return}
