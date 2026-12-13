@@ -281,6 +281,8 @@ details.qd>.q{margin:0 8px 8px}.qs{font-weight:700;width:1.2em}.qs.ok{color:var(
  <a class="m" href="#tenses" data-v="tenses">⏳ 시제 한눈에</a>
  <hr>
  <a class="m" href="#words" data-v="words">단어장</a>
+ <a class="m" href="#write" data-v="write">✍️ 작문 연습<span class="nb" id="nb-write"></span></a>
+ <a class="m" href="#speak" data-v="speak">🗣️ 스피킹 연습<span class="nb" id="nb-speak"></span></a>
  <a class="m" href="#exam" data-v="exam">시험 가이드</a>
  <a class="m" href="#plan" data-v="plan">로드맵</a>
  <hr>
@@ -327,6 +329,16 @@ details.qd>.q{margin:0 8px 8px}.qs{font-weight:700;width:1.2em}.qs.ok{color:var(
  <div class="find"><input id="q" type="search" placeholder="예: bonjour, 나이, thank, V00007" aria-label="단어장 검색" autocomplete="off"></div>
  <div class="chips" id="vchips"></div>
  <div id="vlist"></div>
+</section>
+
+<section class="view" id="v-write" hidden>
+ <h1>✍️ 작문 연습 — 쓰기 EE</h1>
+ <div id="pr-write"></div>
+</section>
+
+<section class="view" id="v-speak" hidden>
+ <h1>🗣️ 스피킹 연습 — 말하기 EO</h1>
+ <div id="pr-speak"></div>
 </section>
 
 <section class="view" id="v-exam" hidden>
@@ -765,7 +777,7 @@ function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-c
   if(q.text)h+='<div class="supp">'+words(q.text)+'</div>';
   h+='<p class="qq">'+words(q.q)+'</p><p class="mut">'+esc(q.qko||'')+'</p>'+q.opts.map((o,k)=>'<button class="opt'+(a!==undefined?(k===q.ans?' ok':k===a?' no':''):'')+'" data-q="'+q.id+'" data-k="'+k+'">'+'ABCD'[k]+'. '+pr(o)+'</button>').join('');
   h+='<div class="fb" '+(a===undefined&&!q._open?'hidden':'')+'><p><b>'+(a===q.ans?'정답입니다.':'정답은 '+'ABCD'[q.ans]+'.')+'</b> '+(q.steps?'':pr(q.why))+'</p>'+(q.trap?'<p class="trap"><b>자주 틀리는 이유</b> '+pr(q.trap)+'</p>':'')+(q.steps?'<details class="stp"'+(q._open?' open':'')+'><summary>풀이 보기 — 4단계와 해설</summary>'+q.steps.map(x=>'<p>'+pr(x)+'</p>').join('')+'<p>'+pr(q.why)+'</p></details>':'')+mmini(q.hook,'기억 고리')+(q.tip?'<p class="mut">전략: '+pr(q.tip)+'</p>':'')+(q.audio?'<p class="mut">스크립트: '+q.audio.map(x=>words(x[1])).join(' / ')+'</p>':'')+'</div>'}
- else{const key=q.id;h+='<p>'+esc(q.prompt)+'</p>'+mmini(q.hook,'답변 뼈대')+'<textarea data-draft="'+key+'" placeholder="먼저 직접 '+(q.type==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[key]||'')+'</textarea>'+
+ else{const key=q.id;h+='<p>'+esc(q.prompt)+'</p>'+mmini(q.hook,'답변 뼈대')+'<textarea data-draft="'+key+'" placeholder="먼저 직접 '+(q.type==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[key]||'')+'</textarea>'+wcHTML(key,q.type)+
   '<div class="row"><button class="btn sm ai-b" data-hint="'+key+'" hidden>힌트 먼저 받기</button><button class="btn sm ai-b" data-fix="'+key+'" hidden>설명과 교정 보기</button><button class="btn sm noai" data-g="d" data-gt="'+key+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+key+'">Google 문법 검색</button></div><div class="ai" id="ai-'+key+'"></div>'+
   '<details class="box"><summary>쓴 뒤에 보기: 모범 답안과 점검표</summary><p class="fr-in">'+words(q.model||'')+'</p>'+(q.rubric?'<ul>'+q.rubric.map(r=>'<li>'+esc(r)+'</li>').join('')+'</ul>':'')+(q.type==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 녹음해서 모범 답안 음성과 비교하세요.</p>':'')+'</details>'}
  return h+'</div>'}
@@ -982,6 +994,40 @@ function renderExam(){$('eguide').innerHTML=EG.map(e=>'<div class="teach"><h3>'+
  const L=base.filter(x=>!qsub||(qsub==='wrong'?wrong(x):x[0].sub===qsub));
  $('qbank').innerHTML=L.length?'<div class="vl">'+L.map(([q,d])=>'<a class="vr" href="#'+q.id+'"><span class="i">'+QT[q.type]+'</span><span class="h ko">'+(q.sub?'['+esc(q.sub)+'] ':'')+esc(q.q||q.prompt||'').slice(0,80)+'</span><span class="g">레슨 '+lessonOfDay(d).n+' · '+esc(q.level||'')+(S.ans[q.id]!==undefined?(S.ans[q.id]===q.ans?' · 맞음':' · 틀림'):'')+'</span><span class="s"></span></a>').join('')+'</div>':'<p class="empty">문제가 없습니다.</p>'}
 
+/* ---------- ✍️ 작문 연습 · 🗣️ 스피킹 연습 (#write, #speak) — 공부 순서대로 한 화면에 모은다 ---------- */
+function wcTxt(t){const n=(t.trim().match(/[A-Za-zÀ-ÿœŒæÆ0-9]+(?:[’'-][A-Za-zÀ-ÿœŒæÆ0-9]+)*/g)||[]).length;return '단어 수 '+n+' (mots)'}
+function wcHTML(k,ty){return ty==='EE'?'<p class="mut" data-wc="'+k+'">'+wcTxt(S.draft[k]||'')+'</p>':''}
+const PCX={write:{sk:'EE',eg:2,
+  steps:['과제를 읽고 받는 사람·목적·요구 단어 수를 먼저 표시합니다.','🧠 답변 뼈대를 보고 3줄 계획(도입·본문·맺음)을 세웁니다.','타이머를 켜고 사전 없이 직접 씁니다. 아래 단어 수가 자동으로 세어집니다.','모범 답안과 점검표로 스스로 채점합니다. 빠진 정보·연결어·일치(성·수·시제)를 확인합니다.','AI 설명·교정(설정에서 켠 경우) 또는 Google 문법 검색으로 틀린 곳을 찾습니다.','고친 문장을 다시 써 보고, 새로 배운 표현은 ☆ 즐겨찾기나 나중에 다시 보기에 넣습니다.'],
+  timers:[['20','과제 1·2 연습 20분'],['30','과제 3 연습 30분'],['60','실전 3과제 60분']]},
+ speak:{sk:'EO',eg:3,
+  steps:['과제를 읽고 상황·역할·질문해야 할 것을 정합니다.','🧠 답변 뼈대에서 핵심 낱말만 메모합니다. 문장을 통째로 쓰지 않습니다.','타이머를 켜고 소리 내어 말하며 휴대폰으로 녹음합니다.','녹음을 들으며 점검표로 확인합니다: 질문 형태, 공손 표현, 이유·예시, 말막힘.','모범 답안을 소리 내어 따라 읽고(쉐도잉), 막힌 표현을 적어 둡니다.','같은 과제를 한 번 더 녹음해 처음 녹음과 비교합니다.'],
+  timers:[['2','과제 1 · 2분'],['2+3.5','과제 2 · 준비 2분 + 3분 30초'],['4.5','과제 3 · 4분 30초']]}};
+let PRF='',PRT=null;
+function prTimer(k){clearInterval(PRT);const el=document.querySelector('#pr-'+view+' .prtm');if(!el)return;if(k==='stop'){el.hidden=true;return}
+ const seg=k.split('+').map(Number);let i=0,end=Date.now()+seg[0]*60000;el.hidden=false;
+ const tick=()=>{let r=Math.max(0,end-Date.now());if(!r&&i<seg.length-1){i++;end=Date.now()+seg[i]*60000;r=seg[i]*60000;toast('준비 끝 — 이제 말하세요')}
+  const m=Math.floor(r/60000),s=Math.floor(r/1000)%60;el.textContent=(seg.length>1?(i?'말하기 ':'준비 '):'⏱ ')+m+':'+String(s).padStart(2,'0')+(r?'':' — 시간 끝');if(!r){clearInterval(PRT);toast('시간이 끝났습니다')}};
+ tick();PRT=setInterval(tick,1000)}
+function renderPrac(v){const X=PCX[v];if(!X)return;const sk=X.sk,box=$('pr-'+v),drafted=id=>!!(S.draft[id]||'').trim();
+ const L=[];P.ready.forEach(d=>{const D=DAYS[d],l=lessonOfDay(d);if(D&&l)(D.exam||[]).forEach(q=>{if(q.type===sk)L.push([q,l])})});
+ const dn=L.filter(x=>drafted(x[0].id)).length,nx=L.find(x=>!drafted(x[0].id)),pc=L.length?dn/L.length*100:0,f=firstOpen();
+ const nb=$('nb-'+v);if(nb)nb.textContent=L.length-dn||'';
+ let h='<p class="lede">'+(sk==='EE'?'쓰기':'말하기')+'에 필요한 것을 공부 순서대로 모았습니다. ① 시험 형식 → ② 연습 방법 → ③ 시험 특강 단원 → ④ 레슨 과제(진도 순서) → ⑤ 속성 코스 과제. 쓴 내용은 레슨의 같은 과제와 함께 저장됩니다.</p>'+
+  '<div class="box"><p><b>'+(sk==='EE'?'작성':'연습 메모')+' '+dn+' / '+L.length+'</b> <span class="mut">'+pc.toFixed(0)+'%</span></p><div class="hbar" role="img" aria-label="'+pc.toFixed(0)+'%"><i style="width:'+pc+'%"></i></div>'+
+  (nx?'<p>다음 과제: <a href="#'+nx[0].id+'"><b>레슨 '+nx[1].n+'</b> · '+esc((nx[0].prompt||'').slice(0,60))+'…</a></p><div class="row"><a class="btn pri" href="#'+nx[0].id+'">다음 과제 하기</a></div>':'<p>준비된 과제를 모두 해 봤습니다. 처음 과제부터 다시 고쳐 쓰면 실력이 더 오릅니다.</p>')+'</div>'+
+  '<div class="box"><p><b>타이머</b> <span class="mut">연습용입니다. 과제별 실제 시간은 공식 안내 확인.</span></p><div class="row">'+X.timers.map(t=>'<button class="btn sm" data-ptm="'+t[0]+'">'+t[1]+'</button>').join('')+'<button class="btn sm" data-ptm="stop">멈춤</button></div><p class="extm prtm" hidden></p></div>';
+ const eg=EG[X.eg];h+='<h2>① 시험 형식</h2><div class="teach"><h3>'+esc(eg[0])+'</h3><p>'+esc(eg[1])+'</p><p class="mut">더 자세한 안내: <a href="#exam">시험 가이드</a></p></div>';
+ h+='<h2>② 연습 방법 — 과제마다 6단계</h2><ol>'+X.steps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ol>';
+ h+='<h2>③ 시험 특강 단원</h2>'+(EXL?'<div class="vl">'+EXL.filter(u=>u.section===sk).map(u=>'<a class="vr" href="#ex-'+u.id.slice(1)+'"><span class="i">🎯 '+esc(u.level)+'</span><span class="h ko">'+esc(u.title)+'</span><span class="g">강의 → 예제 → 과제 → 점검표</span><span class="s"></span></a>').join('')+'</div>':'<p class="empty">시험 특강 자료를 불러오지 못했습니다.</p>');
+ h+='<h2>④ 레슨 과제 — 진도 순서</h2><div class="chips">'+[['','전체 '+L.length],['todo','아직 안 함 '+(L.length-dn)],['done','해 본 것 '+dn]].map(c=>'<button class="chip'+(PRF===c[0]?' on':'')+'" data-pf="'+c[0]+'">'+c[1]+'</button>').join('')+'</div>';
+ const LF=L.filter(x=>!PRF||(PRF==='done')===drafted(x[0].id)),ms=[...new Set(LF.map(x=>x[1].m))];
+ h+=ms.length?ms.map(m=>{const R=LF.filter(x=>x[1].m===m),mo=monthOf(m),md=R.filter(x=>drafted(x[0].id)).length;
+  return '<details class="box"'+(m===f.m||(nx&&nx[1].m===m)?' open':'')+'><summary><b>M'+m+'</b> · '+esc(mo?mo.title:'')+' <span class="mut">'+md+'/'+R.length+'</span></summary><div class="vl">'+R.map(([q,l])=>'<a class="vr" href="#'+q.id+'"><span class="i">'+(drafted(q.id)?'✎ ':'○ ')+'레슨 '+l.n+'</span><span class="h ko">'+(q.sub?'['+esc(q.sub)+'] ':'')+esc((q.prompt||'').slice(0,90))+'</span><span class="g">'+esc(q.level||'')+' · Week '+l.w+' · '+esc(l.topic||'')+'</span><span class="s"></span></a>').join('')+'</div></details>'}).join(''):'<p class="empty">해당하는 과제가 없습니다.</p>';
+ const CT=[];(CWL||[]).forEach(w=>w.tasks.forEach(t=>{if(t.skill===sk)CT.push([t,w])}));
+ h+='<h2>⑤ 속성 코스 과제</h2>'+(CT.length?'<div class="vl">'+CT.map(([t,w])=>'<a class="vr" href="#'+t.id+'"><span class="i">'+(drafted(t.id)?'✎ ':'○ ')+w.week+'주</span><span class="h ko">'+esc((t.prompt||'').slice(0,90))+'</span><span class="g">'+esc(w.level||'')+(t.task?' · '+esc(t.task):'')+'</span><span class="s"></span></a>').join('')+'</div>':'<p class="empty">속성 코스 자료를 불러오지 못했습니다.</p>');
+ box.innerHTML=h}
+
 /* ---------- 로드맵 ---------- */
 function renderPlan(){$('wdh').value=S.pace.wd;$('weh').value=S.pace.we;
  $('pacemsg').textContent=paceMsg();
@@ -1011,7 +1057,7 @@ function renderLog(){const L=P.lessons.length,dn=Object.keys(S.done).length,f=fi
 
 function paceMsg(){const w=5*S.pace.wd+ +S.pace.we;return '현재 설정: 주 '+w+'시간 = 주 약 '+(w/2).toFixed(1)+'레슨 · 마지막 레슨 예정 '+(DATES[DATES.length-1]||'—')}
 /* ---------- 라우팅 · 학습 위치 ---------- */
-const VIEWS=['today','lessons','words','exam','plan','log','favs','wrong','later','glossary','guide','memory','settings'];
+const VIEWS=['today','lessons','words','write','speak','exam','plan','log','favs','wrong','later','glossary','guide','memory','settings'];
 let routing=false,shown=false,RP=null,fkj=0,sheetIn=false;
 function hnow(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}return h}
 const nf=t=>'<div class="box"><p><b>'+t+'</b></p><p><a class="btn" href="#lessons">전체 일정으로 →</a></p></div>';
@@ -1036,7 +1082,7 @@ async function route0(){let h=hnow()||'today';if(/^[WVICP]\d{1,5}(-(\d+|h|c\d))?
  if(!v){v='today'}
  if(v!=='crash')CR.h=null;
  view=v;shown=true;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
- if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
+ if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='write'||v==='speak'){await loadAll();renderPrac(v)}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
  if(v==='favs'){await loadAll();renderFavs()}if(v==='wrong'){await loadAll();renderWrong()}if(v==='later')renderLater();if(v==='glossary')renderGlossary();if(v==='guide')renderGuide();if(v==='memory')renderMemory();if(v==='crash'){hhPos();renderCrash()}if(v==='tenses')await renderTenses();if(v==='settings'){await loadAll();renderSettings()}
  const key=v==='lesson'?'l'+curLesson:v==='month'||v==='crash'?h:v;
  if(target){let el=document.getElementById(target)||(tid&&document.getElementById(tid));if(v==='lesson')el=ltReveal(el||ltFind(target)||ltFind(tid));if(el){const sc=()=>el.scrollIntoView({block:v==='guide'||v==='tenses'?'start':'center'});sc();if(v==='guide'&&window.ResizeObserver){const ro=new ResizeObserver(()=>{if(hnow()===h&&view==='guide')sc();else ro.disconnect()}),off=()=>ro.disconnect();ro.observe($('gbody'));setTimeout(off,3000);['wheel','touchstart','keydown'].forEach(t=>addEventListener(t,off,{once:true,passive:true}))} /* 글꼴이 늦게 바뀌어 길이가 변하면 제자리로 다시 맞춘다(3초 안, 직접 스크롤하면 중단) */
@@ -1182,6 +1228,8 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.lo){ltSetMode('g','d');ltRender('g');const el=$(d.lo);if(el)el.scrollIntoView({block:'start'});return}
  if(d.wx){wrOpen(d.wx,1);return}
  if(d.tk){location.hash='tenses/'+d.tk;return}
+ if(d.pf!==undefined){PRF=d.pf;renderPrac(view);return}
+ if(d.ptm){prTimer(d.ptm);return}
  if(d.t4){S.ui=S.ui||{};S.ui.t4=S.ui.t4?0:1;rawSave();const y=window.pageYOffset;renderTenses().then(()=>window.scrollTo(0,y));return}
  if(d.ts){S.ui=S.ui||{};S.ui.ts=d.ts;rawSave();const y=window.pageYOffset;renderTenses().then(()=>window.scrollTo(0,y));return}
  if(d.tq){const [k,i]=d.tq.split(':');TNQ[k]=+i;const p=$('tn-'+k);if(p)p.outerHTML=tnPanel(k,true);return}
@@ -1219,7 +1267,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.ghx){S.gh=1;save();renderHint();return}
  if(d.home){goHome();return}
  if(d.x){$('pop').hidden=true;return}});
-document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.draft;if(k){S.draft[k]=e.target.value;save()}});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.draft;if(k){S.draft[k]=e.target.value;save();const c=document.querySelector('[data-wc="'+k+'"]');if(c)c.textContent=wcTxt(e.target.value)}});
 $('q').addEventListener('input',()=>{$('vlist').innerHTML=vRows()});$('lq').addEventListener('input',renderLessons);
 function setPace(wd,we){S.pace={wd:Math.max(0,+wd||0),we:Math.max(0,+we||0)};save();DATES=planDates()||[];renderPlan();paintTop();toast('예정일을 다시 계산했습니다')}
 $('paceok').addEventListener('click',()=>setPace($('wdh').value,$('weh').value));
@@ -1445,7 +1493,7 @@ function cwScore(qs,lbl){const a=qs.filter(q=>S.ans[q.id]!==undefined),ok=a.filt
 function cwTask(t){const T={EO:'말하기 EO',EE:'쓰기 EE'}[t.skill]||t.skill;
  return '<div class="q cwtask" id="'+t.id+'"><div class="row" style="justify-content:space-between"><span class="qt">'+T+' · '+esc(t.task)+(t.time?' · ⏱ '+esc(t.time):'')+'</span>'+link(t.id)+'</div><p class="qq">'+words(t.prompt)+'</p>'+(t.promptko?'<p class="mut">'+esc(t.promptko)+'</p>':'')+
   (t.plan?'<div class="box"><p class="lbl">준비 틀</p>'+t.plan.map(x=>'<p>'+pr(x)+'</p>').join('')+'</div>':'')+mmini(t.hook,'답변 뼈대')+
-  '<textarea data-draft="'+t.id+'" placeholder="먼저 직접 '+(t.skill==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[t.id]||'')+'</textarea>'+
+  '<textarea data-draft="'+t.id+'" placeholder="먼저 직접 '+(t.skill==='EO'?'말할 내용을 적거나 녹음한 뒤 요점':'써 보세요')+'…">'+esc(S.draft[t.id]||'')+'</textarea>'+wcHTML(t.id,t.skill)+
   '<div class="row"><button class="btn sm noai" data-g="d" data-gt="'+t.id+'">Google 번역으로 내 글 확인</button><button class="btn sm noai" data-g="ds" data-gt="'+t.id+'">Google 문법 검색</button></div>'+
   '<details class="box"><summary>쓴 뒤에 보기: 모범 답안(한국어 포함)과 점검표</summary><p class="fr-in">'+words(t.model)+'</p><details><summary>한국어 번역 보기</summary><p class="ko">'+esc(t.modelko)+'</p></details>'+(t.weak?'<p class="lbl">약한 답안 (이렇게 쓰면 점수를 잃어요)</p><p class="fr-in">'+words(t.weak)+'</p><p class="lbl">고친 점</p><p>'+pr(t.fix)+'</p>':'')+'<p class="lbl">점검표</p><ul>'+t.rubric.map(r=>'<li><label><input type="checkbox"> '+pr(r)+'</label></li>').join('')+'</ul>'+(t.skill==='EO'?'<p class="mut">말하기는 글만으로 발음을 평가할 수 없습니다. 소리 내어 녹음해 들어 보세요. (모범 답안은 음성이 없습니다)</p>':'')+'</details></div>'}
 function cwWeekHTML(n){const w=CWW[n];if(!w)return '<div class="box"><p><b>없는 주차입니다.</b> (1~24주)</p><a class="btn" href="#crash">속성 코스로</a></div>';
