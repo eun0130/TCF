@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>시안 · 디자인 시스템 (색·글자·시제 표)</title>
+<style>
+/* ============================================================
+   TOKENS — index.html 의 :root 를 이 블록으로 바꿔 넣을 수 있게 변수만 씀.
+   light-dark() 로 밝게/어둡게 한 번에. data-theme 로 강제 전환 (앱과 같은 방식).
+   ============================================================ */
+:root{color-scheme:light dark;
+ /* 색 — 바탕은 따뜻한 종이, 강조는 공책 파랑 하나 */
+ --bg:light-dark(#F8F6F1,#14171F);
+ --surface:light-dark(#FFFFFF,#1B1F29);
+ --surface-2:light-dark(#F1EEE7,#232835);
+ --ink:light-dark(#1F2430,#E8EAEF);
+ --muted:light-dark(#5A6170,#A3A9B6);
+ --line:light-dark(#E4DFD5,#303644);
+ --line-strong:light-dark(#CFC8BA,#424A5C);
+ --accent:light-dark(#3048B8,#9AACF6);
+ --accent-soft:light-dark(#E8ECFA,#252E4E);
+ --on-accent:light-dark(#FFFFFF,#11162B);
+ /* 태그용 부드러운 색 (배경 / 글자) */
+ --m-bg:light-dark(#E6EEFB,#1F2A44);   --m-fg:light-dark(#2B4C9B,#AFC4F6);   /* 남성 */
+ --f-bg:light-dark(#FBE8EC,#3A2129);   --f-fg:light-dark(#A3324B,#F3AEBD);   /* 여성 */
+ --pl-bg:light-dark(#EFEBF8,#2A2540);  --pl-fg:light-dark(#57469A,#C7BCF2);  /* 복수 */
+ --info-bg:light-dark(#E2F1F3,#17323A);--info-fg:light-dark(#1E5F6E,#95D3DD);/* 정보 */
+ --ok-bg:light-dark(#E4F2E7,#1B3324);  --ok-fg:light-dark(#2B6A3C,#9DD9AB);  /* 맞음 */
+ --warn-bg:light-dark(#FBF0D9,#3A2E14);--warn-fg:light-dark(#7F530A,#E9C77C);/* 주의 */
+ --rec:light-dark(#B42335,#F38C99);
+ /* 글꼴 — 한국어 먼저, 프랑스어 문장은 세리프 */
+ --ko:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","IBM Plex Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --fr:"Source Serif 4","Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+ /* 글자 크기 단계 — 화면 폭에 따라 부드럽게. --fs 는 앱의 '글자 크기' 설정 배율 */
+ --fs:1;
+ --t-display:calc(clamp(1.875rem,1.45rem + 1.7vw,2.5rem)*var(--fs));   --lh-display:1.15;
+ --t-h1:calc(clamp(1.5rem,1.3rem + .85vw,2rem)*var(--fs));              --lh-h1:1.22;
+ --t-h2:calc(clamp(1.25rem,1.16rem + .4vw,1.5rem)*var(--fs));           --lh-h2:1.3;
+ --t-h3:calc(clamp(1.0625rem,1.03rem + .18vw,1.1875rem)*var(--fs));     --lh-h3:1.4;
+ --t-body:calc(clamp(1rem,.975rem + .12vw,1.0625rem)*var(--fs));        --lh-body:1.7;
+ --t-fr:calc(clamp(1.125rem,1.06rem + .3vw,1.3125rem)*var(--fs));       --lh-fr:1.5;
+ --t-small:calc(.875rem*var(--fs));                                     --lh-small:1.55;
+ --t-caption:calc(.8125rem*var(--fs));                                  --lh-caption:1.45;
+ /* 간격 (4px 단위) */
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;
+ /* 모서리 */
+ --r-sm:6px;--r:10px;--r-lg:14px;--r-pill:999px;
+ /* 그림자 — 아래로 살짝, 부드럽게 */
+ --sh-1:0 1px 2px light-dark(rgba(31,36,48,.06),rgba(0,0,0,.3));
+ --sh-2:0 6px 18px -8px light-dark(rgba(31,36,48,.18),rgba(0,0,0,.55)),0 1px 2px light-dark(rgba(31,36,48,.05),rgba(0,0,0,.3));
+ /* 레이아웃 */
+ --hh:56px;--side:260px;--measure:68ch;--wide:1120px;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+@media(min-width:768px){:root{--fs:1.0625}}
+
+/* ============ 바탕 ============ */
+*,*::before,*::after{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-padding-top:calc(var(--hh) + 16px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-body)/var(--lh-body) var(--ko);overflow-x:clip;-webkit-font-smoothing:antialiased}
+::selection{background:var(--accent-soft);color:var(--ink)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+h1,h2,h3{font-family:var(--ko);font-weight:700;letter-spacing:-.01em;text-wrap:balance;color:var(--ink)}
+h1{font-size:var(--t-h1);line-height:var(--lh-h1);margin:var(--s2) 0 var(--s3)}
+h2{font-size:var(--t-h2);line-height:var(--lh-h2);margin:var(--s7) 0 var(--s3)}
+h3{font-size:var(--t-h3);line-height:var(--lh-h3);margin:var(--s5) 0 var(--s2)}
+p{margin:var(--s2) 0}
+.display{font-size:var(--t-display);line-height:var(--lh-display);font-weight:700;letter-spacing:-.02em}
+.small{font-size:var(--t-small);line-height:var(--lh-small)}
+.cap{font-size:var(--t-caption);line-height:var(--lh-caption)}
+.mut{color:var(--muted)}
+.fr{font-family:var(--fr);font-size:var(--t-fr);line-height:var(--lh-fr);font-weight:500}
+.prose{max-width:var(--measure)}
+button{font:inherit;color:inherit;cursor:pointer}
+svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* ============ 상단 바 + 메뉴 ============ */
+.top{position:sticky;top:0;z-index:30;height:var(--hh);display:flex;align-items:center;gap:var(--s3);padding:0 max(var(--s4),env(safe-area-inset-right)) 0 max(var(--s4),env(safe-area-inset-left));background:color-mix(in srgb,var(--bg) 94%,transparent);border-bottom:1px solid var(--line)}
+.logo{font:700 var(--t-h3)/1 var(--ko);color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo i{font:italic 600 1.08em var(--fr);color:var(--accent);margin-right:.2em}
+.top .sp{flex:1}
+.iconbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);color:var(--ink)}
+.iconbtn:hover{border-color:var(--line-strong)}
+#side{position:fixed;top:0;bottom:0;left:0;z-index:40;width:min(var(--side),86vw);background:var(--surface);border-right:1px solid var(--line);padding:var(--s3) var(--s3) var(--s6);overflow:auto;transform:translateX(-100%);visibility:hidden;transition:transform .22s cubic-bezier(.2,.8,.2,1),visibility .22s}
+html.sb #side{transform:none;visibility:visible}
+#sbk{display:none;position:fixed;inset:0;z-index:35;background:rgba(15,18,26,.4)}
+html.sb #sbk{display:block}
+.sbh{display:flex;align-items:center;justify-content:space-between;padding:0 var(--s1) var(--s2) var(--s3);font:700 var(--t-small) var(--ko);color:var(--muted)}
+.nav a{display:flex;align-items:center;gap:var(--s2);min-height:44px;padding:var(--s2) var(--s3);border-radius:var(--r);color:var(--ink);text-decoration:none;font:500 var(--t-small)/1.3 var(--ko)}
+.nav a:hover{background:var(--surface-2)}
+.nav a[aria-current=page]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav .nb{margin-left:auto;font:600 var(--t-caption) var(--ko);color:var(--muted);font-variant-numeric:tabular-nums}
+.nav hr{border:0;border-top:1px solid var(--line);margin:var(--s2) var(--s2)}
+.nav .grp{font:600 var(--t-caption) var(--ko);color:var(--muted);padding:var(--s3) var(--s3) var(--s1)}
+@media(min-width:1100px){
+ body{padding-left:var(--side)}
+ #side{transform:none;visibility:visible;width:var(--side);z-index:25;transition:none}
+ html.sb #sbk{display:none}
+ #mnu,.sbh .iconbtn{display:none}
+}
+
+/* ============ 본문 틀 ============ */
+main{max-width:var(--wide);margin:0 auto;padding:var(--s5) max(var(--s4),env(safe-area-inset-right)) var(--s8) max(var(--s4),env(safe-area-inset-left))}
+@media(min-width:768px){main{padding-inline:var(--s6)}}
+.note{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s4) var(--s5);box-shadow:var(--sh-1)}
+.note p{margin:var(--s1) 0}.note ol{margin:var(--s1) 0;padding-inline-start:1.3em}.note li{margin:2px 0}
+
+/* ============ 토큰 보기 ============ */
+.swg{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,100%),1fr));gap:var(--s3)}
+.sw{border:1px solid var(--line);border-radius:var(--r);overflow:hidden;background:var(--surface)}
+.sw .c{height:56px;display:flex;align-items:flex-end;padding:var(--s2);font:600 var(--t-small)/1 var(--ko)}
+.sw .k{padding:var(--s2) var(--s3);font-size:var(--t-caption);line-height:1.4}
+.sw .k code{font:500 var(--t-caption) ui-monospace,Consolas,monospace;color:var(--muted)}
+.ratio{font-variant-numeric:tabular-nums;font-weight:700}
+.ratio.ok{color:var(--ok-fg)}.ratio.no{color:var(--f-fg)}
+.scale{border-top:1px solid var(--line)}
+.scale>div{display:grid;grid-template-columns:7.5rem minmax(0,1fr);gap:var(--s1) var(--s4);align-items:baseline;padding:var(--s3) 0;border-bottom:1px solid var(--line)}
+.scale .lab{font-size:var(--t-caption);line-height:1.4;color:var(--muted)}
+.scale .lab b{display:block;color:var(--ink);font-size:var(--t-small)}
+@media(max-width:520px){.scale>div{grid-template-columns:1fr}}
+.spc{display:flex;flex-wrap:wrap;gap:var(--s4);align-items:flex-end}
+.spc span{display:flex;flex-direction:column;align-items:center;gap:var(--s1);font-size:var(--t-caption);color:var(--muted)}
+.spc i{display:block;background:var(--accent-soft);border:1px solid color-mix(in srgb,var(--accent) 30%,transparent);border-radius:2px}
+.rads{display:flex;flex-wrap:wrap;gap:var(--s4)}
+.rads div{width:96px;height:64px;background:var(--surface);border:1px solid var(--line-strong);display:flex;align-items:center;justify-content:center;font-size:var(--t-caption);color:var(--muted)}
+.shs{display:flex;flex-wrap:wrap;gap:var(--s5)}.shs div{width:150px;height:80px;border-radius:var(--r-lg);background:var(--surface);display:flex;align-items:center;justify-content:center;font-size:var(--t-caption);color:var(--muted)}
+
+/* ============ 컴포넌트 ============ */
+.row{display:flex;flex-wrap:wrap;gap:var(--s2);align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s2);min-height:44px;padding:0 var(--s4);border-radius:var(--r);border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font:600 var(--t-small)/1 var(--ko);text-decoration:none;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.pri:hover{background:color-mix(in srgb,var(--accent) 88%,var(--ink))}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--accent)}.btn.ghost:hover{background:var(--accent-soft)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.rec[aria-pressed=true]{background:var(--rec);border-color:var(--rec);color:var(--on-accent)}
+.chip{display:inline-flex;align-items:center;min-height:36px;padding:0 var(--s3);border-radius:var(--r-pill);border:1px solid var(--line-strong);background:var(--surface);font:600 var(--t-caption)/1 var(--ko);color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(pointer:coarse){.chip{min-height:44px}}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px var(--s2);border-radius:var(--r-sm);font:600 var(--t-caption)/1.5 var(--ko);background:var(--surface-2);color:var(--muted);white-space:nowrap}
+.tag.m{background:var(--m-bg);color:var(--m-fg)}.tag.f{background:var(--f-bg);color:var(--f-fg)}.tag.pl{background:var(--pl-bg);color:var(--pl-fg)}
+.tag.info{background:var(--info-bg);color:var(--info-fg)}.tag.ok{background:var(--ok-bg);color:var(--ok-fg)}.tag.warn{background:var(--warn-bg);color:var(--warn-fg)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-1)}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:var(--s4);align-items:start}
+
+/* 레슨 카드 */
+.lc-h{display:flex;gap:var(--s3);align-items:flex-start;padding:var(--s4) var(--s5) var(--s3);border-bottom:1px solid var(--line)}
+.lc-h .t{flex:1}
+.lc-id{font:600 var(--t-caption)/1.4 var(--ko);color:var(--muted);font-variant-numeric:tabular-nums}
+.lc-w{font:600 calc(var(--t-h2)*1.05)/1.2 var(--fr);margin:2px 0 0}
+.lc-b{padding:var(--s3) var(--s5) var(--s4)}
+.ex{padding:var(--s3) 0}.ex+.ex{border-top:1px solid var(--line)}
+.ex .fr{margin:0}
+.kp{margin:var(--s1) 0 0;color:var(--accent);font-size:var(--t-small)}
+.ko{margin:2px 0 0;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
+.lc-b .row{margin-top:var(--s2)}
+
+/* 문장 연습 카드 */
+.pc{padding:var(--s4) var(--s5) var(--s5)}
+.pc-q{display:flex;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
+.pc-n{font:700 var(--t-caption) var(--ko);color:var(--muted);font-variant-numeric:tabular-nums}
+.pc-ko{font:700 var(--t-h3)/var(--lh-h3) var(--ko);margin:var(--s1) 0 var(--s1)}
+textarea{display:block;width:100%;min-height:96px;margin:var(--s3) 0 var(--s2);padding:var(--s3);font:500 var(--t-fr)/var(--lh-fr) var(--fr);color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);resize:vertical}
+textarea::placeholder{color:var(--muted);opacity:1;font-family:var(--ko);font-size:var(--t-small)}
+textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
+.ans{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--ok-bg);color:var(--ink)}
+.ans .fr{margin:0;color:var(--ok-fg);font-weight:600}
+.ans ul{margin:var(--s2) 0 0;padding-inline-start:1.2em;font-size:var(--t-small)}
+[hidden]{display:none!important}
+
+/* ============ 시제 표 (넓으면 표, 좁으면 카드) ============ */
+.tw{container-type:inline-size;margin-top:var(--s3)}
+.tt{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-small);line-height:var(--lh-small)}
+.tt .when{color:var(--muted)}
+.tt .fx{font:500 calc(var(--t-small)*1.08)/1.5 var(--fr);overflow-wrap:break-word;hyphens:auto}
+.tt .nm b{font:700 var(--t-small)/1.35 var(--ko);display:block}
+.tt .nm i{font:italic 500 var(--t-small)/1.35 var(--fr);color:var(--muted);display:block}
+.tt .nm .tags{margin-top:var(--s1)}
+.ag-m{color:var(--m-fg)}.ag-f{color:var(--f-fg)}.ag b{font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.ag-p b{text-decoration-style:double}
+/* 넓은 화면: 진짜 표 — 고정 열 폭, 글은 칸 안에서 줄바꿈 (가로로 잘리지 않음) */
+@container (min-width:860px){
+ .tt{table-layout:fixed;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg)}
+ .tt col.c-nm{width:9.5rem}.tt col.c-wh{width:17%}
+ .tt th,.tt td{padding:var(--s3) var(--s3);text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+ .tt thead th{position:sticky;top:var(--hh);z-index:2;background:var(--surface-2);font:700 var(--t-caption)/1.4 var(--ko);color:var(--muted);border-bottom:1px solid var(--line-strong)}
+ .tt thead th:first-child{border-top-left-radius:var(--r-lg)}.tt thead th:last-child{border-top-right-radius:var(--r-lg)}
+ .tt thead .hm{color:var(--m-fg)}.tt thead .hf{color:var(--f-fg)}
+ .tt tr.g td{background:var(--bg);font:700 var(--t-small)/1.4 var(--ko);color:var(--ink);padding-block:var(--s2)}
+ .tt tbody tr.r:hover td,.tt tbody tr.r:hover th{background:color-mix(in srgb,var(--accent-soft) 45%,var(--surface))}
+ .tt tbody tr:last-child>*{border-bottom:0}
+ .tt td[data-l]::before{content:none}
+}
+/* 좁은 화면: 시제 하나 = 카드 하나, 형태는 이름표를 달고 세로로 */
+@container (max-width:859.98px){
+ .tt,.tt tbody{display:block}
+ .tt thead,.tt colgroup{display:none}
+ .tt tbody{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:var(--s3)}
+ .tt tr.g{display:block;grid-column:1/-1;margin-top:var(--s3)}
+ .tt tr.g td{display:block;font:700 var(--t-small)/1.4 var(--ko);color:var(--muted)}
+ .tt tr.r{display:block;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s4);box-shadow:var(--sh-1)}
+ .tt tr.r>*{display:block;padding:0}
+ .tt tr.r>.nm{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px var(--s2);text-align:left}
+ .tt .nm b{display:inline;font-size:var(--t-h3)}.tt .nm i{display:inline}.tt .nm .tags{margin:0 0 0 auto}
+ .tt .when{margin:var(--s1) 0 var(--s3)}
+ .tt td.fx{padding:var(--s2) 0;border-top:1px solid var(--line);font-size:calc(var(--t-body)*1.02)}
+ .tt td[data-l]::before{content:attr(data-l);display:block;font:600 var(--t-caption)/1.4 var(--ko);color:var(--muted);margin-bottom:2px}
+ .tt td.lm::before{color:var(--m-fg)}.tt td.lf::before{color:var(--f-fg)}
+}
+.tt.two .x4{display:none}
+
+/* 움직임 줄이기 */
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+@media(hover:none){.nav a:hover,.btn:hover{background:inherit}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+ <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></symbol>
+ <symbol id="i-rec" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l10-6.5z"/></symbol>
+ <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.8z"/></symbol>
+ <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+</svg>
+
+<header class="top">
+ <button class="iconbtn" id="mnu" aria-label="메뉴 열기" aria-controls="side" aria-expanded="false"><svg class="i"><use href="#i-menu"/></svg></button>
+ <a class="logo" href="#"><i>Français</i>TCF 코치</a>
+ <span class="sp"></span>
+ <button class="btn" style="min-height:36px;padding:0 12px">발음</button>
+ <button class="iconbtn" id="thm" aria-label="밝게·어둡게 바꾸기"><svg class="i"><use href="#i-moon"/></svg></button>
+</header>
+
+<nav id="side" aria-label="메뉴">
+ <div class="sbh"><span>메뉴</span><button class="iconbtn" id="sbx" aria-label="메뉴 닫기"><svg class="i"><use href="#i-x"/></svg></button></div>
+ <div class="nav">
+  <a href="#">홈</a>
+  <a href="#">사용 설명서</a>
+  <a href="#">진도<span class="nb">12</span></a>
+  <a href="#">전체 일정 보기</a>
+  <a href="#">속성 코스<span class="nb">3</span></a>
+  <a href="#">시험 특강</a>
+  <a href="#tenses" aria-current="page">시제 한눈에</a>
+  <hr>
+  <div class="grp">연습</div>
+  <a href="#">단어장</a>
+  <a href="#">작문 연습<span class="nb">5</span></a>
+  <a href="#">문장 작문 연습</a>
+  <a href="#">스피킹 연습</a>
+  <a href="#">스피킹 문장 연습<span class="nb">8</span></a>
+  <hr>
+  <a href="#">즐겨찾기</a>
+  <a href="#">오답노트<span class="nb">4</span></a>
+  <a href="#">내 녹음</a>
+ </div>
+</nav>
+<div id="sbk"></div>
+
+<main>
+ <div class="note prose">
+  <p><b>이번 시안의 3가지 변화</b></p>
+  <ol class="small">
+   <li><b>글자 크기 7단계로 통일</b> — 제목·본문·작은 글이 화면마다 따로 놀지 않고, 폰·패드·PC에서 자연스럽게 커지고 작아집니다.</li>
+   <li><b>부드러운 파스텔 색 + 파랑 하나</b> — 남성·여성·복수 같은 태그는 연한 색, 강조는 공책 파랑만. 모든 글자 대비 4.5:1 이상.</li>
+   <li><b>시제 표가 잘리지 않음</b> — 넓은 화면은 칸 안에서 줄바꿈하는 표, 좁은 화면은 시제마다 카드로 바뀝니다.</li>
+  </ol>
+  <p class="cap mut">참고한 디자인: Apple Books·Notion 의 차분한 읽기 화면, Linear 의 촘촘한 표와 간격, Duolingo 새 웹의 부드러운 색 태그.</p>
+ </div>
+
+ <h1 class="display" style="margin-top:var(--s6)">디자인 시스템 시안</h1>
+ <p class="prose mut">색·글자·간격을 변수로 정해 두고, 모든 화면이 그 변수만 씁니다. 오른쪽 위 달 버튼으로 어둡게 보기도 확인할 수 있어요.</p>
+
+ <h2>1. 색</h2>
+ <p class="small mut prose">숫자는 그 색 글자를 바탕(--bg)이나 자기 배경 위에 썼을 때의 대비입니다. 이 페이지가 열릴 때 직접 계산해요.</p>
+ <div class="swg" id="sw1"></div>
+ <h3>태그 색</h3>
+ <div class="swg" id="sw2"></div>
+
+ <h2>2. 글자</h2>
+ <div class="scale">
+  <div><span class="lab"><b>Display</b>30→40px · 1.15</span><span class="display">시제 한눈에</span></div>
+  <div><span class="lab"><b>H1</b>24→32px · 1.22</span><span style="font:700 var(--t-h1)/var(--lh-h1) var(--ko)">직설법 8시제</span></div>
+  <div><span class="lab"><b>H2</b>20→24px · 1.3</span><span style="font:700 var(--t-h2)/var(--lh-h2) var(--ko)">2단계 · 직설법 8시제 한눈에 표</span></div>
+  <div><span class="lab"><b>H3</b>17→19px · 1.4</span><span style="font:700 var(--t-h3)/var(--lh-h3) var(--ko)">B. 복합 시제 — être 조동사 + 과거분사</span></div>
+  <div><span class="lab"><b>Body</b>16→17px · 1.7</span><span>기본 틀 하나로 모든 시제를 봅니다. 주어의 성·수를 바꾸면 아래 모든 예문이 바뀝니다.</span></div>
+  <div><span class="lab"><b>French</b>18→21px · 1.5</span><span class="fr">L’étudiante est allée à l’école hier, heureuse.</span></div>
+  <div><span class="lab"><b>Small</b>14px · 1.55</span><span class="small">행을 누르면 그 시제의 자세한 설명이 열려요.</span></div>
+  <div><span class="lab"><b>Caption</b>13px · 1.45</span><span class="cap mut">구어·문어 · A1 · 남성 단수</span></div>
+ </div>
+
+ <h2>3. 간격 · 모서리 · 그림자</h2>
+ <div class="spc" aria-label="간격 단계">
+  <span><i style="width:4px;height:4px"></i>4</span><span><i style="width:8px;height:8px"></i>8</span><span><i style="width:12px;height:12px"></i>12</span><span><i style="width:16px;height:16px"></i>16</span><span><i style="width:24px;height:24px"></i>24</span><span><i style="width:32px;height:32px"></i>32</span><span><i style="width:48px;height:48px"></i>48</span><span><i style="width:64px;height:64px"></i>64</span>
+ </div>
+ <div class="rads" style="margin-top:var(--s5)"><div style="border-radius:var(--r-sm)">6 · 태그</div><div style="border-radius:var(--r)">10 · 버튼</div><div style="border-radius:var(--r-lg)">14 · 카드</div><div style="border-radius:var(--r-pill)">999 · 칩</div></div>
+ <div class="shs" style="margin-top:var(--s5)"><div style="box-shadow:var(--sh-1);border:1px solid var(--line)">그림자 1 · 카드</div><div style="box-shadow:var(--sh-2)">그림자 2 · 떠 있는 창</div></div>
+
+ <h2>4. 버튼 · 칩 · 태그</h2>
+ <div class="row">
+  <button class="btn pri">다음 레슨</button>
+  <button class="btn">다시 듣기</button>
+  <button class="btn ghost">건너뛰기</button>
+  <button class="btn" disabled>제출 (비활성)</button>
+ </div>
+ <div class="row" style="margin-top:var(--s3)">
+  <button class="chip" aria-pressed="true">남성 단수 · L’étudiant</button>
+  <button class="chip" aria-pressed="false">여성 단수 · L’étudiante</button>
+  <button class="chip" aria-pressed="false">남성 복수 · Les étudiants</button>
+  <button class="chip" aria-pressed="false">여성 복수 · Les étudiantes</button>
+ </div>
+ <div class="row" style="margin-top:var(--s3)">
+  <span class="tag m">남성</span><span class="tag f">여성</span><span class="tag pl">복수</span><span class="tag info">구어·문어</span><span class="tag ok">복습 완료</span><span class="tag warn">문어 전용</span><span class="tag">A1</span>
+ </div>
+
+ <h2>5. 레슨 카드 · 문장 연습 카드</h2>
+ <div class="cgrid">
+  <article class="card">
+   <div class="lc-h">
+    <div class="t"><div class="lc-id">1-1 · 자기소개</div><p class="lc-w">coréen, coréenne</p><p class="small mut" style="margin:0">형용사 · 한국의, 한국 사람</p></div>
+    <button class="iconbtn" aria-label="즐겨찾기" style="border:0;background:none;color:var(--muted)"><svg class="i"><use href="#i-star"/></svg></button>
+   </div>
+   <div class="lc-b">
+    <div class="ex">
+     <p class="fr">Moi, je suis coréenne.</p>
+     <p class="kp">무아, 쥬 쒸 꼬레엔.</p>
+     <p class="ko">저는 한국 사람이에요.</p>
+     <div class="tags"><span class="tag f">여성</span><span class="tag info">현재</span><span class="tag">A1</span></div>
+    </div>
+    <div class="ex">
+     <p class="fr">Moi, je suis coréen.</p>
+     <p class="kp">무아, 쥬 쒸 꼬레앙.</p>
+     <p class="ko">저는 한국 사람이에요. (남성)</p>
+     <div class="tags"><span class="tag m">남성</span><span class="tag info">현재</span></div>
+     <div class="row"><button class="btn"><svg class="i"><use href="#i-play"/></svg>듣기</button><button class="btn ghost">천천히</button></div>
+    </div>
+   </div>
+  </article>
+
+  <article class="card pc">
+   <div class="pc-q"><span class="pc-n">3 / 40</span><span class="fr" style="font-size:var(--t-body)">Vous êtes de quelle nationalité ?</span></div>
+   <p class="pc-ko">저는 한국 사람이에요.</p>
+   <p class="small mut" style="margin:0">프랑스어로 말하거나 써 보세요.</p>
+   <textarea aria-label="내 답" placeholder="여기에 프랑스어로 쓰기"></textarea>
+   <div class="row">
+    <button class="btn" id="mic"><svg class="i"><use href="#i-mic"/></svg>말로 쓰기</button>
+    <button class="btn rec" id="rec" aria-pressed="false"><svg class="i"><use href="#i-rec"/></svg><span>녹음하기</span></button>
+    <span class="sp" style="flex:1"></span>
+    <button class="btn pri" id="ansb" aria-expanded="false" aria-controls="ans">정답 보기</button>
+   </div>
+   <div class="ans" id="ans" hidden>
+    <p class="fr">Moi, je suis coréenne.</p>
+    <p class="kp" style="color:var(--ok-fg)">무아, 쥬 쒸 꼬레엔.</p>
+    <ul><li>여성이면 coréenne, 남성이면 coréen 이에요.</li><li>국적은 소문자로 써요.</li></ul>
+   </div>
+  </article>
+ </div>
+
+ <h2 id="tenses">6. 2단계 · 직설법 8시제 한눈에 표</h2>
+ <p class="small mut prose">행을 누르면 그 시제의 자세한 설명이 열려요. 넓은 화면에서는 표, 좁은 화면에서는 시제마다 카드로 보입니다.</p>
+ <div class="row"><button class="chip" id="t4" aria-pressed="true">4가지 모두 보기</button></div>
+ <div class="tw"><table class="tt" id="tt"></table></div>
+
+ <p class="cap mut" style="margin-top:var(--s7)">시안 파일 · mock/style.html — index.html 은 아직 바꾸지 않았습니다.</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+/* 메뉴 · 테마 */
+const html=document.documentElement;
+$('mnu').onclick=()=>{const o=html.classList.toggle('sb');$('mnu').setAttribute('aria-expanded',o)};
+$('sbx').onclick=$('sbk').onclick=()=>{html.classList.remove('sb');$('mnu').setAttribute('aria-expanded',false)};
+$('thm').onclick=()=>{const d=html.dataset.theme==='dark'||(!html.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches);html.dataset.theme=d?'light':'dark';paint()};
+/* 연습 카드 */
+$('ansb').onclick=()=>{const a=$('ans'),o=a.hidden;a.hidden=!o;$('ansb').textContent=o?'정답 숨기기':'정답 보기';$('ansb').setAttribute('aria-expanded',o)};
+$('rec').onclick=()=>{const b=$('rec'),on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);b.querySelector('span').textContent=on?'녹음 중 · 멈추기':'녹음하기'};
+
+/* 색 견본 + 대비 계산 (WCAG) */
+function rgb(c){const m=c.match(/[\d.]+/g).map(Number);return m.slice(0,3)}
+function lum(c){return rgb(c).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0)}
+function ratio(a,b){const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)}
+const probe=document.createElement('i');document.body.appendChild(probe);
+function col(v,prop='color'){probe.style[prop]='var('+v+')';return getComputedStyle(probe)[prop]}
+const BASE=[['--bg','바탕',null],['--surface','카드',null],['--surface-2','옅은 면',null],['--line','선',null],['--ink','글자','--bg'],['--muted','흐린 글자','--bg'],['--accent','강조 파랑','--bg'],['--on-accent','파랑 위 글자','--accent']];
+const TAGS=[['m','남성'],['f','여성'],['pl','복수'],['info','정보'],['ok','맞음'],['warn','주의']];
+function paint(){
+ $('sw1').innerHTML=BASE.map(([v,n,on])=>{const c=col(v);let r='';if(on){const k=ratio(c,col(on));r=' · <span class="ratio '+(k>=4.5?'ok':'no')+'">'+k.toFixed(1)+':1</span>'}
+  return '<div class="sw"><div class="c" style="background:var('+v+');'+(on?'':'')+'"></div><div class="k"><b>'+n+'</b>'+r+'<br><code>'+v+'</code></div></div>'}).join('');
+ $('sw2').innerHTML=TAGS.map(([k,n])=>{const f=col('--'+k+'-fg'),b=col('--'+k+'-bg'),r=ratio(f,b);
+  return '<div class="sw"><div class="c" style="background:var(--'+k+'-bg);color:var(--'+k+'-fg)">'+n+' 가나다</div><div class="k"><span class="ratio '+(r>=4.5?'ok':'no')+'">'+r.toFixed(1)+':1</span><br><code>--'+k+'-bg/-fg</code></div></div>'}).join('');
+}
+paint();matchMedia('(prefers-color-scheme:dark)').addEventListener('change',paint);
+
+/* 8시제 표 — 내용은 tenses.json 에서 그대로 */
+const SUB=[['ms','남성 단수','lm'],['fs','여성 단수','lf'],['mp','남성 복수','lm'],['fp','여성 복수','lf']];
+const T={
+ pres:['현재','présent','구어·문어','A1','지금 하는 일, 습관, 늘 그런 사실',{ms:'L’«étudiant|» va à l’école, «heureu|x».',fs:'L’«étudiant|e» va à l’école, «heureu|se».',mp:'Les «étudiant|s» vont à l’école, «heureu|x».',fp:'Les «étudiant|es» vont à l’école, «heureu|ses».'}],
+ imp:['반과거','imparfait','구어·문어','A2','과거의 배경·상태·습관 (‘~하곤 했다, ~하고 있었다’)',{ms:'Chaque matin, l’«étudiant|» allait à l’école, «heureu|x».',fs:'Chaque matin, l’«étudiant|e» allait à l’école, «heureu|se».',mp:'Chaque matin, les «étudiant|s» allaient à l’école, «heureu|x».',fp:'Chaque matin, les «étudiant|es» allaient à l’école, «heureu|ses».'}],
+ fut:['단순미래','futur simple','구어·문어','A2','앞으로 일어날 일, 계획·약속·예측',{ms:'Demain, l’«étudiant|» ira à l’école, «heureu|x».',fs:'Demain, l’«étudiant|e» ira à l’école, «heureu|se».',mp:'Demain, les «étudiant|s» iront à l’école, «heureu|x».',fp:'Demain, les «étudiant|es» iront à l’école, «heureu|ses».'}],
+ ps:['단순과거','passé simple','문어','B2','소설·역사·동화 속 끝난 사건 (글 전용)',{ms:'Ce matin-là, l’«étudiant|» alla à l’école, «heureu|x».',fs:'Ce matin-là, l’«étudiant|e» alla à l’école, «heureu|se».',mp:'Ce matin-là, les «étudiant|s» allèrent à l’école, «heureu|x».',fp:'Ce matin-là, les «étudiant|es» allèrent à l’école, «heureu|ses».'}],
+ pc:['복합과거','passé composé','구어·문어','A1','과거에 한 번 일어나 끝난 일 (‘~했다’)',{ms:'L’«étudiant|» est «allé|» à l’école hier, «heureu|x».',fs:'L’«étudiant|e» est «allé|e» à l’école hier, «heureu|se».',mp:'Les «étudiant|s» sont «allé|s» à l’école hier, «heureu|x».',fp:'Les «étudiant|es» sont «allé|es» à l’école hier, «heureu|ses».'}],
+ pqp:['대과거','plus-que-parfait','구어·문어','B1','과거의 어느 때보다 더 먼저 끝난 일 (‘이미 ~했었다’)',{ms:'Quand le professeur a téléphoné, l’«étudiant|» était déjà «allé|» à l’école, «heureu|x».',fs:'Quand le professeur a téléphoné, l’«étudiant|e» était déjà «allé|e» à l’école, «heureu|se».',mp:'Quand le professeur a téléphoné, les «étudiant|s» étaient déjà «allé|s» à l’école, «heureu|x».',fp:'Quand le professeur a téléphoné, les «étudiant|es» étaient déjà «allé|es» à l’école, «heureu|ses».'}],
+ fa:['전미래','futur antérieur','구어·문어','B1','미래의 어느 때까지 이미 끝나 있을 일 (‘~했을 것이다’)',{ms:'Quand tu rentreras, l’«étudiant|» sera déjà «allé|» à l’école, «heureu|x».',fs:'Quand tu rentreras, l’«étudiant|e» sera déjà «allé|e» à l’école, «heureu|se».',mp:'Quand tu rentreras, les «étudiant|s» seront déjà «allé|s» à l’école, «heureu|x».',fp:'Quand tu rentreras, les «étudiant|es» seront déjà «allé|es» à l’école, «heureu|ses».'}],
+ pa:['전과거','passé antérieur','문어','C1','글에서 단순과거 사건 바로 앞에 끝난 일',{ms:'Dès que l’«étudiant|» fut «allé|» à l’école, il fut «heureu|x».',fs:'Dès que l’«étudiant|e» fut «allé|e» à l’école, elle fut «heureu|se».',mp:'Dès que les «étudiant|s» furent «allé|s» à l’école, ils furent «heureu|x».',fp:'Dès que les «étudiant|es» furent «allé|es» à l’école, elles furent «heureu|ses».'}]};
+const G=[['A. 단순 시제 — 동사가 수에만 반응해요',['pres','imp','fut','ps']],['B. 복합 시제 — être 조동사 + 과거분사가 성·수 일치',['pc','pqp','fa','pa']]];
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const agr=(s,c)=>esc(s).replace(/«([^|»]*)\|([^»]*)»/g,(_,a,b)=>'<span class="ag ag-'+c[0]+(c[1]==='p'?' ag-p':'')+'">'+a+(b?'<b>'+b+'</b>':'')+'</span>');
+const x4=i=>i===1||i===2?' x4':'';
+$('tt').innerHTML='<colgroup><col class="c-nm"><col class="c-wh">'+SUB.map((s,i)=>'<col class="'+x4(i).trim()+'">').join('')+'</colgroup>'+
+ '<thead><tr><th scope="col">시제</th><th scope="col">언제 쓰나</th>'+SUB.map((s,i)=>'<th scope="col" class="'+(s[2]==='lm'?'hm':'hf')+x4(i)+'">'+s[1]+'</th>').join('')+'</tr></thead><tbody>'+
+ G.map(g=>'<tr class="g"><td colspan="6">'+g[0]+'</td></tr>'+g[1].map(k=>{const t=T[k];
+  return '<tr class="r" tabindex="0"><th scope="row" class="nm"><b>'+t[0]+'</b><i>'+t[1]+'</i><span class="tags"><span class="tag '+(t[2]==='문어'?'warn':'info')+'">'+t[2]+'</span><span class="tag">'+t[3]+'</span></span></th><td class="when">'+t[4]+'</td>'+
+   SUB.map((s,i)=>'<td class="fx '+s[2]+x4(i)+'" data-l="'+s[1]+'">'+agr(t[5][s[0]],s[0])+'</td>').join('')+'</tr>'}).join('')).join('')+'</tbody>';
+$('t4').onclick=()=>{const on=$('t4').getAttribute('aria-pressed')!=='true';$('t4').setAttribute('aria-pressed',on);$('tt').classList.toggle('two',!on);$('tt').querySelector('tr.g td').colSpan=on?6:4;document.querySelectorAll('#tt tr.g td').forEach(td=>td.colSpan=on?6:4)};
+</script>
+</body>
+</html>
