@@ -1021,7 +1021,7 @@ function renderExam(){$('eguide').innerHTML=EG.map(e=>'<div class="teach"><h3>'+
 /* ---------- 한 문장 연습 (#write·#speak 기본 탭): site/sent/w-<카테고리>.json · s-<과제>.json · t.json(낱말 시간) ---------- */
 const SWC=[['edu','교육'],['env','환경'],['tech','IT·기술'],['trans','교통'],['travel','여행'],['work','일·직장'],['health','건강'],['home','주거·생활'],['food','음식·쇼핑'],['family','가족·관계'],['culture','문화·여가'],['society','사회·이민']],
  SSP=[['1','과제 1 (자기소개)'],['2','과제 2 (질문하기)'],['3','과제 3 (의견)']],
- SLB={role:{intro:'서론',body:'본론',concl:'결론'},form:{decl:'평서문',neg:'부정문',q:'의문문',excl:'감탄문',imp:'명령문',cond:'조건문'},tense:{pres:'현재',imp:'반과거',fut:'단순미래',ps:'단순과거',pc:'복합과거',pqp:'대과거',fa:'전미래',pa:'전과거',cond:'조건법',condp:'조건법 과거',subj:'접속법',subjp:'접속법 과거',impv:'명령법'},gn:{m:'남성',f:'여성',pl:'복수',mf:'남/여'}},
+ SLB={role:{intro:'서론',body:'본론',concl:'결론'},form:{decl:'평서문',neg:'부정문',q:'의문문',excl:'감탄문',imp:'명령문',cond:'조건문'},tense:{pres:'현재',fprox:'근접미래',pproc:'근접과거',imp:'반과거',fut:'단순미래',ps:'단순과거',pc:'복합과거',pqp:'대과거',fa:'전미래',pa:'전과거',cond:'조건법',condp:'조건법 과거',subj:'접속법',subjp:'접속법 과거',impv:'명령법'},gn:{m:'남성',f:'여성',pl:'복수',mf:'남/여'}},
  SPS=40,SNT={cat:{wsent:'edu',ssent:'1'},pg:{wsent:0,ssent:0},d:{},m:{},i:{}};
 const sntKey=v=>v==='wsent'?'w-'+SNT.cat.wsent:'s-'+SNT.cat.ssent;
 const sntId=(k,n)=>k==='w'?'SW'+String(n).padStart(5,'0'):'SS'+String(n).padStart(4,'0');
