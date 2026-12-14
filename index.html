@@ -51,7 +51,7 @@ p{margin:6px 0}.mut{color:var(--muted);font-size:calc(14px*var(--fs))}.lede{font
 .box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
 .warn{border-color:var(--red);background:var(--red-s)}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 13px;font:600 calc(14px*var(--fs)) var(--ko);min-height:44px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}.btn.sm{min-height:36px;padding:5px 10px;font-size:calc(13px*var(--fs))}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}.btn.mic{margin-top:4px}.btn.mic.on{background:#c62828;border-color:#c62828;color:#fff}.btn.sm{min-height:36px;padding:5px 10px;font-size:calc(13px*var(--fs))}
 .btn.on{background:var(--blue-s);border-color:var(--blue);color:var(--blue)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .scroll{overflow-x:auto}
@@ -121,7 +121,7 @@ textarea{width:100%;font:calc(16px*var(--fs))/1.5 var(--fr);padding:10px;border:
 .sc{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--paper);scroll-margin-top:130px}.sc.playing{background:var(--red-s)}.sc p{margin:4px 0}
 .sc .no{font-weight:700;color:var(--blue)}.sc .tag{display:inline-block;font:calc(12px*var(--fs)) var(--ko);border:1px solid var(--line);border-radius:6px;padding:0 6px;margin:0 2px;color:var(--muted)}
 .sc .pen{display:none;color:var(--green);margin-left:4px}.sc.dn .pen{display:inline}.sc textarea{min-height:44px;height:44px;resize:vertical;margin-top:4px}
-.sc .det{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.sc .det .fr{color:var(--green);font-weight:600}.sc .det ul{margin:4px 0;padding-left:20px}.sc .det .alt{opacity:.85}
+.sc .det.hid{display:none}.sc .sop{margin-top:4px}.sc .det{border-top:1px dashed var(--line);margin-top:8px;padding-top:6px}.sc .det .fr{color:var(--green);font-weight:600}.sc .det ul{margin:4px 0;padding-left:20px}.sc .det .alt{opacity:.85}
 .sk{border-radius:3px}.sk.hl{background:var(--red-s);box-shadow:0 2px 0 var(--red)}
 .chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 12px;font:600 calc(13px*var(--fs)) var(--ko);min-height:38px}.chip.on{background:var(--blue);border-color:var(--blue);color:var(--bg)}
 .vl{border:1px solid var(--line);border-radius:12px;overflow:hidden}
@@ -1026,7 +1026,7 @@ function sntFr(fr){let n=0;return fr.split(PRX).map((p,i)=>i%2?'<span class="sk"
 function sntCard(x,w,d){
  return '<article class="sc'+(sntDone(x)?' dn':'')+'" id="'+x.id+'"><p><span class="no">'+(w?'작문 ':'S ')+x.n+'.</span>'+sntTags(x,w)+'<span class="pen" title="써 본 문장">✎</span></p>'+(w?'':'<p class="mut">예상 질문: <b>'+esc(x.q)+'</b></p>')+'<p class="ko">'+esc(x.ko)+'</p>'+
   '<textarea rows="1" data-draft="'+x.id+'" aria-label="'+(w?'작문 ':'S ')+x.n+' 답안" placeholder="'+(w?'프랑스어로 써 보세요':'소리 내어 말한 뒤 적어 보세요')+'">'+esc(S.draft[x.id]||'')+'</textarea>'+
-  (d?'<div class="det"><p class="fr">'+sntFr(x.fr)+' <button class="btn sm" data-splay="'+x.id+'" aria-label="문장 듣기">▶ 문장 듣기</button></p>'+(x.alt||[]).map(a=>'<p class="fr alt">'+words(a)+'</p>').join('')+'<p class="ipa mut">/'+esc(x.ipa)+'/</p><p class="kp">'+esc(x.kp)+'</p>'+(x.notes&&x.notes.length?'<ul>'+x.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</div>':'')+'</article>'}
+  '<button type="button" class="btn sm sop" data-sop="'+x.id+'" aria-expanded="'+d+'">'+(d?'▲ 정답 접기':'▼ 정답·설명 보기')+'</button>'+('<div class="det'+(d?'':' hid')+'"><p class="fr">'+sntFr(x.fr)+' <button class="btn sm" data-splay="'+x.id+'" aria-label="문장 듣기">▶ 문장 듣기</button></p>'+(x.alt||[]).map(a=>'<p class="fr alt">'+words(a)+'</p>').join('')+'<p class="ipa mut">/'+esc(x.ipa)+'/</p><p class="kp">'+esc(x.kp)+'</p>'+(x.notes&&x.notes.length?'<ul>'+x.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</div>')+'</article>'}
 function sntProgHTML(v){const L=SNT.d[sntKey(v)]||[],dn=L.filter(sntDone).length,pc=L.length?dn/L.length*100:0;
  return '<p><b>'+(v==='wsent'?'작성 ':'연습 메모 ')+dn+' / '+L.length+'</b> <span class="mut">'+pc.toFixed(0)+'%</span></p><div class="hbar" role="img" aria-label="'+pc.toFixed(0)+'%"><i style="width:'+pc+'%"></i></div>'}
 function sntProg(){const el=document.querySelector('#pr-'+view+' [data-sprog]');if(el)el.innerHTML=sntProgHTML(view)}
@@ -1329,6 +1329,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.ghx){S.gh=1;save();renderHint();return}
  if(d.home){goHome();return}
  if(d.x){$('pop').hidden=true;return}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-sop]');if(!b)return;const dt=b.closest('.sc').querySelector('.det'),o=dt.classList.toggle('hid');b.textContent=o?'▼ 정답·설명 보기':'▲ 정답 접기';b.setAttribute('aria-expanded',String(!o))});
 document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.draft;if(k){S.draft[k]=e.target.value;save();const c=document.querySelector('[data-wc="'+k+'"]');if(c)c.textContent=wcTxt(e.target.value);const sc=e.target.closest('.sc');if(sc){sc.classList.toggle('dn',!!e.target.value.trim());sntProg()}}});
 $('q').addEventListener('input',()=>{$('vlist').innerHTML=vRows()});$('lq').addEventListener('input',renderLessons);
 function setPace(wd,we){S.pace={wd:Math.max(0,+wd||0),we:Math.max(0,+we||0)};save();DATES=planDates()||[];renderPlan();paintTop();toast('예정일을 다시 계산했습니다')}
@@ -2081,6 +2082,21 @@ window.TCF={get fk(){return fkj},set fk(v){fkj=v},get rp(){return RP},prime:()=>
   }
   if (window.TCF && window.TCF.P) start(); else window.addEventListener('tcf-ready', start, { once: true });
 })();
+
+/* 🎤 말로 답 쓰기 (2026-12-14): 답 칸(textarea[data-draft]) 아래에 버튼. 브라우저 음성 인식(fr-FR)으로 받아 칸 끝에 붙인다. 지원 안 하는 브라우저에는 버튼을 만들지 않는다. */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let micRec=null,micBtn=null;
+function micStop(){if(micRec){try{micRec.stop()}catch(e){}}}
+function micStart(b){const ta=document.querySelector('textarea[data-draft="'+b.dataset.mic+'"]');if(!ta)return;
+ if(micRec){const same=micBtn===b;micStop();if(same)return}
+ const r=new SR();r.lang='fr-FR';r.interimResults=true;r.continuous=false;const base=ta.value;
+ r.onresult=e=>{let t='';for(const x of e.results)t+=x[0].transcript;ta.value=(base&&!/\s$/.test(base)?base+' ':base)+t.trim();ta.dispatchEvent(new Event('input',{bubbles:true}))};
+ r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크 권한을 허용해 주세요.':e.error==='no-speech'?'소리가 들리지 않았어요. 다시 눌러 말해 보세요.':'음성 인식이 멈췄어요. 다시 눌러 주세요.')};
+ r.onend=()=>{b.classList.remove('on');b.textContent='🎤 말로 쓰기';micRec=null;micBtn=null};
+ micRec=r;micBtn=b;b.classList.add('on');b.textContent='⏹ 듣는 중… 누르면 멈춤';try{r.start()}catch(e){r.onend()}}
+function micAdd(root){if(!SR)return;(root||document).querySelectorAll('textarea[data-draft]').forEach(ta=>{const n=ta.nextElementSibling;if(n&&n.dataset&&n.dataset.mic)return;
+ const b=document.createElement('button');b.type='button';b.className='btn sm mic';b.dataset.mic=ta.dataset.draft;b.textContent='🎤 말로 쓰기';b.setAttribute('aria-label','프랑스어로 말하면 글로 적어 줍니다');ta.after(b)})}
+if(SR){new MutationObserver(()=>micAdd()).observe(document.body,{childList:true,subtree:true});micAdd();
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-mic]');if(b){e.preventDefault();micStart(b)}})}
 </script>
 <!--/findkit-->
 </body>
