@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>시안 · 디자인 시스템 (색·글자·시제 표)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Pretendard: 한국어·UI (CSS 안에 font-display:swap). Source Serif 4: 프랑스어 문장 -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
 /* ============================================================
    TOKENS — index.html 의 :root 를 이 블록으로 바꿔 넣을 수 있게 변수만 씀.
@@ -30,8 +36,10 @@
  --warn-bg:light-dark(#FBF0D9,#3A2E14);--warn-fg:light-dark(#7F530A,#E9C77C);/* 주의 */
  --rec:light-dark(#B42335,#F38C99);
  /* 글꼴 — 한국어 먼저, 프랑스어 문장은 세리프 */
- --ko:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","IBM Plex Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
+ --ko:"Pretendard Variable","Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR","IBM Plex Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
  --fr:"Source Serif 4","Iowan Old Style","Palatino Linotype","Book Antiqua",Georgia,serif;
+ /* 발음기호(IPA): Source Serif 4 에 없는 글자는 시스템 세리프로 */
+ --ipa:"Source Serif 4","Cambria","Times New Roman",Georgia,serif;
  /* 글자 크기 단계 — 화면 폭에 따라 부드럽게. --fs 는 앱의 '글자 크기' 설정 배율 */
  --fs:1;
  --t-display:calc(clamp(1.875rem,1.45rem + 1.7vw,2.5rem)*var(--fs));   --lh-display:1.15;
@@ -68,11 +76,11 @@ h1{font-size:var(--t-h1);line-height:var(--lh-h1);margin:var(--s2) 0 var(--s3)}
 h2{font-size:var(--t-h2);line-height:var(--lh-h2);margin:var(--s7) 0 var(--s3)}
 h3{font-size:var(--t-h3);line-height:var(--lh-h3);margin:var(--s5) 0 var(--s2)}
 p{margin:var(--s2) 0}
-.display{font-size:var(--t-display);line-height:var(--lh-display);font-weight:700;letter-spacing:-.02em}
+.display{font-size:var(--t-display);line-height:var(--lh-display);font-weight:700;letter-spacing:-.01em}
 .small{font-size:var(--t-small);line-height:var(--lh-small)}
 .cap{font-size:var(--t-caption);line-height:var(--lh-caption)}
 .mut{color:var(--muted)}
-.fr{font-family:var(--fr);font-size:var(--t-fr);line-height:var(--lh-fr);font-weight:500}
+.fr{font-family:var(--fr);font-size:var(--t-fr);line-height:var(--lh-fr);font-weight:400}
 .prose{max-width:var(--measure)}
 button{font:inherit;color:inherit;cursor:pointer}
 svg.i{width:1.15em;height:1.15em;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -155,6 +163,8 @@ main{max-width:var(--wide);margin:0 auto;padding:var(--s5) max(var(--s4),env(saf
 .ex{padding:var(--s3) 0}.ex+.ex{border-top:1px solid var(--line)}
 .ex .fr{margin:0}
 .kp{margin:var(--s1) 0 0;color:var(--accent);font-size:var(--t-small)}
+.ipa{font-family:var(--ipa);font-size:var(--t-small);color:var(--muted);margin:2px 0 0;font-variant-numeric:tabular-nums}
+body{font-variant-numeric:tabular-nums}
 .ko{margin:2px 0 0;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
 .lc-b .row{margin-top:var(--s2)}
@@ -164,7 +174,7 @@ main{max-width:var(--wide);margin:0 auto;padding:var(--s5) max(var(--s4),env(saf
 .pc-q{display:flex;gap:var(--s2);align-items:baseline;flex-wrap:wrap}
 .pc-n{font:700 var(--t-caption) var(--ko);color:var(--muted);font-variant-numeric:tabular-nums}
 .pc-ko{font:700 var(--t-h3)/var(--lh-h3) var(--ko);margin:var(--s1) 0 var(--s1)}
-textarea{display:block;width:100%;min-height:96px;margin:var(--s3) 0 var(--s2);padding:var(--s3);font:500 var(--t-fr)/var(--lh-fr) var(--fr);color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);resize:vertical}
+textarea{display:block;width:100%;min-height:96px;margin:var(--s3) 0 var(--s2);padding:var(--s3);font:400 var(--t-fr)/var(--lh-fr) var(--fr);color:var(--ink);background:var(--bg);border:1px solid var(--line-strong);border-radius:var(--r);resize:vertical}
 textarea::placeholder{color:var(--muted);opacity:1;font-family:var(--ko);font-size:var(--t-small)}
 textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-color:var(--accent)}
 .ans{margin-top:var(--s3);padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--ok-bg);color:var(--ink)}
@@ -176,9 +186,9 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
 .tw{container-type:inline-size;margin-top:var(--s3)}
 .tt{width:100%;border-collapse:separate;border-spacing:0;font-size:var(--t-small);line-height:var(--lh-small)}
 .tt .when{color:var(--muted)}
-.tt .fx{font:500 calc(var(--t-small)*1.08)/1.5 var(--fr);overflow-wrap:break-word;hyphens:auto}
+.tt .fx{font:400 calc(var(--t-small)*1.08)/1.5 var(--fr);overflow-wrap:break-word;hyphens:auto}
 .tt .nm b{font:700 var(--t-small)/1.35 var(--ko);display:block}
-.tt .nm i{font:italic 500 var(--t-small)/1.35 var(--fr);color:var(--muted);display:block}
+.tt .nm i{font:italic 400 var(--t-small)/1.35 var(--fr);color:var(--muted);display:block}
 .tt .nm .tags{margin-top:var(--s1)}
 .ag-m{color:var(--m-fg)}.ag-f{color:var(--f-fg)}.ag b{font-weight:700;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px}.ag-p b{text-decoration-style:double}
 /* 넓은 화면: 진짜 표 — 고정 열 폭, 글은 칸 안에서 줄바꿈 (가로로 잘리지 않음) */
@@ -269,6 +279,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
    <li><b>부드러운 파스텔 색 + 파랑 하나</b> — 남성·여성·복수 같은 태그는 연한 색, 강조는 공책 파랑만. 모든 글자 대비 4.5:1 이상.</li>
    <li><b>시제 표가 잘리지 않음</b> — 넓은 화면은 칸 안에서 줄바꿈하는 표, 좁은 화면은 시제마다 카드로 바뀝니다.</li>
   </ol>
+  <p class="cap mut">글꼴: 한국어·화면은 Pretendard, 프랑스어 문장은 Source Serif 4 (인터넷이 없으면 맑은 고딕·Georgia).</p>
   <p class="cap mut">참고한 디자인: Apple Books·Notion 의 차분한 읽기 화면, Linear 의 촘촘한 표와 간격, Duolingo 새 웹의 부드러운 색 태그.</p>
  </div>
 
@@ -289,6 +300,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
   <div><span class="lab"><b>H3</b>17→19px · 1.4</span><span style="font:700 var(--t-h3)/var(--lh-h3) var(--ko)">B. 복합 시제 — être 조동사 + 과거분사</span></div>
   <div><span class="lab"><b>Body</b>16→17px · 1.7</span><span>기본 틀 하나로 모든 시제를 봅니다. 주어의 성·수를 바꾸면 아래 모든 예문이 바뀝니다.</span></div>
   <div><span class="lab"><b>French</b>18→21px · 1.5</span><span class="fr">L’étudiante est allée à l’école hier, heureuse.</span></div>
+  <div><span class="lab"><b>IPA</b>14px · 세리프</span><span class="ipa" style="font-size:var(--t-body);color:var(--ink)">« ʒə sɥi ɑ̃ ʁ » · [ʒe vɛ̃t.sɛ̃.k‿ɑ̃]</span></div>
   <div><span class="lab"><b>Small</b>14px · 1.55</span><span class="small">행을 누르면 그 시제의 자세한 설명이 열려요.</span></div>
   <div><span class="lab"><b>Caption</b>13px · 1.45</span><span class="cap mut">구어·문어 · A1 · 남성 단수</span></div>
  </div>
@@ -327,6 +339,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
    <div class="lc-b">
     <div class="ex">
      <p class="fr">Moi, je suis coréenne.</p>
+     <p class="ipa">[mwa ʒə sɥi kɔ.ʁe.ɛn]</p>
      <p class="kp">무아, 쥬 쒸 꼬레엔.</p>
      <p class="ko">저는 한국 사람이에요.</p>
      <div class="tags"><span class="tag f">여성</span><span class="tag info">현재</span><span class="tag">A1</span></div>
