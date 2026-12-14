@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>목업 — 채점표·오답 가이드</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7fb;font:16px/1.55 system-ui,'Malgun Gothic',sans-serif;color:#1c1f2a}
+main{max-width:720px;margin:auto;padding:14px}h1{font-size:20px}h2{font-size:17px;margin:20px 0 6px}
+.note{background:#fff7d6;border:1px solid #f0d97a;border-radius:10px;padding:10px;font-size:14px}
+.card{background:#fff;border:1px solid #dfe3ee;border-radius:12px;padding:12px;margin:8px 0}
+.btn{font:inherit;border:1px solid #dfe3ee;background:#fff;border-radius:8px;padding:6px 10px;min-height:36px}
+.pri{background:#2747c9;color:#fff;border-color:#2747c9}
+.ok{color:#127a3a}.bad{background:#fde2e2;text-decoration:line-through}.miss{background:#fff1b8;border-bottom:2px solid #e0a800}
+.score{font-size:22px;font-weight:700}.tag{display:inline-block;font-size:12px;border:1px solid #dfe3ee;border-radius:6px;padding:0 6px;margin:2px}
+.bar{height:10px;background:#e8ebf3;border-radius:6px;overflow:hidden}.bar i{display:block;height:100%;background:#2747c9}
+label{display:block;margin:4px 0}ul{padding-left:20px;margin:4px 0}
+</style></head><body><main>
+<h1>목업: 채점표 · 틀린 곳 안내 · 자주 틀리는 것</h1>
+<p class="note">승인용 견본입니다. 채점은 정해진 규칙으로 바로 합니다(AI 호출 없음, 인터넷 필요 없음).</p>
+
+<h2>① 문장 연습 — [채점하기] 버튼</h2>
+<div class="card"><b>작문 1.</b> 나는 학생입니다. (여자)
+<p>내 답: <i>Je suis etudient.</i></p>
+<p><button class="btn pri">✔ 채점하기</button></p>
+<p class="score">70점 <span style="font-size:14px;color:#667">· 낱말 3개 중 2개 맞음</span></p>
+<p>정답 비교: Je suis <span class="bad">etudient</span> <span class="miss">étudiante</span>.</p>
+<ul><li><span class="tag">악센트</span> é 가 빠졌어요 (etudi… → étudi…).</li>
+<li><span class="tag">성·수 일치</span> 여자면 étudiante — 끝에 e.</li>
+<li><span class="tag">철자</span> -ient 가 아니라 -iant.</li></ul>
+<p style="font-size:14px;color:#667">→ 오답노트 ‘자주 틀리는 것’에 자동 저장</p></div>
+
+<h2>② 작문·스피킹 과제 — 채점표(루브릭)</h2>
+<div class="card"><b>Day 10 쓰기 과제</b> — 쓴 뒤 스스로 체크
+<label><input type="checkbox" checked> 과제 완성: 요구한 내용이 모두 있나요?</label>
+<label><input type="checkbox" checked> 숫자·날짜를 정확히 썼나요?</label>
+<label><input type="checkbox"> -er 동사 어미를 맞게 썼나요?</label>
+<label><input type="checkbox" checked> 부정 ne … pas 를 맞게 썼나요?</label>
+<label><input type="checkbox"> 단어 수 40~60 (자동: 지금 52단어 ✔)</label>
+<p class="score">60점 <span style="font-size:14px;color:#667">· 이 과제 기준 A1 진행 중 (80점 이상이면 A1 도달)</span></p>
+<div class="bar"><i style="width:60%"></i></div>
+<ul><li>놓친 점: -er 동사 어미 → <a href="#">Day 6 다시 보기</a></li>
+<li>더 높이려면: <a href="#">A2 예상 답변</a>과 비교해 보세요.</li></ul></div>
+
+<h2>③ 오답노트 → ‘자주 틀리는 것’ 칸</h2>
+<div class="card">
+<p><b>유형별 횟수</b> (많이 틀린 순)</p>
+<p><span class="tag">악센트 12</span><span class="tag">성·수 일치 9</span><span class="tag">관사 6</span><span class="tag">부정문 4</span><span class="tag">-er 동사 어미 3</span></p>
+<p><b>다시 풀 문장</b> (틀린 횟수 순, 맞히면 목록에서 빠짐)</p>
+<ul><li>작문 1 · 나는 학생입니다. (2회)</li><li>S 1003 · 저는 회사원이에요. (1회)</li><li>작문 1012 · 공원이 예뻐요! (1회)</li></ul>
+<p><button class="btn pri">🔁 빠르게 다시 풀기 (10문장)</button></p>
+<p><b>과제 채점표에서 자주 놓친 점</b></p>
+<ul><li>-er 동사 어미 (3회)</li><li>단어 수 부족 (2회)</li></ul></div>
+<h2>④ 내 녹음 모음 — 한곳에서 빠르게</h2>
+<div class="card"><p>오답노트 옆 메뉴 <b>🎧 내 녹음</b>: 녹음한 문장·과제를 최근 순으로.</p>
+<ul><li>S 1 · 제 이름은 민지예요 · 12/14 · ▶ 0:04 · 받아쓴 글: « Je m’appelle Minji » · <b>100점</b></li>
+<li>S 1003 · 저는 회사원이에요 · 12/14 · ▶ 0:05 · 받아쓴 글: « Je suis employer » · <b>67점</b> <span class="tag">발음 확인</span></li>
+<li>Day 10 말하기 과제 1 · 12/13 · ▶ 0:58 · 채점표 80점</li></ul>
+<p style="font-size:14px;color:#667">녹음하는 동안 음성 인식도 같이 켜서(가능한 기기) 받아쓴 글을 정답과 자동 채점 → 낮은 것부터 다시 듣기. ‘점수 낮은 순’·‘과제별’로 정렬. 녹음은 이 기기에만 저장.</p></div>
+</main></body></html>
