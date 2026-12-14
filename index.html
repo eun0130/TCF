@@ -287,7 +287,9 @@ details.qd>.q{margin:0 8px 8px}.qs{font-weight:700;width:1.2em}.qs.ok{color:var(
  <hr>
  <a class="m" href="#words" data-v="words">단어장</a>
  <a class="m" href="#write" data-v="write">✍️ 작문 연습<span class="nb" id="nb-write"></span></a>
+ <a class="m" href="#wsent" data-v="wsent">📝 문장 작문 연습<span class="nb" id="nb-wsent"></span></a>
  <a class="m" href="#speak" data-v="speak">🗣️ 스피킹 연습<span class="nb" id="nb-speak"></span></a>
+ <a class="m" href="#ssent" data-v="ssent">💬 스피킹 문장 연습<span class="nb" id="nb-ssent"></span></a>
  <a class="m" href="#exam" data-v="exam">시험 가이드</a>
  <a class="m" href="#plan" data-v="plan">로드맵</a>
  <hr>
@@ -341,9 +343,19 @@ details.qd>.q{margin:0 8px 8px}.qs{font-weight:700;width:1.2em}.qs.ok{color:var(
  <div id="pr-write"></div>
 </section>
 
+<section class="view" id="v-wsent" hidden>
+ <h1>📝 문장 작문 연습 — 한 문장씩</h1>
+ <div id="pr-wsent"></div>
+</section>
+
 <section class="view" id="v-speak" hidden>
  <h1>🗣️ 스피킹 연습 — 말하기 EO</h1>
  <div id="pr-speak"></div>
+</section>
+
+<section class="view" id="v-ssent" hidden>
+ <h1>💬 스피킹 문장 연습 — 한 문장씩</h1>
+ <div id="pr-ssent"></div>
 </section>
 
 <section class="view" id="v-exam" hidden>
@@ -1003,12 +1015,11 @@ function renderExam(){$('eguide').innerHTML=EG.map(e=>'<div class="teach"><h3>'+
 const SWC=[['edu','교육'],['env','환경'],['tech','IT·기술'],['trans','교통'],['travel','여행'],['work','일·직장'],['health','건강'],['home','주거·생활'],['food','음식·쇼핑'],['family','가족·관계'],['culture','문화·여가'],['society','사회·이민']],
  SSP=[['1','과제 1 (자기소개)'],['2','과제 2 (질문하기)'],['3','과제 3 (의견)']],
  SLB={role:{intro:'서론',body:'본론',concl:'결론'},form:{decl:'평서문',neg:'부정문',q:'의문문',excl:'감탄문',imp:'명령문',cond:'조건문'},tense:{pres:'현재',imp:'반과거',fut:'단순미래',ps:'단순과거',pc:'복합과거',pqp:'대과거',fa:'전미래',pa:'전과거',cond:'조건법',condp:'조건법 과거',subj:'접속법',subjp:'접속법 과거',impv:'명령법'},gn:{m:'남성',f:'여성',pl:'복수',mf:'남/여'}},
- SPS=40,SNT={tab:{write:'sent',speak:'sent'},cat:{write:'edu',speak:'1'},pg:{write:0,speak:0},d:{},m:{}};
-const sntKey=v=>v==='write'?'w-'+SNT.cat.write:'s-'+SNT.cat.speak;
+ SPS=40,SNT={cat:{wsent:'edu',ssent:'1'},pg:{wsent:0,ssent:0},d:{},m:{}};
+const sntKey=v=>v==='wsent'?'w-'+SNT.cat.wsent:'s-'+SNT.cat.ssent;
 const sntId=(k,n)=>k==='w'?'SW'+String(n).padStart(5,'0'):'SS'+String(n).padStart(4,'0');
 async function sntLoad(key){if(SNT.d[key])return;try{const r=await fetch('sent/'+key+'.json');if(!r.ok)throw 0;const j=await r.json();j.items.forEach(x=>{x.id=sntId(key[0],x.n);SNT.m[x.id]=x.m});SNT.d[key]=j.items}catch(e){}}
-async function sntGo(v){if(SNT.tab[v]!=='task')await sntLoad(sntKey(v));renderPrac(v)}
-const prTabs=v=>'<div class="ltab" role="tablist">'+[['sent','한 문장 연습'],['task','과제 연습']].map(t=>'<button role="tab" class="'+(SNT.tab[v]===t[0]?'on':'')+'" data-ptab="'+t[0]+'" aria-selected="'+(SNT.tab[v]===t[0])+'">'+t[1]+'</button>').join('')+'</div>';
+async function sntGo(v){await sntLoad(sntKey(v));renderPrac(v)}
 const sntDone=x=>!!(S.draft[x.id]||'').trim();
 function sntTags(x,w){return [w?SLB.role[x.role]:'',...(x.form||[]).map(f=>SLB.form[f]||f),SLB.tense[x.tense]||x.tense,x.gn?SLB.gn[x.gn]:''].filter(Boolean).map(t=>'<span class="tag">'+esc(t)+'</span>').join('')}
 function sntFr(fr){let n=0;return fr.split(PRX).map((p,i)=>i%2?'<span class="sk" data-i="'+(n++)+'">'+words(p)+'</span>':esc(p)).join('')}
@@ -1017,9 +1028,9 @@ function sntCard(x,w,d){
   '<textarea rows="1" data-draft="'+x.id+'" aria-label="'+(w?'작문 ':'S ')+x.n+' 답안" placeholder="'+(w?'프랑스어로 써 보세요':'소리 내어 말한 뒤 적어 보세요')+'">'+esc(S.draft[x.id]||'')+'</textarea>'+
   (d?'<div class="det"><p class="fr">'+sntFr(x.fr)+' <button class="btn sm" data-splay="'+x.id+'" aria-label="문장 듣기">▶ 문장 듣기</button></p>'+(x.alt||[]).map(a=>'<p class="fr alt">'+words(a)+'</p>').join('')+'<p class="ipa mut">/'+esc(x.ipa)+'/</p><p class="kp">'+esc(x.kp)+'</p>'+(x.notes&&x.notes.length?'<ul>'+x.notes.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul>':'')+'</div>':'')+'</article>'}
 function sntProgHTML(v){const L=SNT.d[sntKey(v)]||[],dn=L.filter(sntDone).length,pc=L.length?dn/L.length*100:0;
- return '<p><b>'+(v==='write'?'작성 ':'연습 메모 ')+dn+' / '+L.length+'</b> <span class="mut">'+pc.toFixed(0)+'%</span></p><div class="hbar" role="img" aria-label="'+pc.toFixed(0)+'%"><i style="width:'+pc+'%"></i></div>'}
+ return '<p><b>'+(v==='wsent'?'작성 ':'연습 메모 ')+dn+' / '+L.length+'</b> <span class="mut">'+pc.toFixed(0)+'%</span></p><div class="hbar" role="img" aria-label="'+pc.toFixed(0)+'%"><i style="width:'+pc+'%"></i></div>'}
 function sntProg(){const el=document.querySelector('#pr-'+view+' [data-sprog]');if(el)el.innerHTML=sntProgHTML(view)}
-function sntRender(v){const w=v==='write',L=SNT.d[sntKey(v)],d=(S.ui&&S.ui.sm)==='d',np=Math.max(1,Math.ceil((L||[]).length/SPS)),pg=Math.min(SNT.pg[v],np-1);SNT.pg[v]=pg;
+function sntRender(v){const w=v==='wsent',L=SNT.d[sntKey(v)],d=(S.ui&&S.ui.sm)==='d',np=Math.max(1,Math.ceil((L||[]).length/SPS)),pg=Math.min(SNT.pg[v],np-1);SNT.pg[v]=pg;
  const cur=SNT.cat[v],at=w?'data-sc':'data-sp';
  let h='<div class="chips" role="group" aria-label="'+(w?'카테고리':'과제')+'">'+(w?SWC:SSP).map((c,i)=>'<button class="chip'+(cur===c[0]?' on':'')+'" '+at+'="'+c[0]+'">'+esc(c[1])+' '+(w?'':'S')+(i*1000+1)+'~'+(i*1000+1000)+'</button>').join('')+'</div>'+
   '<div class="box" data-sprog>'+sntProgHTML(v)+'</div>'+seg('sm',d?'d':'o');
@@ -1055,11 +1066,10 @@ function prTimer(k){clearInterval(PRT);const el=document.querySelector('#pr-'+vi
  const tick=()=>{let r=Math.max(0,end-Date.now());if(!r&&i<seg.length-1){i++;end=Date.now()+seg[i]*60000;r=seg[i]*60000;toast('준비 끝 — 이제 말하세요')}
   const m=Math.floor(r/60000),s=Math.floor(r/1000)%60;el.textContent=(seg.length>1?(i?'말하기 ':'준비 '):'⏱ ')+m+':'+String(s).padStart(2,'0')+(r?'':' — 시간 끝');if(!r){clearInterval(PRT);toast('시간이 끝났습니다')}};
  tick();PRT=setInterval(tick,1000)}
-function renderPrac(v){const X=PCX[v];if(!X)return;const sk=X.sk,box=$('pr-'+v),drafted=id=>!!(S.draft[id]||'').trim();
+function renderPrac(v){if(SNT.cat[v]){$('pr-'+v).innerHTML=sntRender(v);return}const X=PCX[v];if(!X)return;const sk=X.sk,box=$('pr-'+v),drafted=id=>!!(S.draft[id]||'').trim();
  const L=[];P.ready.forEach(d=>{const D=DAYS[d],l=lessonOfDay(d);if(D&&l)(D.exam||[]).forEach(q=>{if(q.type===sk)L.push([q,l])})});
  const dn=L.filter(x=>drafted(x[0].id)).length,nx=L.find(x=>!drafted(x[0].id)),pc=L.length?dn/L.length*100:0,f=firstOpen();
  const nb=$('nb-'+v);if(nb)nb.textContent=L.length-dn||'';
- if(SNT.tab[v]!=='task'){box.innerHTML=prTabs(v)+sntRender(v);return}
  let h='<p class="lede">'+(sk==='EE'?'쓰기':'말하기')+'에 필요한 것을 공부 순서대로 모았습니다. ① 시험 형식 → ② 연습 방법 → ③ 시험 특강 단원 → ④ 레슨 과제(진도 순서) → ⑤ 속성 코스 과제. 쓴 내용은 레슨의 같은 과제와 함께 저장됩니다.</p>'+
   '<div class="box"><p><b>'+(sk==='EE'?'작성':'연습 메모')+' '+dn+' / '+L.length+'</b> <span class="mut">'+pc.toFixed(0)+'%</span></p><div class="hbar" role="img" aria-label="'+pc.toFixed(0)+'%"><i style="width:'+pc+'%"></i></div>'+
   (nx?'<p>다음 과제: <a href="#'+nx[0].id+'"><b>레슨 '+nx[1].n+'</b> · '+esc((nx[0].prompt||'').slice(0,60))+'…</a></p><div class="row"><a class="btn pri" href="#'+nx[0].id+'">다음 과제 하기</a></div>':'<p>준비된 과제를 모두 해 봤습니다. 처음 과제부터 다시 고쳐 쓰면 실력이 더 오릅니다.</p>')+'</div>'+
@@ -1074,7 +1084,7 @@ function renderPrac(v){const X=PCX[v];if(!X)return;const sk=X.sk,box=$('pr-'+v),
  const CT=[];(CWL||[]).forEach(w=>w.tasks.forEach(t=>{if(t.skill===sk)CT.push([t,w])}));
  h+='<h2>⑤ 속성 코스 과제</h2>'+(CT.length?'<div class="vl">'+CT.map(([t,w])=>'<a class="vr" href="#'+t.id+'"><span class="i">'+(drafted(t.id)?'✎ ':'○ ')+w.week+'주</span><span class="h ko">'+esc((t.prompt||'').slice(0,90))+'</span><span class="g">'+esc(w.level||'')+(t.task?' · '+esc(t.task):'')+'</span><span class="s"></span></a>').join('')+'</div>':'<p class="empty">속성 코스 자료를 불러오지 못했습니다.</p>');
 
- box.innerHTML=prTabs(v)+h}
+ box.innerHTML=h}
 
 /* ---------- 로드맵 ---------- */
 function renderPlan(){$('wdh').value=S.pace.wd;$('weh').value=S.pace.we;
@@ -1105,7 +1115,7 @@ function renderLog(){const L=P.lessons.length,dn=Object.keys(S.done).length,f=fi
 
 function paceMsg(){const w=5*S.pace.wd+ +S.pace.we;return '현재 설정: 주 '+w+'시간 = 주 약 '+(w/2).toFixed(1)+'레슨 · 마지막 레슨 예정 '+(DATES[DATES.length-1]||'—')}
 /* ---------- 라우팅 · 학습 위치 ---------- */
-const VIEWS=['today','lessons','words','write','speak','exam','plan','log','favs','wrong','later','glossary','guide','memory','settings'];
+const VIEWS=['today','lessons','words','write','wsent','speak','ssent','exam','plan','log','favs','wrong','later','glossary','guide','memory','settings'];
 let routing=false,shown=false,RP=null,fkj=0,sheetIn=false;
 function hnow(){let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}return h}
 const nf=t=>'<div class="box"><p><b>'+t+'</b></p><p><a class="btn" href="#lessons">전체 일정으로 →</a></p></div>';
@@ -1127,11 +1137,11 @@ async function route0(){let h=hnow()||'today';if(/^[WVICP]\d{1,5}(-(\d+|h|c\d))?
  else if(m=h.match(/^([VICP]\d{4,5})(-(\d+|h|c\d))?$/)){const L=dayForId(m[1]);tid=m[1];
   if(m[2]&&L){v='lesson';if(curLesson!==L.n||view!=='lesson')await renderLesson(L.n);target=h}
   else{const inApp=shown;await (L?loadDay(L.d).catch(()=>null):null);openItem(m[1],L,inApp);if(shown)return;v='today'}}
- else if(m=h.match(/^S([WS])(\d{4,5})$/)){const w=m[1]==='W',ci=Math.floor((+m[2]-1)/1000);if(ci>=0&&ci<(w?12:3)){v=w?'write':'speak';SNT.tab[v]='sent';SNT.cat[v]=w?SWC[ci][0]:String(ci+1);await sntLoad(sntKey(v));const i=(SNT.d[sntKey(v)]||[]).findIndex(x=>x.id===h);SNT.pg[v]=i<0?0:Math.floor(i/SPS);target=h}}
+ else if(m=h.match(/^S([WS])(\d{4,5})$/)){const w=m[1]==='W',ci=Math.floor((+m[2]-1)/1000);if(ci>=0&&ci<(w?12:3)){v=w?'wsent':'ssent';SNT.cat[v]=w?SWC[ci][0]:String(ci+1);await sntLoad(sntKey(v));const i=(SNT.d[sntKey(v)]||[]).findIndex(x=>x.id===h);SNT.pg[v]=i<0?0:Math.floor(i/SPS);target=h}}
  if(!v){v='today'}
  if(v!=='crash')CR.h=null;
  view=v;shown=true;document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);
- if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='write'||v==='speak'){await loadAll();if(SNT.tab[v]!=='task')await sntLoad(sntKey(v));renderPrac(v)}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
+ if(v==='today')renderToday();if(v==='lessons')renderLessons();if(v==='words'){await loadAll();renderWords()}if(v==='exam'){await loadAll();renderExam()}if(v==='write'||v==='speak'){await loadAll();renderPrac(v)}if(v==='wsent'||v==='ssent'){await loadAll();await sntLoad(sntKey(v));renderPrac(v)}if(v==='plan')renderPlan();if(v==='log'){await loadAll();renderLog()}
  if(v==='favs'){await loadAll();renderFavs()}if(v==='wrong'){await loadAll();renderWrong()}if(v==='later')renderLater();if(v==='glossary')renderGlossary();if(v==='guide')renderGuide();if(v==='memory')renderMemory();if(v==='crash'){hhPos();renderCrash()}if(v==='tenses')await renderTenses();if(v==='settings'){await loadAll();renderSettings()}
  const key=v==='lesson'?'l'+curLesson:v==='month'||v==='crash'?h:v;
  if(target){let el=document.getElementById(target)||(tid&&document.getElementById(tid));if(v==='lesson')el=ltReveal(el||ltFind(target)||ltFind(tid));if(el){const sc=()=>el.scrollIntoView({block:v==='guide'||v==='tenses'?'start':'center'});sc();if(v==='guide'&&window.ResizeObserver){const ro=new ResizeObserver(()=>{if(hnow()===h&&view==='guide')sc();else ro.disconnect()}),off=()=>ro.disconnect();ro.observe($('gbody'));setTimeout(off,3000);['wheel','touchstart','keydown'].forEach(t=>addEventListener(t,off,{once:true,passive:true}))} /* 글꼴이 늦게 바뀌어 길이가 변하면 제자리로 다시 맞춘다(3초 안, 직접 스크롤하면 중단) */
@@ -1278,7 +1288,6 @@ document.addEventListener('click',e=>{const t=e.target.closest('button,.w,a[data
  if(d.wx){wrOpen(d.wx,1);return}
  if(d.tk){location.hash='tenses/'+d.tk;return}
  if(d.pf!==undefined){PRF=d.pf;renderPrac(view);return}
- if(d.ptab){SNT.tab[view]=d.ptab;sntGo(view);return}
  if(d.sc||d.sp){SNT.cat[view]=d.sc||d.sp;SNT.pg[view]=0;sntGo(view);return}
  if(d.spg){SNT.pg[view]+=+d.spg;renderPrac(view);$('pr-'+view).scrollIntoView();return}
  if(d.splay){sntPlay(d.splay);return}
