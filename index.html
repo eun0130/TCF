@@ -51,7 +51,7 @@ p{margin:6px 0}.mut{color:var(--muted);font-size:calc(14px*var(--fs))}.lede{font
 .box{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:10px 0}
 .warn{border-color:var(--red);background:var(--red-s)}
 .btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 13px;font:600 calc(14px*var(--fs)) var(--ko);min-height:44px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:4px}
-.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}.btn.mic{margin-top:4px}.btn.mic.on{background:#c62828;border-color:#c62828;color:#fff}.btn.sm{min-height:36px;padding:5px 10px;font-size:calc(13px*var(--fs))}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--bg)}.vtools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}.vtools audio{height:36px;max-width:100%}.btn.mic{margin-top:0}.btn.mic.on{background:#c62828;border-color:#c62828;color:#fff}.btn.sm{min-height:36px;padding:5px 10px;font-size:calc(13px*var(--fs))}
 .btn.on{background:var(--blue-s);border-color:var(--blue);color:var(--blue)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .scroll{overflow-x:auto}
@@ -2093,10 +2093,25 @@ function micStart(b){const ta=document.querySelector('textarea[data-draft="'+b.d
  r.onerror=e=>{toast(e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크 권한을 허용해 주세요.':e.error==='no-speech'?'소리가 들리지 않았어요. 다시 눌러 말해 보세요.':'음성 인식이 멈췄어요. 다시 눌러 주세요.')};
  r.onend=()=>{b.classList.remove('on');b.textContent='🎤 말로 쓰기';micRec=null;micBtn=null};
  micRec=r;micBtn=b;b.classList.add('on');b.textContent='⏹ 듣는 중… 누르면 멈춤';try{r.start()}catch(e){r.onend()}}
-function micAdd(root){if(!SR)return;(root||document).querySelectorAll('textarea[data-draft]').forEach(ta=>{const n=ta.nextElementSibling;if(n&&n.dataset&&n.dataset.mic)return;
- const b=document.createElement('button');b.type='button';b.className='btn sm mic';b.dataset.mic=ta.dataset.draft;b.textContent='🎤 말로 쓰기';b.setAttribute('aria-label','프랑스어로 말하면 글로 적어 줍니다');ta.after(b)})}
-if(SR){new MutationObserver(()=>micAdd()).observe(document.body,{childList:true,subtree:true});micAdd();
- document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('button[data-mic]');if(b){e.preventDefault();micStart(b)}})}
+/* ⏺ 말하기 녹음 (2026-12-14): 말하기 답 칸(SS…, …-oN)에 녹음 → 다시 듣기. 녹음은 이 기기 IndexedDB 에만 (칸마다 마지막 1개, 동기화·내보내기 안 함). */
+const REC_OK=!!(window.MediaRecorder&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia),isSpk=id=>/^SS|-o\d+$/.test(id);let recNow=null;
+function recDB(){return new Promise((ok,no)=>{const q=indexedDB.open('tcf-rec',1);q.onupgradeneeded=()=>q.result.createObjectStore('r');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})}
+async function recPut(id,b){const db=await recDB();return new Promise(ok=>{const t=db.transaction('r','readwrite');t.objectStore('r').put(b,id);t.oncomplete=ok})}
+async function recGet(id){try{const db=await recDB();return await new Promise(ok=>{const q=db.transaction('r').objectStore('r').get(id);q.onsuccess=()=>ok(q.result);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function recShow(box){const b=await recGet(box.dataset.recbox),a=box.querySelector('audio');if(!b){if(a)a.remove();return}const u=URL.createObjectURL(b);if(a){URL.revokeObjectURL(a.src);a.src=u}else{const n=document.createElement('audio');n.controls=true;n.src=u;n.setAttribute('aria-label','내 녹음 다시 듣기');box.append(n)}}
+async function recToggle(btn){const box=btn.closest('[data-recbox]'),id=box.dataset.recbox;
+ if(recNow){const same=recNow.id===id;recNow.mr.stop();if(same)return}
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){toast('마이크 권한을 허용해 주세요.');return}
+ const mr=new MediaRecorder(st),ch=[];mr.ondataavailable=e=>{if(e.data.size)ch.push(e.data)};
+ mr.onstop=async()=>{st.getTracks().forEach(t=>t.stop());recNow=null;btn.classList.remove('on');btn.textContent='⏺ 녹음하기';if(ch.length){await recPut(id,new Blob(ch,{type:mr.mimeType||'audio/webm'}));recShow(box);toast('녹음을 저장했어요. ▶ 로 다시 들어 보세요.')}};
+ recNow={id,mr};btn.classList.add('on');btn.textContent='⏹ 녹음 중… 누르면 멈춤';mr.start()}
+function micAdd(root){(root||document).querySelectorAll('textarea[data-draft]').forEach(ta=>{const id=ta.dataset.draft,n=ta.nextElementSibling;if(n&&n.classList&&n.classList.contains('vtools'))return;
+ const w=document.createElement('div');w.className='vtools';w.dataset.recbox=id;
+ if(SR)w.innerHTML='<button type="button" class="btn sm mic" data-mic="'+id+'" aria-label="프랑스어로 말하면 글로 적어 줍니다">🎤 말로 쓰기</button>';
+ if(REC_OK&&isSpk(id)){w.insertAdjacentHTML('beforeend','<button type="button" class="btn sm mic" data-rec="1" aria-label="내 목소리 녹음">⏺ 녹음하기</button>');recShow(w)}
+ if(w.children.length)ta.after(w)})}
+if(SR||REC_OK){new MutationObserver(()=>micAdd()).observe(document.body,{childList:true,subtree:true});micAdd();
+ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('button[data-mic],button[data-rec]');if(!t)return;e.preventDefault();if(t.dataset.rec)recToggle(t);else micStart(t)})}
 </script>
 <!--/findkit-->
 </body>
