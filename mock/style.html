@@ -162,8 +162,14 @@ main{max-width:var(--wide);margin:0 auto;padding:var(--s5) max(var(--s4),env(saf
 .lc-b{padding:var(--s3) var(--s5) var(--s4)}
 .ex{padding:var(--s3) 0}.ex+.ex{border-top:1px solid var(--line)}
 .ex .fr{margin:0}
-.kp{margin:var(--s1) 0 0;color:var(--accent);font-size:var(--t-small)}
-.ipa{font-family:var(--ipa);font-size:var(--t-small);color:var(--muted);margin:2px 0 0;font-variant-numeric:tabular-nums}
+/* 프랑스어 문장 아래 보조 두 줄: 발음기호(흐린 회색) → 한글 발음(파랑) → 그다음 뜻 */
+.kp{margin:2px 0 0;color:var(--accent);font:400 var(--t-small)/var(--lh-small) var(--ko)}
+.ipa{font:400 var(--t-small)/var(--lh-small) var(--ipa);color:var(--muted);margin:var(--s1) 0 0;overflow-wrap:anywhere}
+.ko{margin-top:var(--s1)!important}
+.tt .fx .s{display:block}
+.tt .fx .ipa,.tt .fx .kp{display:block;font-size:var(--t-caption);line-height:var(--lh-caption);overflow-wrap:anywhere}
+.tt .fx .ipa{margin-top:var(--s1)}
+.tt .exko{display:block;margin-top:var(--s2);color:var(--ink);font-size:var(--t-caption);line-height:var(--lh-caption)}
 body{font-variant-numeric:tabular-nums}
 .ko{margin:2px 0 0;font-weight:600}
 .tags{display:flex;flex-wrap:wrap;gap:var(--s1);margin-top:var(--s2)}
@@ -299,8 +305,8 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
   <div><span class="lab"><b>H2</b>20→24px · 1.3</span><span style="font:700 var(--t-h2)/var(--lh-h2) var(--ko)">2단계 · 직설법 8시제 한눈에 표</span></div>
   <div><span class="lab"><b>H3</b>17→19px · 1.4</span><span style="font:700 var(--t-h3)/var(--lh-h3) var(--ko)">B. 복합 시제 — être 조동사 + 과거분사</span></div>
   <div><span class="lab"><b>Body</b>16→17px · 1.7</span><span>기본 틀 하나로 모든 시제를 봅니다. 주어의 성·수를 바꾸면 아래 모든 예문이 바뀝니다.</span></div>
-  <div><span class="lab"><b>French</b>18→21px · 1.5</span><span class="fr">L’étudiante est allée à l’école hier, heureuse.</span></div>
-  <div><span class="lab"><b>IPA</b>14px · 세리프</span><span class="ipa" style="font-size:var(--t-body);color:var(--ink)">« ʒə sɥi ɑ̃ ʁ » · [ʒe vɛ̃t.sɛ̃.k‿ɑ̃]</span></div>
+  <div><span class="lab"><b>French</b>18→21px · 1.5</span><span><span class="fr" style="display:block">L’étudiante est allée à l’école hier, heureuse.</span><span class="ipa" style="display:block">/le.ty.djɑ̃t ɛ.t‿a.le a le.kɔl jɛʁ œ.ʁøz/</span><span class="kp" style="display:block">레뛰디앙뜨 에딸레 아 레꼴 이에르, 외뢰즈.</span><span class="small" style="display:block">학생(여)은 어제 기분 좋게 학교에 갔다.</span></span></div>
+  <div><span class="lab"><b>IPA</b>14px · 흐린 회색</span><span class="ipa" style="font-size:var(--t-body);color:var(--ink)">« ʒə sɥi ɑ̃ ʁ » · [ʒe vɛ̃t.sɛ̃.k‿ɑ̃]</span></div>
   <div><span class="lab"><b>Small</b>14px · 1.55</span><span class="small">행을 누르면 그 시제의 자세한 설명이 열려요.</span></div>
   <div><span class="lab"><b>Caption</b>13px · 1.45</span><span class="cap mut">구어·문어 · A1 · 남성 단수</span></div>
  </div>
@@ -339,13 +345,14 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
    <div class="lc-b">
     <div class="ex">
      <p class="fr">Moi, je suis coréenne.</p>
-     <p class="ipa">[mwa ʒə sɥi kɔ.ʁe.ɛn]</p>
+     <p class="ipa">/mwa ʒə sɥi kɔ.ʁe.ɛn/</p>
      <p class="kp">무아, 쥬 쒸 꼬레엔.</p>
      <p class="ko">저는 한국 사람이에요.</p>
      <div class="tags"><span class="tag f">여성</span><span class="tag info">현재</span><span class="tag">A1</span></div>
     </div>
     <div class="ex">
      <p class="fr">Moi, je suis coréen.</p>
+     <p class="ipa">/mwa ʒə sɥi kɔ.ʁe.ɛ̃/</p>
      <p class="kp">무아, 쥬 쒸 꼬레앙.</p>
      <p class="ko">저는 한국 사람이에요. (남성)</p>
      <div class="tags"><span class="tag m">남성</span><span class="tag info">현재</span></div>
@@ -356,6 +363,7 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
 
   <article class="card pc">
    <div class="pc-q"><span class="pc-n">3 / 40</span><span class="fr" style="font-size:var(--t-body)">Vous êtes de quelle nationalité ?</span></div>
+   <p class="ipa" style="margin-top:0">/vu.z‿ɛt də kɛl na.sjɔ.na.li.te/</p><p class="kp">부젯 드 껠 나씨오날리떼 ?</p><p class="small mut" style="margin:2px 0 0">국적이 어떻게 되세요?</p>
    <p class="pc-ko">저는 한국 사람이에요.</p>
    <p class="small mut" style="margin:0">프랑스어로 말하거나 써 보세요.</p>
    <textarea aria-label="내 답" placeholder="여기에 프랑스어로 쓰기"></textarea>
@@ -367,7 +375,9 @@ textarea:focus-visible{outline:2px solid var(--accent);outline-offset:0;border-c
    </div>
    <div class="ans" id="ans" hidden>
     <p class="fr">Moi, je suis coréenne.</p>
-    <p class="kp" style="color:var(--ok-fg)">무아, 쥬 쒸 꼬레엔.</p>
+    <p class="ipa">/mwa ʒə sɥi kɔ.ʁe.ɛn/</p>
+    <p class="kp">무아, 쥬 쒸 꼬레엔.</p>
+    <p class="ko small" style="margin-top:2px">저는 한국 사람이에요.</p>
     <ul><li>여성이면 coréenne, 남성이면 coréen 이에요.</li><li>국적은 소문자로 써요.</li></ul>
    </div>
   </article>
@@ -419,6 +429,18 @@ const T={
  pqp:['대과거','plus-que-parfait','구어·문어','B1','과거의 어느 때보다 더 먼저 끝난 일 (‘이미 ~했었다’)',{ms:'Quand le professeur a téléphoné, l’«étudiant|» était déjà «allé|» à l’école, «heureu|x».',fs:'Quand le professeur a téléphoné, l’«étudiant|e» était déjà «allé|e» à l’école, «heureu|se».',mp:'Quand le professeur a téléphoné, les «étudiant|s» étaient déjà «allé|s» à l’école, «heureu|x».',fp:'Quand le professeur a téléphoné, les «étudiant|es» étaient déjà «allé|es» à l’école, «heureu|ses».'}],
  fa:['전미래','futur antérieur','구어·문어','B1','미래의 어느 때까지 이미 끝나 있을 일 (‘~했을 것이다’)',{ms:'Quand tu rentreras, l’«étudiant|» sera déjà «allé|» à l’école, «heureu|x».',fs:'Quand tu rentreras, l’«étudiant|e» sera déjà «allé|e» à l’école, «heureu|se».',mp:'Quand tu rentreras, les «étudiant|s» seront déjà «allé|s» à l’école, «heureu|x».',fp:'Quand tu rentreras, les «étudiant|es» seront déjà «allé|es» à l’école, «heureu|ses».'}],
  pa:['전과거','passé antérieur','문어','C1','글에서 단순과거 사건 바로 앞에 끝난 일',{ms:'Dès que l’«étudiant|» fut «allé|» à l’école, il fut «heureu|x».',fs:'Dès que l’«étudiant|e» fut «allé|e» à l’école, elle fut «heureu|se».',mp:'Dès que les «étudiant|s» furent «allé|s» à l’école, ils furent «heureu|x».',fp:'Dès que les «étudiant|es» furent «allé|es» à l’école, elles furent «heureu|ses».'}]};
+/* 발음기호 + 한글 발음 (시안용으로 직접 작성 — tenses.json 에는 아직 없음) */
+const KO={pres:'학생이 기분 좋게 학교에 간다.',imp:'매일 아침 학생은 기분 좋게 학교에 가곤 했다.',fut:'내일 학생은 기분 좋게 학교에 갈 것이다.',ps:'그날 아침 학생은 기분 좋게 학교에 갔다. (이야기체)',pc:'학생은 어제 기분 좋게 학교에 갔다.',pqp:'선생님이 전화했을 때 학생은 이미 기분 좋게 학교에 가 있었다.',fa:'네가 돌아올 때쯤이면 학생은 이미 기분 좋게 학교에 가 있을 것이다.',pa:'학생은 학교에 가자마자 행복해졌다. (이야기체)'};
+const PS={ms:['le.ty.djɑ̃','레뛰디앙'],fs:['le.ty.djɑ̃t','레뛰디앙뜨'],mp:['le.z‿e.ty.djɑ̃','레제뛰디앙'],fp:['le.z‿e.ty.djɑ̃t','레제뛰디앙뜨']};
+const PA={ms:['œ.ʁø','외뢰'],fs:['œ.ʁøz','외뢰즈'],mp:['œ.ʁø','외뢰'],fp:['œ.ʁøz','외뢰즈']};
+const PV={pres:[['va a','바 아'],['vɔ̃.t‿a','봉따']],imp:[['a.lɛ a','알레 아'],['a.lɛ.t‿a','알레따']],fut:[['i.ʁa a','이라 아'],['i.ʁɔ̃.t‿a','이롱따']],ps:[['a.la a','알라 아'],['a.lɛʁ a','알레르 아']],
+ pc:[['ɛ.t‿a.le a','에딸레 아'],['sɔ̃.t‿a.le a','쏭딸레 아']],pqp:[['e.tɛ de.ʒa a.le a','에떼 데자 알레 아'],['e.tɛ de.ʒa a.le a','에떼 데자 알레 아']],fa:[['sə.ʁa de.ʒa a.le a','쓰라 데자 알레 아'],['sə.ʁɔ̃ de.ʒa a.le a','쓰롱 데자 알레 아']],pa:[['fy.t‿a.le a','퓌딸레 아'],['fyʁ.t‿a.le a','퓌르딸레 아']]};
+const PP={imp:['ʃak ma.tɛ̃','샤끄 마땡,'],fut:['də.mɛ̃','드맹,'],ps:['sə ma.tɛ̃.la','쓰 마땡라,'],pqp:['kɑ̃ lə pʁɔ.fɛ.sœʁ a te.le.fɔ.ne','깡 르 프로페쐬르 아 뗄레포네,'],fa:['kɑ̃ ty ʁɑ̃.tʁə.ʁa','깡 뛰 랑트르라,'],pa:['dɛ kə','데 끄']};
+const PE={ms:['il fy','일 퓌'],fs:['ɛl fy','엘 퓌'],mp:['il fyʁ','일 퓌르'],fp:['ɛl fyʁ','엘 퓌르']};
+function pron(k,c){const pl=c[1]==='p'?1:0,v=PV[k][pl],pre=PP[k],e=k==='pa'?PE[c]:null,hier=k==='pc';
+ const ipa=[pre&&pre[0],PS[c][0],v[0],'le.kɔl',hier&&'jɛʁ',e&&e[0],PA[c][0]].filter(Boolean).join(' ');
+ const kp=(pre?pre[1]+' ':'')+PS[c][1]+' '+v[1]+' 레꼴'+(hier?' 이에르':'')+', '+(e?e[1]+' ':'')+PA[c][1]+'.';
+ return '<span class="ipa">/'+ipa+'/</span><span class="kp">'+kp+'</span>'}
 const G=[['A. 단순 시제 — 동사가 수에만 반응해요',['pres','imp','fut','ps']],['B. 복합 시제 — être 조동사 + 과거분사가 성·수 일치',['pc','pqp','fa','pa']]];
 const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const agr=(s,c)=>esc(s).replace(/«([^|»]*)\|([^»]*)»/g,(_,a,b)=>'<span class="ag ag-'+c[0]+(c[1]==='p'?' ag-p':'')+'">'+a+(b?'<b>'+b+'</b>':'')+'</span>');
@@ -426,8 +448,8 @@ const x4=i=>i===1||i===2?' x4':'';
 $('tt').innerHTML='<colgroup><col class="c-nm"><col class="c-wh">'+SUB.map((s,i)=>'<col class="'+x4(i).trim()+'">').join('')+'</colgroup>'+
  '<thead><tr><th scope="col">시제</th><th scope="col">언제 쓰나</th>'+SUB.map((s,i)=>'<th scope="col" class="'+(s[2]==='lm'?'hm':'hf')+x4(i)+'">'+s[1]+'</th>').join('')+'</tr></thead><tbody>'+
  G.map(g=>'<tr class="g"><td colspan="6">'+g[0]+'</td></tr>'+g[1].map(k=>{const t=T[k];
-  return '<tr class="r" tabindex="0"><th scope="row" class="nm"><b>'+t[0]+'</b><i>'+t[1]+'</i><span class="tags"><span class="tag '+(t[2]==='문어'?'warn':'info')+'">'+t[2]+'</span><span class="tag">'+t[3]+'</span></span></th><td class="when">'+t[4]+'</td>'+
-   SUB.map((s,i)=>'<td class="fx '+s[2]+x4(i)+'" data-l="'+s[1]+'">'+agr(t[5][s[0]],s[0])+'</td>').join('')+'</tr>'}).join('')).join('')+'</tbody>';
+  return '<tr class="r" tabindex="0"><th scope="row" class="nm"><b>'+t[0]+'</b><i>'+t[1]+'</i><span class="tags"><span class="tag '+(t[2]==='문어'?'warn':'info')+'">'+t[2]+'</span><span class="tag">'+t[3]+'</span></span></th><td class="when">'+t[4]+'<span class="exko">뜻: '+KO[k]+'</span></td>'+
+   SUB.map((s,i)=>'<td class="fx '+s[2]+x4(i)+'" data-l="'+s[1]+'"><span class="s">'+agr(t[5][s[0]],s[0])+'</span>'+pron(k,s[0])+'</td>').join('')+'</tr>'}).join('')).join('')+'</tbody>';
 $('t4').onclick=()=>{const on=$('t4').getAttribute('aria-pressed')!=='true';$('t4').setAttribute('aria-pressed',on);$('tt').classList.toggle('two',!on);$('tt').querySelector('tr.g td').colSpan=on?6:4;document.querySelectorAll('#tt tr.g td').forEach(td=>td.colSpan=on?6:4)};
 </script>
 </body>
