@@ -410,6 +410,7 @@ main a{overflow-wrap:anywhere}
 .trap{border:1px solid color-mix(in srgb,var(--warn-fg) 35%,var(--line));background:var(--warn-bg);border-radius:var(--r)}
 .fb,.ai{border:1px solid var(--line);border-radius:var(--r);background:var(--surface-2)}.fb{padding:var(--s2) var(--s3)}
 .ls.cur{box-shadow:none;background:var(--f-bg)}
+.scn{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;background:var(--surface-2)}.scn .tag{font-weight:700;font-size:var(--t-small);margin:0 0 6px}.scn .sdl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 8px;align-items:start}.scn .sp{font-size:var(--t-small);color:var(--muted);padding-top:3px;white-space:nowrap}.scn .pt{font-size:var(--t-small);margin:6px 0 0}.scn .fr{overflow-wrap:anywhere;margin:0}.scn .ib{margin-top:4px}.score{font-weight:600;margin:4px 0 8px}.snot{font-size:var(--t-small);color:var(--muted);margin:6px 0 10px}
 </style>
 </head>
 <body>
@@ -940,6 +941,7 @@ document.addEventListener('toggle',ev=>{const d=ev.target;if(!d.classList||!d.cl
  Promise.all([fmLoad(h),tnsLoad()]).then(([sh])=>{b.innerHTML=sh===null?'<p class="mut">형태 자료를 불러오지 못했습니다. 연결을 확인하고 다시 열어 주세요.</p>':fmRender(h,sh[h]);if(sh===null)delete d.dataset.ld})},true);
 document.addEventListener('click',ev=>{const b=ev.target.closest('button[data-fmt]');if(!b)return;const box=b.closest('.fm'),e=FMD[box.dataset.fm];if(!e)return;
  box.querySelectorAll('button[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));box.querySelector('.fmtb').innerHTML=fmVerb(e,b.dataset.fmt)});
+function scnHTML(s){if(!s||!s.list)return'';return '<p class="score">'+esc(s.core)+'</p>'+s.list.map(c=>'<div class="scn"><p class="tag">'+esc(c.tag)+'</p><div class="sdl">'+c.d.map(l=>'<span class="sp">'+esc(l.s)+'</span><div><p class="fr">'+words(l.fr)+'</p>'+pk3({ipa:l.ipa,kp:l.kp,ko:l.ko,fr:l.fr,btn:''})+(l.cid&&A[l.cid]?'<button type="button" class="ib" data-play="'+l.cid+'" aria-label="듣기">▶</button>':'')+'</div>').join('')+'</div><p class="pt">💡 '+esc(c.pt)+'</p></div>').join('')+(s.not?'<p class="snot">🚫 이럴 땐 다른 말: '+esc(s.not)+'</p>':'')}
 function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=a=>a&&a.length?'<ul>'+a.map(x=>'<li>'+pr(x)+'</li>').join('')+'</ul>':'';
  let h='<article class="item" id="'+it.id+'" data-item="'+it.id+'"><div class="ihd"><div class="t"><div class="iid">'+idLabel(it.id)+' · '+KIND[it.kind]+'</div><div class="head">'+esc(it.head)+'</div><div class="pos">'+esc(it.pos)+'</div>'+pk3({ipa:it.ipa,kp:it.kp,ko:cut1(it.ko,70),cid:it.id+'-h',fr:it.head})+'</div>'+link(it.id)+'<button class="star'+(S.fav[it.id]?' on':'')+'" data-fav="'+it.id+'" aria-label="즐겨찾기">'+(S.fav[it.id]?'★':'☆')+'</button></div><div class="ibody">';
  h+='<div class="st">'+statusOf(it.id)+'</div><div class="row" style="margin:8px 0">'+(A[it.id+'-h']?'<button class="ib" data-play="'+it.id+'-h">▶ 표제어</button>':'')+'<button class="ib" data-playitem="'+it.id+'">▶ 이 항목 전부</button><button class="ib dl" data-zipitem="'+it.id+'" hidden>⬇ 이 항목 mp3 묶음</button></div>';
@@ -950,7 +952,7 @@ function itemHTML(it){const L=(t,b)=>b?'<p class="lbl">'+t+'</p>'+b:'';const ul=
  if(it.conj){const c=it.conj;h+=L('활용 · '+esc(c.title),'<div class="scroll"><table class="conj"><thead><tr><th>인칭</th><th>형태</th><th>IPA</th><th>근사 발음</th><th></th></tr></thead><tbody>'+
   c.rows.map((r,k)=>'<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td>'+esc(r[2])+'</td><td>'+esc(r[3])+'</td><td><button class="ib" data-play="'+it.id+'-c'+(k+1)+'" aria-label="듣기">▶</button></td></tr>').join('')+'</tbody></table></div>'+ul(c.notes)+mmini(c.mem)+
   (c.preview&&c.preview.length?'<p class="lbl">더 배울 시제 (미리보기, 이해만)</p><ul>'+c.preview.map(p=>'<li>'+esc(p[0])+': <span class="fr-in">'+esc(p[1])+'</span> — '+esc(p[2])+'</li>').join('')+'</ul>':''))}
- h+=fmBlock(it);h+=L('자주 하는 실수',ul(it.err))+L('예문 '+it.ex.length+'개',it.ex.map(exHTML).join(''));
+ h+=fmBlock(it);h+=L('이럴 때 써요',scnHTML(it.scn));h+=L('자주 하는 실수',ul(it.err))+L('예문 '+it.ex.length+'개',it.ex.map(exHTML).join(''));
  h+='<div class="row" style="margin-top:10px"><button class="btn sm" data-rev="'+it.id+'">복습했어요</button><button class="btn sm" data-ind="'+it.id+'">도움 없이 써 봤어요</button></div>';
  return h+'</div></article>'}
 function qHTML(q){const a=S.ans[q.id];let h='<div class="q" id="'+q.id+'" data-cid="'+(q.audio?q.id:'')+'"><div class="row" style="justify-content:space-between"><span class="qt">TCF 스타일 연습 문제 · '+QT[q.type]+' · '+esc(q.level||'')+(q.sub?' · <b>'+esc(q.sub)+'</b>':'')+(q._mock?' <span class="badge wait">모의</span>':'')+'</span>'+link(q.id)+'</div>';
@@ -1157,7 +1159,7 @@ function vRows(){const q=fold($('q').value.trim()),lex=lexAll();
   return ks.length?'<div class="vl">'+ks.map(k=>'<div class="vrr"><button class="vr" data-lex="'+esc(k)+'"><span class="i">'+(lex[k][2]||'낱말')+'</span><span class="h">'+esc(k)+'</span>'+pk3({span:1,ipa:(PR[k]||[])[0],kp:(PR[k]||[])[1]||kpOf(k),ko:lex[k][0]+' · '+lex[k][1],btn:''})+'<span class="s"></span></button>'+(PR[k]?'<button type="button" class="say" data-sayw="'+esc(k)+'" aria-label="발음 듣기">🔈</button>':'')+'</div>').join('')+'</div>':'<p class="empty">찾는 낱말이 없습니다.</p>'}
  let list=allItems().filter(it=>vf==='all'||vf===it.kind||(vf==='fav'&&(S.fav[it.id]||it.ex.some(e=>S.fav[e.cid])))||(vf==='due'&&isDue(it.id)));
  if(vh)list=list.filter(it=>(it.mem&&it.mem[0]===vh)||(it.alt&&it.alt[0]===vh));
- if(q)list=list.filter(it=>fold([it.id,idLabel(it.id),it.head,it.ko,it.en,it.pos,it.topic].concat(it.mem||[],it.alt||[],it.concept||'',(it.syn||[]).flat(),it.gram||it.struct||[],it.ex.map(e=>e.fr+' '+e.ko+' '+e.en)).join(' ')).includes(q));
+ if(q)list=list.filter(it=>fold([it.id,idLabel(it.id),it.head,it.ko,it.en,it.pos,it.topic].concat(it.mem||[],it.alt||[],it.concept||'',(it.syn||[]).flat(),it.gram||it.struct||[],it.ex.map(e=>e.fr+' '+e.ko+' '+e.en),it.scn?it.scn.list.flatMap(c=>c.d.map(l=>l.fr+' '+l.ko)):[]).join(' ')).includes(q));
  return list.length?'<div class="vl">'+list.map(it=>'<div class="vrr"><a class="vr" href="#'+it.id+'"><span class="i">'+idLabel(it.id)+'</span><span class="h">'+esc(it.head)+'</span>'+pk3({span:1,ipa:it.ipa,kp:it.kp,ko:it.ko.split('.')[0]+' · 레슨 '+lessonOfDay(it._d).n,btn:''})+'<span class="s">'+(S.fav[it.id]?'★':'')+'</span></a>'+sayB(it.id+'-h',it.head)+'</div>').join('')+'</div>':'<p class="empty">'+(vf==='fav'?'아직 즐겨찾기가 없습니다.':'찾는 항목이 없습니다. ‘낱말 사전’ 칩에서도 찾아보세요.')+'</p>'}
 function renderWords(){const its=allItems(),n=k=>its.filter(i=>i.kind===k).length;
  const C=[['all','전체',its.length],['word','단어',n('word')],['idiom','이디엄',n('idiom')],['colloc','콜로케이션',n('colloc')],['pattern','패턴',n('pattern')],['fav','★ 즐겨찾기',its.filter(i=>S.fav[i.id]||i.ex.some(e=>S.fav[e.cid])).length],['due','오늘 복습',its.filter(i=>isDue(i.id)).length],['lex','낱말 사전 A–Z',Object.keys(lexAll()).length]];
@@ -1439,7 +1441,7 @@ let IDX=null;
 function dayOfClip(n){let m=n.match(/^d(\d{3})-/);if(m)return+m[1];m=n.match(/^([VICP])(\d+)/);if(!m||!P)return 0;
  if(!IDX){IDX=[];P.lessons.forEach(L=>{if(L.kind==='day')(L.r||[]).forEach(r=>{if(r)IDX.push([r[0][0],+r[0].slice(1),+r[1].slice(1),L.d])})})}
  const k=+m[2],x=IDX.find(x=>x[0]===m[1]&&k>=x[1]&&k<=x[2]);return x?x[3]:0}
-function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^(K\d{4}|cw\d{2}|u\d{2})-/.test(n))r=s.crash||s.words;else if(/^S[WS]\d/.test(n)){const m=SNT.m[n.replace(/\.mp3$/,'')],x=m&&s.shards.find(x=>m>=x.from&&m<=x.to);if(!x)return 'a/'+n;r=x.repo}else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
+function audioURL(n){const s=A._s;if(!s||!s.shards)return 'a/'+n;let r=s.words;if(/^(K\d{4}|cw\d{2}|u\d{2})-/.test(n))r=s.crash||s.words;else if(/^S[WS]\d/.test(n)){const m=SNT.m[n.replace(/\.mp3$/,'')],x=m&&s.shards.find(x=>m>=x.from&&m<=x.to);if(!x)return 'a/'+n;r=x.repo}else if(s.scn&&/-s\d\d(\.mp3)?$/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.scn.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}else if(!/^(w\/|gap)/.test(n)){const d=dayOfClip(n),L=d&&lessonOfDay(d),x=L&&s.shards.find(x=>L.m>=x.from&&L.m<=x.to);if(!x)return 'a/'+n;r=x.repo}return s.base+r+'/'+n}
 async function fetchA(n,o){const u=audioURL(n),ok=r=>r&&(r.ok||r.status===206);let r=null;try{r=await fetch(u,o)}catch(e){}
  if(!ok(r)&&u!=='a/'+n)try{r=await fetch('a/'+n,o)}catch(e){}if(!ok(r))throw new Error(r?r.status:'net');return r}
 const listDur=l=>l.reduce((t,c)=>t+(A[c]||0),0)+((A._s&&A._s.g)||0)*l.length;
@@ -1448,6 +1450,7 @@ function findEx(cid){if(CWQ[cid])return{q:CWQ[cid]};for(const d of P.ready){cons
 function textOf(cid){const kc=cid.match(/^(K\d{4})-([fx])$/),kd=kc&&CRI[kc[1]];if(kd)return kc[2]==='f'?{fr:kd.fr,ko:kd.ko,kp:kd.kp,en:kd.en}:{fr:kd.ex.fr,ko:kd.ex.ko,kp:'',en:''};
  const x=findEx(cid);if(x&&x.e)return{fr:x.e.fr,ko:x.e.ko,kp:x.e.kp,en:x.e.en,note:x.e.note};
  if(x&&x.q)return{fr:x.q.audio.map(a=>a[1]).join(' / '),ko:'TCF 스타일 듣기 문제 — 먼저 풀고 스크립트를 보세요',kp:'',en:'',note:''};
+ const sm=cid.match(/^(.+)-s(\d)(\d)$/),si=sm&&itemById(sm[1]),sc=si&&si.scn&&si.scn.list[sm[2]-1],sl=sc&&sc.d[sm[3]-1];if(sl)return{fr:sl.fr,ko:sl.ko,kp:(sl.ipa?sl.ipa+' · ':'')+sl.kp,en:'',note:sc.tag};
  const m=cid.match(/^(.+)-(h|c(\d))$/),it=m&&itemById(m[1]);if(!it)return{fr:cid};
  if(m[2]==='h')return{fr:it.head,ko:it.ko.split('.')[0],kp:it.ipa+' · '+it.kp,en:it.en};
  const r=it.conj.rows[+m[3]-1];return{fr:r[4]||r[0]+' '+r[1],ko:it.head+' 현재형 · '+r[0],kp:r[2]+' · '+r[3],en:''}}
