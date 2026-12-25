@@ -32,10 +32,23 @@ document.querySelectorAll('[data-clip] .sp').forEach(b=>{b.onclick=e=>{e.stopPro
 const INTERJ=new Set(['oh','ah','eh','euh','hein','ben','bah']);
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const HOMO={grand:'grand',grands:'grand',grande:'grande',grandes:'grande',petite:'petite',petites:'petite'};
-// recognisers write numbers as digits, glued to letters ("deux L" -> "2l"): split and spell 0-20 in French
-const NUM='zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf vingt'.split(' ');
-function words(t){return t.toLowerCase().replace(/[’']/g,'').replace(/(\d+)/g,' $1 ').replace(/[^\p{L}\p{N}\s-]/gu,' ')
- .split(/\s+/).map(w=>/^\d+$/.test(w)&&+w<=20?NUM[+w]:w).map(fold).filter(w=>w&&!INTERJ.has(w))}
+// recognisers write numbers as digits, glued to letters ("deux L" -> "2l", "25", "06"): split and spell in French
+const NUM='zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' ');
+const TENS=[,,'vingt','trente','quarante','cinquante','soixante'];
+function frNum(n){if(n<20)return NUM[n];
+ if(n<70){const t=TENS[Math.floor(n/10)],u=n%10;return u==0?t:u==1?t+' et un':t+'-'+NUM[u]}
+ if(n<80)return n==71?'soixante et onze':'soixante-'+NUM[n-60];
+ if(n<100)return n==80?'quatre-vingts':'quatre-vingt-'+NUM[n-80];
+ if(n<1000){const h=Math.floor(n/100),r=n%100;return (h>1?NUM[h]+' cent'+(r?'':'s'):'cent')+(r?' '+frNum(r):'')}
+ return String(n)}
+const spell=w=>!/^\d+$/.test(w)?w:w.length>1&&w[0]=='0'?'zero '+spell(w.slice(1)):frNum(+w);  // "06" -> zero six
+// silent spelling the ear cannot hear (recognisers guess it): plural -s/-x on words > 3 letters (les/des stay),
+// -é/-ée/-er/-ez endings (fermé = fermer, fatiguée = fatigué), hyphens (week-end = weekend). grand/grande stay apart.
+const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/(ée|é|er|ez)$/,'_e');
+function words(t){return t.toLowerCase().replace(/[’']/g,'').replace(/@/g,' arobase ').replace(/(\p{L})\.(\p{L})/gu,'$1 point $2')
+ .replace(/€/g,' euros ').replace(/\$/g,' dollars ').replace(/(\d+)\s*h(?=\d|\b)/g,'$1 heures ')
+ .replace(/(\d+)/g,' $1 ').replace(/[^\p{L}\p{N}\s-]/gu,' ')
+ .split(/\s+/).map(spell).join(' ').split(/\s+/).map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
 const same=(a,b)=>a===b||(HOMO[a]&&HOMO[a]===HOMO[b]);
 function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
  const d=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=1;i<=n;i++)d[i][0]=d[i-1][0]+del(i-1);

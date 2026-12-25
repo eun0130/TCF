@@ -188,7 +188,7 @@ document.querySelectorAll('.wc').forEach(w=>w.querySelector('button').addEventLi
  pop.classList.add('show');clearTimeout(popT);popT=setTimeout(()=>pop.classList.remove('show'),2200)}));
 
 // ---- day player: 🔁 all cards in a loop, 1️⃣ the current card once, ☑ only picked cards in a loop
-const pl={on:false,i:0,tok:0,mode:'all',slow:false},PICK='tcf-pick-d4',BUILT=[3, 4];
+const pl={on:false,i:0,tok:0,mode:'all',slow:false},PICK='tcf-pick-d4',BUILT=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20];
 try{JSON.parse(localStorage.getItem(PICK)||'[]').forEach(id=>{const c=cardsAll.find(x=>x.dataset.clip===id);c&&c.classList.add('pick')})}catch(e){}
 const savePick=()=>localStorage.setItem(PICK,JSON.stringify(cardsAll.filter(c=>c.classList.contains('pick')).map(c=>c.dataset.clip)));
 const queue=()=>pl.mode==='pick'?cardsAll.filter(c=>c.classList.contains('pick')):cardsAll;
