@@ -44,11 +44,14 @@ function frNum(n){if(n<20)return NUM[n];
 const spell=w=>!/^\d+$/.test(w)?w:w.length>1&&w[0]=='0'?'zero '+spell(w.slice(1)):frNum(+w);  // "06" -> zero six
 // silent spelling the ear cannot hear (recognisers guess it): plural -s/-x on words > 3 letters (les/des stay),
 // -é/-ée/-er/-ez endings (fermé = fermer, fatiguée = fatigué), hyphens (week-end = weekend). grand/grande stay apart.
-const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/(ée|é|er|ez)$/,'_e');
+const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/eure$/,'eur').replace(/(ée|é|er|ez)$/,'_e');
+const clock=(h,m)=>{h=+h;m=+m;if(!m)return ' '+h+' heures ';if(m>=35&&m%5==0)return ' '+((h+1)%24)+' heures moins '+(60-m)+' ';return ' '+h+' heures '+m+' '};
+const said=t=>(' '+t+' ').replace(/ et quart /g,' quinze ').replace(/ et demie? /g,' trente ').replace(/ moins le quart /g,' moins quinze ')
+ .replace(/ midi /g,' douze heures ').replace(/ minuit /g,' zero heures ').replace(/ (heures?) ((?:douze|zero) heures) /g,' $2 ');
 function words(t){return t.toLowerCase().replace(/[’']/g,'').replace(/@/g,' arobase ').replace(/(\p{L})\.(\p{L})/gu,'$1 point $2')
- .replace(/€/g,' euros ').replace(/\$/g,' dollars ').replace(/\b1(er|re)\b/g,' premier ').replace(/(\d+)\s*h(?=\d|\b)/g,'$1 heures ')
+ .replace(/€/g,' euros ').replace(/\$/g,' dollars ').replace(/\b1(er|re)\b/g,' premier ').replace(/(\d{1,2})\s*h\s*(\d{2})\b/g,(x,h,m)=>clock(h,m)).replace(/(\d+)\s*h(?=\d|\b)/g,'$1 heures ')
  .replace(/(\d+)/g,' $1 ').replace(/[^\p{L}\p{N}\s-]/gu,' ')
- .split(/\s+/).map(spell).join(' ').split(/\s+/).map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
+ .split(/\s+/).map(spell).join(' ').replace(/.*/s,said).split(/\s+/).map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
 const same=(a,b)=>a===b||(HOMO[a]&&HOMO[a]===HOMO[b]);
 function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
  const d=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=1;i<=n;i++)d[i][0]=d[i-1][0]+del(i-1);
@@ -65,7 +68,7 @@ function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
 function grade(box,hyp){const r=words(box.dataset.ref),kw=words(box.dataset.key)[0],near=new Set(words(box.dataset.near||'')),
  h=words(hyp).map(w=>near.has(w)?kw:w),names=new Set(words(box.dataset.opt||''));
  const opt=r.map(w=>names.has(w)),{acc,hit}=align(r,h,opt);
- const k=r.indexOf(words(box.dataset.key)[0]),keyok=k>=0&&hit[k];
+ const k=r.indexOf(words(box.dataset.key)[0]),keyok=k>=0?hit[k]:acc>=.75;   // key folded into a canonical form (et quart -> quinze): judge on the whole
  const lv=!keyok?'no':acc>=.75?'ok':acc>=.5?'al':'no';return {lv,acc,hit,keyok}}
 function best(box,alts){const rank={ok:2,al:1,no:0},top=grade(box,alts[0]);let b=top;
  for(const a of alts.slice(1)){const g=grade(box,a);if(g.keyok!==top.keyok)continue;   // never let an alternative flip the key word
