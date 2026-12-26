@@ -50,7 +50,7 @@ function frNum(n){if(n<20)return NUM[n];
 const spell=w=>!/^\d+$/.test(w)?w:w.length>1&&w[0]=='0'?'zero '+spell(w.slice(1)):frNum(+w);  // "06" -> zero six
 // silent spelling the ear cannot hear (recognisers guess it): plural -s/-x on words > 3 letters (les/des stay),
 // -é/-ée/-er/-ez endings (fermé = fermer, fatiguée = fatigué), hyphens (week-end = weekend). grand/grande stay apart.
-const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/eure$/,'eur').replace(/(ée|é|er|ez)$/,'_e');
+const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/^(.+[^aeiouéè])([iu])e$/,'$1$2').replace(/eure$/,'eur').replace(/(ée|é|er|ez)$/,'_e');
 const clock=(h,m)=>{h=+h;m=+m;if(!m)return ' '+h+' heures ';if(m>=35&&m%5==0)return ' '+((h+1)%24)+' heures moins '+(60-m)+' ';return ' '+h+' heures '+m+' '};
 const said=t=>(' '+t+' ').replace(/ et quart /g,' quinze ').replace(/ et demie? /g,' trente ').replace(/ moins le quart /g,' moins quinze ')
  .replace(/ midi /g,' douze heures ').replace(/ minuit /g,' zero heures ').replace(/ (heures?) ((?:douze|zero) heures) /g,' $2 ');
