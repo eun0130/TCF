@@ -3,15 +3,18 @@ let cur=null,curBtn=null,timer=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2500)}
 function stop(){clearTimeout(timer);if(cur){cur.pause();cur.removeAttribute('src');cur.load();cur=null}if(curBtn){curBtn.classList.remove('on');curBtn=null}}
 function play(id,btn,then){   // then(): called only when the clip ends by itself
+ if(id.includes(' ')){const m=id.match(/^(.*)-(\w+)$/),L=m[1].split(' ');   // several speakers: one clip per line, in order
+  const go=i=>{if(i<L.length)play(L[i]+'-'+m[2],i?null:btn,()=>go(i+1));else then&&then()};return go(0)}
  if(take)endTake();
  if(btn&&btn===curBtn){stop();return}
- stop();const a=new Audio('comic_audio/'+id+'.mp3');cur=a;
+ stop();const sl=/-slow$/.test(id),a=new Audio('comic_audio/'+(sl?id.replace(/-slow$/,'-fr'):id)+'.mp3');cur=a;   // slow = same clip at 0.7x
+ if(sl){a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=.7}
  if(btn){curBtn=btn;btn.classList.add('on')}
  const end=()=>{if(cur===a){stop();then&&then()}};
  const fail=()=>{if(cur!==a)return;console.warn('audio',id,a.error);stop();toast('소리 파일을 못 열었어요')};
  a.onended=end;a.onerror=fail;a.onabort=end;
  a.onloadedmetadata=()=>{if(cur!==a||!isFinite(a.duration))return;clearTimeout(timer);
-  timer=setTimeout(()=>{if(cur!==a)return;if(a.currentTime===0)fail();else end()},(a.duration+3)*1000)};
+  timer=setTimeout(()=>{if(cur!==a)return;if(a.currentTime===0)fail();else end()},(a.duration/a.playbackRate+3)*1000)};
  timer=setTimeout(()=>{if(cur===a&&a.currentTime===0)fail()},8000);
  a.play().catch(e=>{if(e&&e.name==='AbortError')return;fail()});}
 document.querySelectorAll('[data-clip] .sp').forEach(b=>{b.onclick=e=>{e.stopPropagation();

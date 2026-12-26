@@ -105,7 +105,7 @@ ul,ol{padding-inline-start:22px;margin:6px 0}li{margin:3px 0}
 .toc a:hover{background:var(--blue-s)}.toc .ck{width:1.4em;color:var(--blue);font-weight:700}.toc .dt{margin-left:auto;font-size:var(--t-caption);color:var(--muted)}
 .teach{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
 .teach h3{margin:0 0 4px;color:var(--blue);font-size:var(--t-body)}
-.comicgo{display:block;margin:10px 0;padding:14px 16px;border:2.5px solid #2B2216;border-radius:14px;background:#F6C445;color:#2B2216;text-decoration:none;box-shadow:3px 3px 0 #2B2216}.comicgo b{display:block;font-size:1.15em}.comicgo span{display:block;font-size:.9em;margin-top:2px}details.oldt{margin:8px 0}details.oldt>summary{cursor:pointer;padding:8px 2px;font-weight:700}
+.comicgo{display:block;margin:10px 0;padding:14px 16px;border:2.5px solid #2B2216;border-radius:14px;background:#F6C445;color:#2B2216;text-decoration:none;box-shadow:3px 3px 0 #2B2216}.comicgo b{display:block;font-size:1.15em}.comicgo span{display:block;font-size:.9em;margin-top:2px}details.oldt{margin:8px 0}details.oldt>summary{cursor:pointer;padding:8px 2px;font-weight:600;opacity:.5;font-size:.9em}details.oldt[open]>summary{opacity:.7}details.oldt[open]>:not(summary){opacity:.72}
 .chipl{display:flex;flex-wrap:wrap;gap:6px}.chipl a{font:600 var(--t-caption) var(--ko);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:5px 10px;color:var(--ink)}
 /* 항목 */
 .item{border:1px solid var(--line);border-radius:14px;margin:14px 0;overflow:hidden;background:var(--bg);scroll-margin-top:120px}
@@ -831,7 +831,8 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const day=t=>ymd(new Date(t));
 const clock=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const p3=n=>String(n).padStart(3,'0');
-const COMIC_DAYS=40; /* comic/comic_dNNN.html 이 있는 마지막 날 (만화 설명, 규칙 specs/comicspec.md) */
+const COMIC_DAYS=40;
+const cgo=(d,suf,t,sub)=>'<a class="comicgo" href="comic/comic_d'+p3(d)+suf+'.html"><b>'+t+'</b><span>'+sub+'</span></a>'+'<details class="oldt"><summary>글로 된 설명 보기 (같은 내용)</summary>'; /* comic/comic_dNNN.html 이 있는 마지막 날 (만화 설명, 규칙 specs/comicspec.md) */
 const idLabel=id=>String(id||'').replace(/^([VICP])0*(\d+)/,(_,c,n)=>(c==='V'?'W':c)+n);
 const idFromLabel=h=>h.replace(/^([WVICP])(\d{1,5})(?=$|-)/,(_,c,n)=>{const k=c==='W'?'V':c;return k+n.padStart(k==='V'?5:4,'0')});
 const KIND={word:'단어',idiom:'이디엄',colloc:'콜로케이션',pattern:'문장 패턴'};
@@ -1018,12 +1019,12 @@ function ltPane(k){const {l,D}=LX,m=ltMode(k),nx=P.lessons[l.n];let h='';
   if(m==='o'){h+=(ci>=0?teachBox(l,T[ci],ci):'')+'<p class="mut">줄을 누르면 그 설명을 자세히 엽니다.</p><ol class="lout">'+T.map((t,i)=>i===ci||i===mi?'':'<li><button class="lor" data-lo="d'+p3(l.d)+'-t'+(i+1)+'"><b>'+esc(t[0])+'</b><span>'+esc(cut1(t[1]))+'</span></button></li>').join('')+'</ol>'}
   else h+=T.map((t,i)=>i===mi?'':teachBox(l,t,i)).join('');
   h+=(mi>=0?teachBox(l,T[mi],mi):'')+(cm?'</details>':'')+'<div class="story tz"><b>🔮 다음 회가 궁금해지는 예고</b>'+esc(l.teaser)+(nx?' <a href="#l'+p3(nx.n)+'">→ 레슨 '+nx.n+': '+esc(nx.topic)+'</a>':'')+'</div>'}
- else if(k==='w'){h+=blk(l,'b-new','③ 새 항목',40)+'<p class="mut idl">번호: W=단어 · I=이디엄 · C=콜로케이션 · P=패턴</p>'+seg('w',m)+'<div class="row"><button class="btn sm hidebtn" data-hide="1" aria-pressed="false">👁 가리기 연습</button><a class="lnk" href="#memory">암기법</a></div>';
+ else if(k==='w'){h+=blk(l,'b-new','③ 새 항목',40)+(l.d<=COMIC_DAYS?cgo(l.d,'_v','🔤 만화로 단어 익히기','낱말 카드 · 예문 듣기 · 🎙 말하기 채점 · 🎯 뜻 맞히기'):'')+'<p class="mut idl">번호: W=단어 · I=이디엄 · C=콜로케이션 · P=패턴</p>'+seg('w',m)+'<div class="row"><button class="btn sm hidebtn" data-hide="1" aria-pressed="false">👁 가리기 연습</button><a class="lnk" href="#memory">암기법</a></div>';
   if(m==='o')h+='<p class="mut">줄을 누르면 그 항목 카드가 펼쳐집니다.</p><div class="wl">'+D.items.map(it=>{const v=it.kind==='word'&&fmCls(it.pos)==='v';
    return '<div class="wr" data-wr="'+it.id+'"><div class="wrh"><button class="wrb" data-wx="'+it.id+'" aria-expanded="false"><span class="i">'+idLabel(it.id)+'</span><span class="h '+(it.kind==='word'?gender(it.pos):'')+'">'+esc(it.head)+'</span><span class="tb">'+KL[KN.indexOf(it.kind)]+'</span><span class="g">'+esc(cut1(it.ko,60))+'</span>'+(v?'<span class="v8" data-v8="'+esc(it.head)+'"></span>':'')+'</button>'+(A[it.id+'-h']?'<button class="ib" data-play="'+it.id+'-h" aria-label="표제어 듣기">▶</button>':'')+'</div><div class="wrx" hidden></div></div>'}).join('')+'</div>';
-  else h+='<p class="mut">항목마다: 표제어 ▶ → 예문 듣고 따라 말하기 → 한국어만 보고 프랑스어 떠올리기. 가리기 연습을 켜면 프랑스어가 흐려지고, 눌러서 확인합니다.</p>'+D.items.map(itemHTML).join('')}
+  else h+='<p class="mut">항목마다: 표제어 ▶ → 예문 듣고 따라 말하기 → 한국어만 보고 프랑스어 떠올리기. 가리기 연습을 켜면 프랑스어가 흐려지고, 눌러서 확인합니다.</p>'+D.items.map(itemHTML).join('');if(l.d<=COMIC_DAYS)h+='</details>'}
  else{const ex=D.exam||[];ex.forEach(q=>{if(/-w\d+$/.test(q.id))q._mock=1});const ty=XT.filter(t=>ex.some(q=>q.type===t[0]));if(!ty.some(t=>t[0]===LXS))LXS=ty.length?ty[0][0]:'';
-  h+=blk(l,'b-exam','④ TCF 스타일 문제',25)+blk(l,'b-out','⑤ 말하기·쓰기',15)+seg('x',m)+'<div class="xsub" role="tablist">'+ty.map(t=>'<button role="tab" class="chip'+(t[0]===LXS?' on':'')+'" data-xs="'+t[0]+'" aria-selected="'+(t[0]===LXS)+'">'+t[1]+'('+t[0]+') '+ex.filter(q=>q.type===t[0]).length+'</button>').join('')+'</div>';
+  h+=blk(l,'b-exam','④ TCF 스타일 문제',25)+blk(l,'b-out','⑤ 말하기·쓰기',15)+(l.d<=COMIC_DAYS?cgo(l.d,'_x','📝 만화로 시험 풀기','레아 쌤 안내 · 듣고 바로 풀기 · 해설·함정·외우기 · 모범 답안 따라 말하기'):'')+seg('x',m)+'<div class="xsub" role="tablist">'+ty.map(t=>'<button role="tab" class="chip'+(t[0]===LXS?' on':'')+'" data-xs="'+t[0]+'" aria-selected="'+(t[0]===LXS)+'">'+t[1]+'('+t[0]+') '+ex.filter(q=>q.type===t[0]).length+'</button>').join('')+'</div>';
   h+=ty.map(t=>{const qs=ex.filter(q=>q.type===t[0]),obj=t[0]==='CE'||t[0]==='CO';let s='<div class="xsec" data-xsec="'+t[0]+'"'+(t[0]===LXS?'':' hidden')+'>';
    if(m==='o'){const sc={};qs.forEach(q=>{const k=q.sub||QT[q.type];sc[k]=(sc[k]||0)+1});const seen={},tr=[];
     qs.forEach(q=>{const x=q.trap||'';if(x&&!seen[x]){seen[x]=1;tr.push([x,q])}});if(!tr.length)qs.forEach(q=>(q.rubric||[]).forEach(r=>{if(!seen[r]){seen[r]=1;tr.push([r,q])}}));
@@ -1031,7 +1032,7 @@ function ltPane(k){const {l,D}=LX,m=ltMode(k),nx=P.lessons[l.n];let h='';
      (tr.length?'<p class="lbl">'+(qs.some(q=>q.trap)?'자주 틀리는 이유':'점검표 (모범 답안 기준)')+'</p><ul class="xtr">'+tr.map(([x,q])=>'<li>'+pr(x)+' <a href="#'+q.id+'" data-jump="'+q.id+'" class="lnk">→ '+esc(qNo(q))+'</a></li>').join('')+'</ul>':'')+'</div>'+
      '<p class="mut">문항을 누르면 펼쳐집니다.</p>'+qs.map(q=>'<details class="qd" data-qd="'+q.id+'"><summary>'+qSum(q)+'</summary>'+qHTML(q)+'</details>').join('')}
    else s+='<p class="mut">'+(obj?'듣기는 한 번만 듣고 고르기 → 풀이 확인 → 틀린 문항만 다시 듣기.':'모범 답안을 보기 전에 먼저 직접 합니다. 피드백은 힌트 먼저, 그다음 설명입니다.')+'</p>'+qs.map(qHTML).join('');
-   return s+'</div>'}).join('')||'<p class="mut">이 레슨에는 문제가 없습니다.</p>'}
+   return s+'</div>'}).join('')||'<p class="mut">이 레슨에는 문제가 없습니다.</p>';if(l.d<=COMIC_DAYS)h+='</details>'}
  return h}
 function ltHTML(){return '<div class="ltab" id="ltab" role="tablist">'+LTN.map(t=>'<button role="tab" class="'+(t[0]===LT?'on':'')+'" data-lt="'+t[0]+'" aria-selected="'+(t[0]===LT)+'">'+t[1]+'</button>').join('')+'</div>'+LTN.map(t=>'<div class="ltp" id="ltp-'+t[0]+'" role="tabpanel"'+(t[0]===LT?'':' hidden')+'>'+ltPane(t[0])+'</div>').join('')}
 function ltAfter(){afterRender();document.querySelectorAll('.v8[data-v8]:not([data-ld])').forEach(sp=>{sp.dataset.ld=1;const h=sp.dataset.v8;fmLoad(h).then(sh=>{const e=sh&&sh[h];if(!e||e.t!=='v')return;
