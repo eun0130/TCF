@@ -2,12 +2,15 @@
 let cur=null,curBtn=null,timer=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2500)}
 function stop(){clearTimeout(timer);if(cur){cur.pause();cur.removeAttribute('src');cur.load();cur=null}if(curBtn){curBtn.classList.remove('on');curBtn=null}}
+// Clips live in eun0130/TCF-cK, K = ceil(day/40) (build/publish_comic.py); local preview uses comic_audio/.
+function clipUrl(id){if(!/github\.io$/.test(location.hostname))return 'comic_audio/'+id+'.mp3';
+ const d=+((id.match(/^d(\d+)/)||[0,1])[1]);return 'https://eun0130.github.io/TCF-c'+Math.ceil(d/40)+'/'+id+'.mp3'}
 function play(id,btn,then){   // then(): called only when the clip ends by itself
  if(id.includes(' ')){const m=id.match(/^(.*)-(\w+)$/),L=m[1].split(' ');   // several speakers: one clip per line, in order
   const go=i=>{if(i<L.length)play(L[i]+'-'+m[2],i?null:btn,()=>go(i+1));else then&&then()};return go(0)}
  if(take)endTake();
  if(btn&&btn===curBtn){stop();return}
- stop();const sl=/-slow$/.test(id),a=new Audio('comic_audio/'+(sl?id.replace(/-slow$/,'-fr'):id)+'.mp3');cur=a;   // slow = same clip at 0.7x
+ stop();const sl=/-slow$/.test(id),a=new Audio(clipUrl(sl?id.replace(/-slow$/,'-fr'):id));cur=a;   // slow = same clip at 0.7x
  if(sl){a.preservesPitch=true;a.defaultPlaybackRate=a.playbackRate=.7}
  if(btn){curBtn=btn;btn.classList.add('on')}
  const end=()=>{if(cur===a){stop();then&&then()}};
