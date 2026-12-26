@@ -831,7 +831,7 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const day=t=>ymd(new Date(t));
 const clock=s=>{s=Math.round(s||0);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const p3=n=>String(n).padStart(3,'0');
-const COMIC_DAYS=80;
+const COMIC_DAYS=100;
 const cgo=(d,suf,t,sub)=>'<a class="comicgo" href="comic/comic_d'+p3(d)+suf+'.html"><b>'+t+'</b><span>'+sub+'</span></a>'+'<details class="oldt"><summary>글로 된 설명 보기 (같은 내용)</summary>'; /* comic/comic_dNNN.html 이 있는 마지막 날 (만화 설명, 규칙 specs/comicspec.md) */
 const idLabel=id=>String(id||'').replace(/^([VICP])0*(\d+)/,(_,c,n)=>(c==='V'?'W':c)+n);
 const idFromLabel=h=>h.replace(/^([WVICP])(\d{1,5})(?=$|-)/,(_,c,n)=>{const k=c==='W'?'V':c;return k+n.padStart(k==='V'?5:4,'0')});
