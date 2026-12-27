@@ -54,10 +54,19 @@ const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/^(.+[^aei
 const clock=(h,m)=>{h=+h;m=+m;if(!m)return ' '+h+' heures ';if(m>=35&&m%5==0)return ' '+((h+1)%24)+' heures moins '+(60-m)+' ';return ' '+h+' heures '+m+' '};
 const said=t=>(' '+t+' ').replace(/ et quart /g,' quinze ').replace(/ et demie? /g,' trente ').replace(/ moins le quart /g,' moins quinze ')
  .replace(/ midi /g,' douze heures ').replace(/ minuit /g,' zero heures ').replace(/ (heures?) ((?:douze|zero) heures) /g,' $2 ');
-function words(t){return t.toLowerCase().replace(/[’']/g,'').replace(/@/g,' arobase ').replace(/(\p{L})\.(\p{L})/gu,'$1 point $2')
+function raw(t){return t.toLowerCase().replace(/[’']/g,'').replace(/@/g,' arobase ').replace(/(\p{L})\.(\p{L})/gu,'$1 point $2')
  .replace(/€/g,' euros ').replace(/\$/g,' dollars ').replace(/\b1(er|re)\b/g,' premier ').replace(/(\d{1,2})\s*h\s*(\d{2})\b/g,(x,h,m)=>clock(h,m)).replace(/(\d+)\s*h(?=\d|\b)/g,'$1 heures ')
  .replace(/(\d+)/g,' $1 ').replace(/[^\p{L}\p{N}\s-]/gu,' ')
- .split(/\s+/).map(spell).join(' ').replace(/.*/s,said).split(/\s+/).map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
+ .split(/\s+/).map(spell).join(' ').replace(/.*/s,said).split(/\s+/)}
+// hyphen compounds (envoie-le-moi, viens-tu): recognisers split them ("envoyer le moi"); each part sounds alone
+const parts=w=>fold(w.split('-').map(snd).join(''));
+// join: Map parts(compound) -> compound, from the reference; 2-3 heard words that sound like one compound become it
+function words(t,join){let r=raw(t);
+ if(join&&join.size){const o=[];for(let i=0;i<r.length;){let L=3;
+   for(;L>1;L--)if(i+L<=r.length&&join.has(parts(r.slice(i,i+L).join('-'))))break;
+   o.push(L>1?join.get(parts(r.slice(i,i+L).join('-'))):r[i]);i+=L}r=o}
+ return r.map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
+const joins=t=>new Map(raw(t).filter(w=>/\p{L}-\p{L}/u.test(w)).map(w=>[parts(w),w]));
 const same=(a,b)=>a===b||(HOMO[a]&&HOMO[a]===HOMO[b]);
 function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
  const d=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=1;i<=n;i++)d[i][0]=d[i-1][0]+del(i-1);
@@ -72,7 +81,7 @@ function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
  return {acc:Math.max(0,1-d[n][jb]/Math.max(1,need)),hit}}
 // data-near: recogniser confusions of the key word found by the card test (épeler -> appeler); counted as the key
 function grade(box,hyp){const r=words(box.dataset.ref),kw=words(box.dataset.key)[0],near=new Set(words(box.dataset.near||'')),
- h=words(hyp).map(w=>near.has(w)?kw:w),names=new Set(words(box.dataset.opt||''));
+ h=words(hyp,joins(box.dataset.ref)).map(w=>near.has(w)?kw:w),names=new Set(words(box.dataset.opt||''));
  const opt=r.map(w=>names.has(w)),{acc,hit}=align(r,h,opt);
  const k=r.indexOf(words(box.dataset.key)[0]),keyok=k>=0?hit[k]:acc>=.75;   // key folded into a canonical form (et quart -> quinze): judge on the whole
  const lv=!keyok?'no':acc>=.75?'ok':acc>=.5?'al':'no';return {lv,acc,hit,keyok}}
