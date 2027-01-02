@@ -37,7 +37,7 @@ document.querySelectorAll('[data-clip] .sp').forEach(b=>{b.onclick=e=>{e.stopPro
 // 4 s while the sentence is still incomplete (learners pause); 6 s to start speaking; then 3 s + 0.7 s/word.
 const INTERJ=new Set(['oh','ah','eh','euh','hein','ben','bah']);
 const fold=w=>w.normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const HOMO={grand:'grand',grands:'grand',grande:'grande',grandes:'grande',petite:'petite',petites:'petite'};
+const HOMO={cout:'cou',coup:'cou',cou:'cou',grand:'grand',grands:'grand',grande:'grande',grandes:'grande',petite:'petite',petites:'petite'};
 // recognisers write numbers as digits, glued to letters ("deux L" -> "2l", "25", "06"): split and spell in French
 const NUM='zero un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize dix-sept dix-huit dix-neuf'.split(' ');
 const TENS=[,,'vingt','trente','quarante','cinquante','soixante'];
@@ -66,7 +66,8 @@ function words(t,join){let r=raw(t);
    for(;L>1;L--)if(i+L<=r.length&&join.has(parts(r.slice(i,i+L).join('-'))))break;
    o.push(L>1?join.get(parts(r.slice(i,i+L).join('-'))):r[i]);i+=L}r=o}
  return r.map(w=>fold(snd(w))).filter(w=>w&&!INTERJ.has(w))}
-const joins=t=>new Map(raw(t).filter(w=>/\p{L}-\p{L}/u.test(w)).map(w=>[parts(w),w]));
+// also long single words heard as two (quoique = quoi que, engage = en gage)
+const joins=t=>new Map(raw(t).filter(w=>/\p{L}-\p{L}/u.test(w)||/^\p{L}{6,}$/u.test(w)).map(w=>[parts(w),w]));
 const same=(a,b)=>a===b||(HOMO[a]&&HOMO[a]===HOMO[b]);
 function align(r,h,opt){const n=r.length,m=h.length,del=i=>opt[i]?0:1;
  const d=[...Array(n+1)].map(()=>Array(m+1).fill(0));for(let i=1;i<=n;i++)d[i][0]=d[i-1][0]+del(i-1);
