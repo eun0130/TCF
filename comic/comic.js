@@ -2,9 +2,9 @@
 let cur=null,curBtn=null,timer=0;
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('show'),2500)}
 function stop(){clearTimeout(timer);if(cur){cur.pause();cur.removeAttribute('src');cur.load();cur=null}if(curBtn){curBtn.classList.remove('on');curBtn=null}}
-// Clips live in eun0130/TCF-cK, K = ceil(day/40) (build/publish_comic.py); local preview uses comic_audio/.
+// Clips live in eun0130/TCF-cK, K = ceil(day/40) to Day 300, then 20 days each (shard() in build/publish_comic.py); local preview uses comic_audio/.
 function clipUrl(id){if(!/github\.io$/.test(location.hostname))return 'comic_audio/'+id+'.mp3';
- const d=+((id.match(/^d(\d+)/)||[0,1])[1]);return 'https://eun0130.github.io/TCF-c'+Math.ceil(d/40)+'/'+id+'.mp3'}
+ const d=+((id.match(/^d(\d+)/)||[0,1])[1]);return 'https://eun0130.github.io/TCF-c'+(d<=300?Math.ceil(d/40):8+Math.ceil((d-300)/20))+'/'+id+'.mp3'}
 function play(id,btn,then){   // then(): called only when the clip ends by itself
  if(id.includes(' ')){const m=id.match(/^(.*)-(\w+)$/),L=m[1].split(' ');   // several speakers: one clip per line, in order
   const go=i=>{if(i<L.length)play(L[i]+'-'+m[2],i?null:btn,()=>go(i+1));else then&&then()};return go(0)}
@@ -50,7 +50,7 @@ function frNum(n){if(n<20)return NUM[n];
 const spell=w=>!/^\d+$/.test(w)?w:w.length>1&&w[0]=='0'?'zero '+spell(w.slice(1)):frNum(+w);  // "06" -> zero six
 // silent spelling the ear cannot hear (recognisers guess it): plural -s/-x on words > 3 letters (les/des stay),
 // -é/-ée/-er/-ez endings (fermé = fermer, fatiguée = fatigué), hyphens (week-end = weekend). grand/grande stay apart.
-const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/^(.*[^aeiouéè])([iu])e$/,'$1$2').replace(/eure$/,'eur').replace(/(ée|é|er|ez)$/,'_e');
+const snd=w=>w.replace(/-/g,'').replace(/^(.{3,})[sx]$/,'$1').replace(/^(.*[^aeiouéè])([iu])e$/,'$1$2').replace(/([aiou])re$/,'$1r').replace(/(ée|é|er|ez)$/,'_e');
 const clock=(h,m)=>{h=+h;m=+m;if(!m)return ' '+h+' heures ';if(m>=35&&m%5==0)return ' '+((h+1)%24)+' heures moins '+(60-m)+' ';return ' '+h+' heures '+m+' '};
 const said=t=>(' '+t+' ').replace(/ et quart /g,' quinze ').replace(/ et demie? /g,' trente ').replace(/ moins le quart /g,' moins quinze ')
  .replace(/ midi /g,' douze heures ').replace(/ minuit /g,' zero heures ').replace(/ (heures?) ((?:douze|zero) heures) /g,' $2 ');
